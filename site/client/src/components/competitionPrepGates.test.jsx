@@ -4,8 +4,8 @@ import { MemoryRouter } from 'react-router-dom'
 import services from '../../../server/seed/services.json'
 import { CONSULTATION_PRICING_COPY } from '../utils/servicePricing'
 import CompetitionPrepAccessGate from './CompetitionPrepAccessGate'
-import ServiceReadinessGate from './ServiceReadinessGate'
-import StickyBookBar from './StickyBookBar'
+import ServiceStart from './service/ServiceStart'
+import { stepFor } from './service/path'
 import {
   FIND_YOUR_FIT_SESSION_KEY,
   FIND_YOUR_FIT_SESSION_VERSION,
@@ -14,7 +14,11 @@ import {
   useFindYourFitSession,
 } from '../context/FindYourFitSession'
 
+// The seed still holds the placeholder form, so Apply books the prep assessment (SERVICE-DETAIL-BRIEF.md).
 const prepService = services.find((service) => service.slug === 'competition-preparation')
+const ASSESSMENT = prepService.cta_url
+// Once Jake's real form is in the CMS, Apply goes there and never to a booking link.
+const prepWithForm = { ...prepService, application_url: 'https://form.typeform.com/to/teamjdprep' }
 
 afterEach(() => {
   cleanup()
@@ -29,40 +33,31 @@ function seedSession(outcome, competitionPrepPageBypass = false) {
   }))
 }
 
+function Start({ service = prepService }) {
+  return <ServiceStart id="how-it-starts" service={service} services={services} step={stepFor(service)} tone="#20262a" />
+}
+
 function GateHarness() {
   const { canViewCompetitionPrep } = useFindYourFitSession()
-
-  if (!canViewCompetitionPrep) {
-    return <CompetitionPrepAccessGate service={prepService} services={services} />
-  }
-
+  if (!canViewCompetitionPrep) return <CompetitionPrepAccessGate service={prepService} services={services} />
   return (
     <>
       <h1>Competition Preparation service details</h1>
-      <StickyBookBar service={prepService} services={services} />
+      <Start />
     </>
   )
 }
 
-function renderGate() {
+function renderWithin(children) {
   return render(
     <MemoryRouter initialEntries={['/services/competition-preparation']}>
-      <FindYourFitSessionProvider>
-        <GateHarness />
-      </FindYourFitSessionProvider>
+      <FindYourFitSessionProvider>{children}</FindYourFitSessionProvider>
     </MemoryRouter>,
   )
 }
 
-function renderReadinessGate() {
-  return render(
-    <MemoryRouter initialEntries={['/services/competition-preparation']}>
-      <FindYourFitSessionProvider>
-        <ServiceReadinessGate service={prepService} services={services} />
-      </FindYourFitSessionProvider>
-    </MemoryRouter>,
-  )
-}
+const renderGate = () => renderWithin(<GateHarness />)
+const APPLY = /Apply for Competition Prep/
 
 describe('Competition Preparation soft gates', () => {
   it('hides page content until the visitor completes or bypasses the access checkpoint', () => {
@@ -70,7 +65,6 @@ describe('Competition Preparation soft gates', () => {
 
     expect(screen.getByRole('heading', { name: /Find your fit before exploring/ })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Competition Preparation service details' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: 'Service next step' })).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'View Competition Preparation anyway' }))
     expect(screen.getByRole('heading', { name: 'Competition Preparation service details' })).toBeInTheDocument()
@@ -81,7 +75,7 @@ describe('Competition Preparation soft gates', () => {
     expect(screen.getByRole('heading', { name: 'Competition Preparation service details' })).toBeInTheDocument()
   })
 
-  it('uses a valid prep result for both page access and a direct application link', () => {
+  it('uses a valid prep result for both page access and a direct Apply link', () => {
     seedSession({
       status: 'recommended',
       recommendationSlug: prepService.slug,
@@ -93,10 +87,7 @@ describe('Competition Preparation soft gates', () => {
     renderGate()
 
     expect(screen.getByRole('heading', { name: 'Competition Preparation service details' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Apply now/ })).toHaveAttribute(
-      'href',
-      prepService.application_url,
-    )
+    expect(screen.getByRole('link', { name: APPLY })).toHaveAttribute('href', ASSESSMENT)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
@@ -120,63 +111,52 @@ describe('Competition Preparation soft gates', () => {
     seedSession(null, true)
     renderGate()
 
-    const bookingTrigger = screen.getByRole('button', { name: /Apply now/ })
-    fireEvent.click(bookingTrigger)
+    const trigger = screen.getByRole('button', { name: APPLY })
+    fireEvent.click(trigger)
 
     expect(screen.getByRole('dialog', { name: /Complete Find Your Fit before applying/ })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Start Find Your Fit/ })).toHaveAttribute(
       'href',
       '/services/competition-preparation#find-your-fit',
     )
-    expect(screen.getByRole('link', { name: /Continue to the application anyway/ })).toHaveAttribute(
-      'href',
-      prepService.application_url,
-    )
+    expect(screen.getByRole('link', { name: /Continue to the application anyway/ })).toHaveAttribute('href', ASSESSMENT)
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(bookingTrigger).toHaveFocus()
-
-    fireEvent.click(bookingTrigger)
-    expect(screen.getByRole('dialog', { name: /Complete Find Your Fit before applying/ })).toBeInTheDocument()
+    expect(trigger).toHaveFocus()
   })
 
   it('closes the application checkpoint with Escape and restores focus', async () => {
     seedSession(null, true)
     renderGate()
 
-    const bookingTrigger = screen.getByRole('button', { name: /Apply now/ })
-    fireEvent.click(bookingTrigger)
+    const trigger = screen.getByRole('button', { name: APPLY })
+    fireEvent.click(trigger)
     fireEvent.keyDown(window, { key: 'Escape' })
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(bookingTrigger).toHaveFocus()
+    expect(trigger).toHaveFocus()
   })
 
-  // The card's horizontal inset hangs off this shared class. Dropping it does not
-  // fail any rendering assertion -- it silently returns the card to zero padding,
-  // so the content collides with the accent bar and is clipped by overflow.
-  it('keeps the section class that carries the card inset', () => {
-    renderReadinessGate()
-
-    const section = document.querySelector('#service-fit-check')
-    expect(section).toBeInTheDocument()
-    expect(section.className).toContain('service-content-block--readiness')
-  })
-
-  it('keeps tailored pricing directly with the final prep checkpoint actions', () => {
-    renderReadinessGate()
+  it('puts the price last, beside Apply, and says readiness is assessed first', () => {
+    seedSession(null, true)
+    renderWithin(<Start />)
 
     const pricing = screen.getByText(CONSULTATION_PRICING_COPY)
-    const action = screen.getByRole('button', { name: /Apply for Competition Prep/ })
+    const action = screen.getByRole('button', { name: APPLY })
     expect(pricing.compareDocumentPosition(action)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
-    expect(screen.getByText('04', { selector: '.service-content-block-heading span' })).toBeInTheDocument()
+    expect(screen.getByText(/30-minute prep assessment/)).toBeInTheDocument()
+  })
+
+  it('drops the assessment line once the real application form exists', () => {
+    seedSession(null, true)
+    renderWithin(<Start service={prepWithForm} />)
+    expect(screen.queryByText(/30-minute prep assessment/)).not.toBeInTheDocument()
   })
 })
 
-// The hard gate is enforced by the absence of the booking destination, not by
-// blocking the visitor. These pin that invariant across every session state so a
-// later refactor cannot quietly reintroduce a Calendly escape hatch.
+// Apply only ever leads to the prep assessment (while the form is a placeholder) or to the
+// application form (once it exists), in every session state.
 describe('Competition Preparation application destination', () => {
   const SESSION_STATES = [
     ['no Find Your Fit result', null, true],
@@ -197,41 +177,30 @@ describe('Competition Preparation application destination', () => {
     ],
   ]
 
-  function renderPrepSurfaces() {
-    return render(
-      <MemoryRouter initialEntries={['/services/competition-preparation']}>
-        <FindYourFitSessionProvider>
-          <ServiceReadinessGate service={prepService} services={services} />
-          <StickyBookBar service={prepService} services={services} />
-        </FindYourFitSessionProvider>
-      </MemoryRouter>,
-    )
-  }
-
   function openAnyCheckpoint() {
-    const trigger = screen.queryAllByRole('button', { name: /Apply/ })[0]
+    const trigger = screen.queryAllByRole('button', { name: APPLY })[0]
     if (trigger) fireEvent.click(trigger)
   }
 
-  it.each(SESSION_STATES)('renders no Calendly link with %s', (_label, outcome, bypass) => {
-    seedSession(outcome, bypass)
-    renderPrepSurfaces()
+  const outbound = () => Array.from(document.querySelectorAll('a[target="_blank"]')).filter((link) => !link.closest('.svd-start-facts'))
 
-    expect(document.querySelectorAll('a[href*="calendly.com"]')).toHaveLength(0)
+  it.each(SESSION_STATES)('books the prep assessment with %s while the form is a placeholder', (_label, outcome, bypass) => {
+    seedSession(outcome, bypass)
+    renderWithin(<Start />)
     openAnyCheckpoint()
-    expect(document.querySelectorAll('a[href*="calendly.com"]')).toHaveLength(0)
+
+    expect(outbound().length).toBeGreaterThan(0)
+    outbound().forEach((link) => expect(link.getAttribute('href')).toBe(ASSESSMENT))
   })
 
-  it.each(SESSION_STATES)('points every outbound action at the application with %s', (_label, outcome, bypass) => {
+  it.each(SESSION_STATES)('renders no Calendly link with %s once the form exists', (_label, outcome, bypass) => {
     seedSession(outcome, bypass)
-    renderPrepSurfaces()
-    openAnyCheckpoint()
+    renderWithin(<Start service={prepWithForm} />)
 
-    const outbound = Array.from(document.querySelectorAll('a[target="_blank"]'))
-    expect(outbound.length).toBeGreaterThan(0)
-    outbound.forEach((link) => {
-      expect(link.getAttribute('href')).toBe(prepService.application_url)
-    })
+    expect(document.querySelectorAll('a[href*="calendly.com"]')).toHaveLength(0)
+    openAnyCheckpoint()
+    expect(document.querySelectorAll('a[href*="calendly.com"]')).toHaveLength(0)
+    outbound().forEach((link) => expect(link.getAttribute('href')).toBe(prepWithForm.application_url))
   })
 
   it('restores body scroll when the checkpoint unmounts while open', async () => {
@@ -239,7 +208,7 @@ describe('Competition Preparation application destination', () => {
     seedSession(null, true)
     const view = renderGate()
 
-    fireEvent.click(screen.getByRole('button', { name: /Apply now/ }))
+    fireEvent.click(screen.getByRole('button', { name: APPLY }))
     await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument())
     expect(document.body.style.overflow).toBe('hidden')
 

@@ -1,0 +1,53 @@
+/*
+ * Service pages on phones (≤760px), per the breakpoint-pass skill: one column, the name first and
+ * huge, then the line and the photo; lists without columns; rows you swipe for photos.
+ */
+@media (max-width: 760px) {
+  /* ---- opening */
+  .jd-home .act > .svd-open { grid-template-rows: auto auto auto auto; row-gap: 24px; padding-top: 84px; padding-bottom: 40px; min-height: 0; }
+  .svd-path { margin: 0 calc(var(--page-x) * -1); padding: 0 var(--page-x); overflow-x: auto; scrollbar-width: none; }
+  .svd-path::-webkit-scrollbar { display: none; }
+  .svd-path ol { flex-wrap: nowrap; white-space: nowrap; font-size: 13px; }
+  .svd-path li + li::before { width: 16px; margin: 0 10px; }
+  .svd-open-name { grid-row: 2; align-self: start; margin-top: 8px; --name-max: 40svh; }
+  .svd-open-copy { grid-row: 3; gap: 18px; }
+  .svd-open-line { font-size: 22px; line-height: 1.2; }
+  .svd-open-pic { grid-row: 4; }
+  .svd-open-pic .jd-framed { aspect-ratio: 4 / 5; height: auto; min-height: 0; }
+  .jd-home .jd-marks { inset: -8px; }
+  .jd-home .jd-marks i { width: 10px; height: 10px; }
+
+  /* ---- act 2 */
+  .jd-home .svd-inside, .svd-inside-story { display: flex; flex-direction: column; gap: 40px; }
+  .svd-inside-title, .svd-start-title { font-size: clamp(44px, 12.4vw, 60px); line-height: 0.95; }
+  .has-photo .svd-inside-pic { align-self: stretch; }
+  .svd-inside-lead { font-size: 21px; line-height: 1.38; }
+  .svd-inside-list li { padding: 20px 0 22px; gap: 8px; }
+  .svd-inside-list h3 { font-size: 23px; }
+  .svd-inside-list p { font-size: 15px; }
+  .svd-inside-row {
+    margin: 0 calc(var(--page-x) * -1); padding: 12px var(--page-x);
+    display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--page-x); scrollbar-width: none;
+  }
+  .svd-inside-row::-webkit-scrollbar { display: none; }
+  .svd-inside-row figure { flex: 0 0 72vw; scroll-snap-align: start; }
+  .svd-inside-row--3 figure:nth-child(2) { margin-top: 0; }
+  .svd-inside-deal { display: flex; flex-direction: column; gap: 22px; }
+  .svd-inside-deal-line { font-size: 32px; }
+  .svd-inside-deal-lede { font-size: 16px; }
+
+  /* ---- proof */
+  .svd-proof-head h2 { font-size: clamp(40px, 11vw, 52px); }
+  .svd-proof-row { gap: 20px; }
+  .svd-proof-row li { flex-basis: 74vw; }
+  .svd-proof-row p { font-size: 24px; }
+
+  /* ---- act 4 */
+  .svd-start-qa > div { display: flex; flex-direction: column; gap: 18px; padding: 28px 0 30px; }
+  .svd-start-qa > div > dt { font-size: 28px; }
+  .svd-start-who li { font-size: 16px; }
+  .svd-start-facts { gap: 16px 32px; }
+  .svd-start-actions { flex-direction: column; align-items: flex-start; gap: 22px; }
+  .svd-next-link b { font-size: clamp(48px, 14vw, 72px); }
+  .svd-next-last i { border-width: 2px; }
+}

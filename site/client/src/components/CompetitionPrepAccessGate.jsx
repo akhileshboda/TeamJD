@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
 import FindYourFitLink from './FindYourFitLink'
-import JourneyIcon from './JourneyIcon'
 import { useFindYourFitSession } from '../context/FindYourFitSession'
+import '../styles/home.css'
+import '../styles/service-detail.css'
 
 export default function CompetitionPrepAccessGate({ service, services = [] }) {
   const {
@@ -26,48 +27,36 @@ export default function CompetitionPrepAccessGate({ service, services = [] }) {
       ? 'Your answers suggest that talking through the coaching commitment will be more useful than choosing a service immediately. You can still review Competition Preparation if you want to.'
       : `Find Your Fit currently points you towards ${recommendation?.name || 'a different service'}. You can review that recommendation or continue to the Competition Preparation page anyway.`
 
+  // In the site's system (SERVICE-DETAIL-BRIEF.md): the darkest room, type only, one filled button.
   return (
-    <section className="competition-prep-access-gate" aria-labelledby="competition-prep-gate-title">
-      <div className="competition-prep-access-gate-glow" aria-hidden="true" />
-      <div className="container competition-prep-access-gate-inner">
-        <div className="competition-prep-access-gate-icon" aria-hidden="true">
-          <JourneyIcon name="compass" size={32} />
-        </div>
-        <span className="eyebrow">Find Your Fit checkpoint</span>
-        <h1 id="competition-prep-gate-title">{heading}</h1>
-        <p>{copy}</p>
+    <div className="jd-home jd-svd">
+      <section className="svd-gate" data-tone="dark" aria-labelledby="competition-prep-gate-title">
+        <h1 id="competition-prep-gate-title" className="jd-display">{heading}</h1>
+        <p className="svd-gate-copy">{copy}</p>
 
         {recommendation && (
-          <div className="competition-prep-access-recommendation">
+          <div className="svd-gate-match">
             <span>Your current match</span>
-            <strong>{recommendation.name}</strong>
+            <strong className="jd-display">{recommendation.name}</strong>
             <p>{recommendation.short_description}</p>
           </div>
         )}
 
-        <div className="competition-prep-access-gate-actions">
-          <FindYourFitLink className="btn btn-primary btn-lg">
-            {completed ? 'Review Find Your Fit' : 'Start Find Your Fit'}
-            <JourneyIcon name="arrowRight" size={18} />
+        <div className="svd-gate-actions">
+          <FindYourFitLink className="jd-cta" data-cta>
+            {completed ? 'Review Find Your Fit' : 'Start Find Your Fit'} <span aria-hidden="true" className="jd-arrow" />
           </FindYourFitLink>
-          <button
-            type="button"
-            className="btn btn-secondary btn-lg"
-            onClick={grantCompetitionPrepPageAccess}
-          >
+          <button type="button" className="svd-gate-anyway" onClick={grantCompetitionPrepPageAccess}>
             View {service.name} anyway
           </button>
-          <Link className="competition-prep-access-back" to="/services">
-            <JourneyIcon name="arrowLeft" size={17} />
-            Back to all services
-          </Link>
+          <Link className="jd-link" to="/services">Back to all services</Link>
         </div>
 
-        <p className="competition-prep-access-note">
+        <p className="svd-gate-note">
           Continuing lets you review the service for this browser session. Applying is a
           separate step, and Jake reviews every application.
         </p>
-      </div>
-    </section>
+      </section>
+    </div>
   )
 }

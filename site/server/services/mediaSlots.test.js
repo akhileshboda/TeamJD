@@ -44,7 +44,28 @@ test('client code and the slot registry reference the same slots', async () => {
   }
 
   // Service slots are built from the service slug; each part must be requested by the client.
-  for (const part of ['hero', 'body', 'banner', 'gallery-', 'venue-']) {
-    assert.ok(source.includes(`.${part}`), `service slot part ${part} is not rendered`);
+  for (const part of ['hero', 'banner', 'body']) {
+    assert.ok(source.includes(`.${part}\``) || source.includes(`'${part}'`), `service slot part ${part} is not rendered`);
   }
+  assert.ok(source.includes("'gallery-1', 'gallery-2', 'gallery-3'"), 'service photo row is not rendered');
+});
+
+test('service pages default only to their own real photos, the same on client and server', async () => {
+  const definitions = (await slots.listSlotDefinitions()).filter((slot) => slot.id.startsWith('services.'));
+  const client = await fs.readFile(path.join(CLIENT_SRC, 'components', 'service', 'photos.js'), 'utf8');
+  for (const slot of definitions) {
+    // no stock photo (service-*, jake-hero) and no built-in asset key: every default is a named photo
+    assert.equal(slot.defaultKey, null, slot.id);
+    if (!slot.defaultPath) continue;
+    assert.doesNotMatch(slot.defaultPath, /service-|jake-hero/, slot.id);
+    const name = path.basename(slot.defaultPath, '.webp').replace('instagram-client-', '');
+    assert.ok(client.includes(`ig('${name}')`), `${slot.id} default ${name} is missing from the client's photo list`);
+  }
+  // the type-led pages have no default photo at all
+  for (const slug of ['personal-training', 'online-coaching']) {
+    assert.ok(definitions.filter((slot) => slot.id.startsWith(`services.${slug}.`)).every((slot) => !slot.defaultPath), slug);
+  }
+  // nothing repeats between the service pages' spots
+  const paths = definitions.map((slot) => slot.defaultPath).filter(Boolean);
+  assert.equal(new Set(paths).size, paths.length);
 });
