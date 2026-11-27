@@ -47,5 +47,7 @@ test('CSP allows only the origins the site uses and blocks plugins and framing',
   assert.match(policy, /script-src 'self' https:\/\/challenges\.cloudflare\.com;/);
   assert.match(policy, /object-src 'none'/);
   assert.match(policy, /frame-ancestors 'self'/);
+  // the Contact page's map, framed only after the visitor clicks to show it
+  assert.match(policy, /frame-src[^;]* https:\/\/www\.google\.com[ ;]/);
   assert.doesNotMatch(policy, /script-src[^;]*'unsafe-inline'/);
 });

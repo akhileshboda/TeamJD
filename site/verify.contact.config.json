@@ -1,0 +1,20 @@
+{
+  "_doc": "web-kit verifier config for the Contact page (docs/redesign/CONTACT-BRIEF.md). Serve the built site (preview teamjd-sandbox, :3110), then from ~/.cache/web-kit-tools: node ~/Github/agent-skills/skills/design/web-kit/scripts/verify.mjs --config <site>/verify.contact.config.json --url http://localhost:3110 --full",
+  "serve": {
+    "url": "http://localhost:3110"
+  },
+  "path": "/contact",
+  "beats": {
+    "selector": "[data-beat]",
+    "overMedia": "[data-over-media]",
+    "textSelector": "h1, h2, h3, p",
+    "media": [
+      ".mp4",
+      ".webm"
+    ],
+    "mediaIgnore": []
+  },
+  "cta": "[data-cta]",
+  "posters": ".contact-media-reel-poster",
+  "contrastMin": 3.5
+}

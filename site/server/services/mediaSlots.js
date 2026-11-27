@@ -19,16 +19,6 @@ const LANDSCAPE = { hint: ANY_PHOTO, aspect: '16 / 9', minWidth: 1600 };
 const SQUARE = { hint: ANY_PHOTO, aspect: '4 / 5', minWidth: 1000 };
 const REEL = { hint: 'Any video works, up to 3 minutes. It plays muted. Drag it to frame it, and choose the part that loops.', aspect: '21 / 7' };
 
-const CONTACT_SOCIAL = [
-  ['Stage work', 'gallery-social-facebook-stage-2022'],
-  ['Editorial physique', 'gallery-social-facebook-editorial-2022'],
-  ['Competition day', 'gallery-social-facebook-coaching-2020'],
-  ['Training detail', 'gallery-social-facebook-training-detail-2019'],
-  ['Studio portrait', 'gallery-social-facebook-studio-portrait-2019'],
-  ['In the gym', 'gallery-social-facebook-gym-2019'],
-  ['Training progress', 'gallery-jake-training-facebook-2019']
-];
-
 const STATIC_SLOTS = [
   // The four photos in the top-of-page frame, in the order they appear as the visitor scrolls.
   // The built-in ones are real photos of Jake with clients, straight on the R2 public domain.
@@ -74,11 +64,9 @@ const STATIC_SLOTS = [
   {
     id: 'contact.reel', page: 'Contact', pagePath: '/contact', category: 'video', kind: 'video',
     label: '“In the work” video reel', defaultKey: 'video-contact-athlete-reel-poster', ...REEL
-  },
-  ...CONTACT_SOCIAL.map(([label, defaultKey], index) => ({
-    id: `contact.social-${index + 1}`, page: 'Contact', pagePath: '/contact', category: 'gallery', kind: 'image',
-    label: `Social strip: ${label}`, defaultKey, ...SQUARE
-  }))
+  }
+  // Contact's social strip (contact.social-1…7) went with the redesign (CONTACT-BRIEF.md): its photos
+  // repeat Home, so the socials are plain links now.
 ];
 
 // The service pages (SERVICE-DETAIL-BRIEF.md) use only real photos no other page shows: stage photos

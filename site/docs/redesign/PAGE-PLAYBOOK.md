@@ -100,6 +100,7 @@ These replace per-page direction rounds. A page is built straight from the syste
 | `recheck.mjs` | Re-measure tablet and phone QA findings, plus an overlap and overflow sweep |
 | `photos.mjs` | Photo inventory: unused photos, repeats, `--page X`, and `--sheet <dir>` for a contact sheet |
 | `navcheck.mjs` | Page-to-page navigation: instant, at the top, no loader, no errors |
+| `fullpage.mjs` | Full-page captures at several widths for `<PAGE>-DONE.md`, with an overflow and console sweep: `URL=… node fullpage.mjs <out> 1440,1024,820,390,320` |
 | `cut.swift` | Cut a person out of a photo with Apple Vision: `swiftc -O cut.swift -o /tmp/cut && /tmp/cut in.png out.png 0.5 0.5` |
 | `cutclean.py` | Clean a cut-out's edge for both page tones (the Asset QC fix) |
 
