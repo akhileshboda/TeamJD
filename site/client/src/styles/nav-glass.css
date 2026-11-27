@@ -1,0 +1,215 @@
+/* ================================================================ NAV GLASS
+ * The shared nav on every page: a frosted, full-bleed bar, edge to edge, square corners.
+ * Picked by Akhil on 2026-11-26 over a liquid-glass capsule (frosted reads the same in every
+ * browser).
+ *
+ * Ink and glass tint flip together, so text always sits on its own tint: dark glass and light
+ * ink by default, ice glass and dark ink while the nav is over a light section on Home
+ * (html.nav-on-light, set on Home from the section directly under the bar). Each tint is
+ * opaque enough (0.7 dark, 0.72 ice) to hold 4.5:1 even over the opposite extreme.
+ * Find Your Fit is the primary action: a solid salmon pill with a bold label, cyan on hover.
+ */
+
+/* ---------------------------------------------------------------- tokens */
+:root {
+  --nav-ink: #eef3f4;
+  --nav-hover: #8ae6f0; /* a light cyan: brand cyan text drops to ~4:1 where white display type shows through */
+  --nav-hover-line: #16c9dd;
+  --nav-active: #fa8072;
+  --nav-active-line: #fa8072;
+  --nav-focus: #fa8072;
+  --nav-fill: #fa8072;
+  --nav-fill-ink: #2b0c07;
+  --nav-tint: rgba(12, 14, 16, 0.7);
+  --nav-tint-menu: rgba(12, 14, 16, 0.9);
+  --nav-solid: #0c0e10;
+  --nav-edge: rgba(238, 243, 244, 0.12);
+  --nav-sheen: rgba(255, 255, 255, 0.07);
+  --nav-rim: rgba(255, 255, 255, 0.5);
+  --nav-bead: rgba(255, 255, 255, 0.08);
+  --nav-well: rgba(0, 0, 0, 0.24);
+  --nav-ring: rgba(238, 243, 244, 0.3);
+  --nav-depth: 0 12px 32px -12px rgba(0, 0, 0, 0.6);
+  --nav-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root.nav-on-light {
+  --nav-ink: #0f191e;
+  --nav-hover: #053f46;
+  --nav-hover-line: #0b8a99;
+  --nav-active: #0f191e; /* on ice glass, active is ink + the salmon line: brick text can't hold 4.5:1 over a dark photo */
+  --nav-active-line: #ab4535;
+  --nav-focus: #9c3b2b;
+  --nav-tint: rgba(219, 234, 243, 0.74);
+  --nav-tint-menu: rgba(219, 234, 243, 0.93);
+  --nav-solid: #dbeaf3;
+  --nav-edge: rgba(15, 25, 30, 0.12);
+  --nav-sheen: rgba(255, 255, 255, 0.55);
+  --nav-rim: rgba(255, 255, 255, 0.95);
+  --nav-bead: rgba(255, 255, 255, 0.4);
+  --nav-well: rgba(15, 25, 30, 0.05);
+  --nav-ring: rgba(15, 25, 30, 0.28);
+  --nav-depth: 0 12px 32px -14px rgba(15, 25, 30, 0.35);
+}
+
+/* ---------------------------------------------------------------- shared: links, burger, menu */
+.nav {
+  background: transparent;
+  border-bottom: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.nav .nav-links > li > a,
+.nav .nav-dropdown-trigger {
+  color: var(--nav-ink);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  transition: color 300ms var(--nav-ease);
+}
+.nav .nav-links > li > a:hover,
+.nav .nav-dropdown-trigger:hover { color: var(--nav-hover); }
+.nav .nav-links > li > a::after,
+.nav .nav-dropdown-trigger::after { background-color: var(--nav-hover-line); }
+.nav .nav-links > li > a.active,
+.nav .nav-dropdown-trigger.active,
+.nav .nav-item-dropdown.is-active > .nav-dropdown-trigger { color: var(--nav-active); }
+.nav .nav-links > li > a.active::after,
+.nav .nav-dropdown-trigger.active::after,
+.nav .nav-item-dropdown.is-active > .nav-dropdown-trigger::after { background-color: var(--nav-active-line); }
+.nav .nav-links > li > a:focus-visible,
+.nav .nav-dropdown-trigger:focus-visible,
+.nav .nav-logo:focus-visible {
+  outline: 2px solid var(--nav-focus);
+  outline-offset: 6px;
+  border-radius: 4px;
+}
+
+.nav .nav-hamburger {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+}
+.nav .nav-hamburger span { width: 20px; background-color: var(--nav-ink); }
+.nav .nav-hamburger:focus-visible { outline: 2px solid var(--nav-focus); outline-offset: 2px; }
+
+.nav .nav-mobile {
+  background: var(--nav-tint-menu);
+  border-top: 1px solid var(--nav-edge);
+}
+.nav .nav-mobile a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--nav-ink);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.nav .nav-mobile a:hover { color: var(--nav-hover); background-color: transparent; }
+.nav .nav-mobile a.active {
+  color: var(--nav-active);
+  text-decoration: underline 2px var(--nav-active-line);
+  text-underline-offset: 7px;
+}
+.nav .nav-mobile a:focus-visible { outline: 2px solid var(--nav-focus); outline-offset: -2px; }
+.nav .nav-mobile-services { border-bottom-color: var(--nav-edge); }
+.nav .nav-mobile-services-toggle { color: var(--nav-ink); border-left-color: var(--nav-edge); }
+.nav .nav-mobile-services-toggle:hover,
+.nav .nav-mobile-services-toggle:focus-visible { color: var(--nav-hover); background-color: transparent; }
+.nav .nav-mobile-services-toggle:focus-visible { outline-color: var(--nav-focus); }
+.nav .nav-mobile-services-panel { background: var(--nav-well); }
+.nav .nav-mobile-services-panel a { font-size: 15px; color: var(--nav-ink); }
+
+/* ---------------------------------------------------------------- frosted: a full-bleed bar, edge to edge */
+.nav .nav-inner,
+.nav .nav-mobile {
+  background-color: var(--nav-tint);
+  background-image: linear-gradient(to bottom, var(--nav-sheen), transparent 55%);
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  transition: background-color 400ms var(--nav-ease), box-shadow 400ms var(--nav-ease);
+}
+.nav .nav-inner {
+  height: 68px;
+  max-width: none;
+  padding-inline: clamp(20px, 2.8vw, 40px) clamp(10px, 2.2vw, 32px);
+  border-radius: 0;
+  box-shadow: inset 0 -1px 0 var(--nav-edge);
+}
+.nav .nav-mobile { max-width: none; margin: 0; border-radius: 0; border-top: 0; background-color: var(--nav-tint-menu); box-shadow: inset 0 -1px 0 var(--nav-edge); }
+.nav .nav-dropdown-panel { top: calc(100% + 1rem); border-radius: 12px; }
+@media (max-width: 768px) {
+  .nav .nav-inner { height: 60px; padding-inline: clamp(20px, 2.8vw, 40px) 8px; }
+  /* a long menu (Services open on a short phone) scrolls instead of running off the screen */
+  .nav .nav-mobile { max-height: calc(100svh - 60px); overflow-y: auto; overscroll-behavior: contain; }
+}
+
+/* ---------------------------------------------------------------- reduced transparency: a solid bar */
+@media (prefers-reduced-transparency: reduce) {
+  .nav .nav-inner,
+  .nav .nav-mobile {
+    background-color: var(--nav-solid);
+    background-image: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* ---------------------------------------------------------------- the CTA: Find Your Fit, the primary action */
+.nav-cta-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 24px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.005em;
+  line-height: 1;
+  white-space: nowrap;
+  color: #2b0c07;
+  background: #fa8072;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 20px -10px rgba(250, 128, 114, 0.7);
+  transition: color 300ms var(--nav-ease), box-shadow 300ms var(--nav-ease);
+}
+/* hover fills cyan out from the centre */
+.nav-cta-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #16c9dd;
+  clip-path: circle(0 at 50% 50%);
+  transition: clip-path 450ms var(--nav-ease);
+}
+.nav-cta-btn:hover,
+.nav-cta-btn:focus-visible { color: #04262a; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 20px -10px rgba(22, 201, 221, 0.6); }
+.nav-cta-btn:hover::before,
+.nav-cta-btn:focus-visible::before { clip-path: circle(100% at 50% 50%); }
+.nav-cta-btn:focus-visible { outline: 2px solid var(--nav-focus); outline-offset: 3px; }
+.nav-cta-btn--block { width: 100%; min-height: 52px; font-size: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-cta-btn,
+  .nav-cta-btn::before { transition: none; }
+}
+/* the menu's link colour (.nav .nav-mobile a) must not reach the CTA's label */
+.nav .nav-mobile a.nav-cta-btn { color: #2b0c07; font-weight: 700; justify-content: center; }
+.nav .nav-mobile a.nav-cta-btn:hover,
+.nav .nav-mobile a.nav-cta-btn:focus-visible { color: #04262a; background-color: #fa8072; }
+
+/* touch-sized hit areas on the desktop links (tablets), without moving the active underline */
+.nav .nav-links > li > a::before,
+.nav .nav-dropdown-trigger::before { content: ''; position: absolute; inset: -12px -8px; }

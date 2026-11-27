@@ -16,11 +16,10 @@ const SECURITY_HEADERS = {
 //   Cloudflare Turnstile (script, frame, connect), YouTube nocookie (contact reel),
 //   Google Fonts (CSS + files), and the R2 media host for photos and video.
 // 'unsafe-inline' for styles is needed by React inline styles and motion.
-// The sha256 hash allows the one inline script in client/index.html (about-page
-// hero preload). If that script changes, rebuild and replace the hash from
-// dist/index.html. Never add inline event handlers (onload="...") to HTML: hashes
-// don't cover them, so an enforced policy blocks them (the font loader once did).
-const INLINE_SCRIPT_HASH = "'sha256-ErUipctiYFhuQWesdatFR5031XtU7mIl+6G8r1XoFM8='";
+// client/index.html has no inline scripts (the old About hero preload went with the
+// About redesign, 2026-11-27). Keep it that way, or add the script's sha256 here.
+// Never add inline event handlers (onload="...") to HTML: hashes don't cover them,
+// so an enforced policy blocks them (the font loader once did).
 
 function originOf(value) {
   try {
@@ -34,7 +33,7 @@ function buildContentSecurityPolicy(env = process.env) {
   const media = ["'self'", originOf(env.R2_PUBLIC_BASE_URL)].filter(Boolean);
   return [
     "default-src 'self'",
-    `script-src 'self' ${INLINE_SCRIPT_HASH} https://challenges.cloudflare.com`,
+    "script-src 'self' https://challenges.cloudflare.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
     `img-src ${media.join(' ')} data: blob:`,

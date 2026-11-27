@@ -206,9 +206,9 @@ test('unpublished changes leave out offline items, so publishing them all never 
   await store.saveDraft('results', hidden.id, { draft: { ...hidden.draft, caption: 'Edited while offline' }, rev: hidden.rev });
   assert.deepEqual(await store.pending(), []);
 
-  await store.saveDraft('placements', 'about.portrait', { draft: { assetId: null, alt: 'Jake' }, rev: 0 }, 'jake', { label: 'Main portrait', page: 'About' });
-  assert.deepEqual((await store.pending()).map((item) => [item.collection, item.id]), [['placements', 'about.portrait']]);
-  await assert.rejects(store.apply('placements', 'about.portrait', 'unpublish'), { statusCode: 405 });
+  await store.saveDraft('placements', 'about.jake-1', { draft: { assetId: null, alt: 'Jake' }, rev: 0 }, 'jake', { label: 'Main portrait', page: 'About' });
+  assert.deepEqual((await store.pending()).map((item) => [item.collection, item.id]), [['placements', 'about.jake-1']]);
+  await assert.rejects(store.apply('placements', 'about.jake-1', 'unpublish'), { statusCode: 405 });
 });
 
 test('a save from a stale tab is refused', async () => {
@@ -412,6 +412,40 @@ test('the November 2026 copy refresh applies once, only to wording nobody has ch
   await fs.writeFile(storePath, JSON.stringify(onDisk));
   const reloaded = createCmsStore({ storePath, backup: null });
   assert.equal((await reloaded.get('results', '4')).status, 'published');
+});
+
+test('the Massimo caption revision updates an untouched caption, leaves Jake\'s wording alone and runs once', async () => {
+  const { storePath } = await tempStore();
+  const COPY = require('../seed/results-copy-2026-11b.json');
+  const { from, to } = COPY.results['ig-massimo'];
+  const base = { alt: 'a', category: 'online', audience: 'everyday', kind: 'client', featured: true,
+    image: { assetId: null, src: 'https://x/y.webp' }, presentation: null, serviceId: '', duration: '', testimonial: null, stats: [],
+    name: '', summary: '', tags: [] };
+  const record = (draft, published) => ({ id: 'ig-massimo', order: 1, draft, published, rev: 1, createdAt: '2026-11-12T00:00:00.000Z' });
+  // The first revision already ran; only the new one is pending.
+  const seedStore = async (results) => fs.writeFile(storePath, JSON.stringify({
+    schemaVersion: 2, migrations: ['results-copy-2026-11'], media: [], collections: { results },
+  }));
+
+  await seedStore([record({ ...base, ...from }, { ...base, ...from })]);
+  const untouched = await createCmsStore({ storePath, backup: null }).get('results', 'ig-massimo');
+  assert.equal(untouched.draft.caption, to.caption);
+  assert.equal(untouched.status, 'published');
+  const onDisk = JSON.parse(await fs.readFile(storePath, 'utf8'));
+  assert.equal(onDisk.collections.results[0].published.caption, to.caption);
+  assert.ok(onDisk.migrations.includes('results-copy-2026-11b'));
+
+  // Runs once: a caption put back to the old words afterwards stays as written.
+  onDisk.collections.results[0].draft.caption = from.caption;
+  await fs.writeFile(storePath, JSON.stringify(onDisk));
+  assert.equal((await createCmsStore({ storePath, backup: null }).get('results', 'ig-massimo')).draft.caption, from.caption);
+
+  // Jake reworded the draft caption; the live version still reads as before.
+  await seedStore([record({ ...base, caption: 'Massimo, by Jake' }, { ...base, ...from })]);
+  await createCmsStore({ storePath, backup: null }).get('results', 'ig-massimo');
+  const edited = JSON.parse(await fs.readFile(storePath, 'utf8')).collections.results[0];
+  assert.equal(edited.draft.caption, 'Massimo, by Jake');
+  assert.equal(edited.published.caption, to.caption);
 });
 
 test('concurrent writes are serialised and all land', async () => {

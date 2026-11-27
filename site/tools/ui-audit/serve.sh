@@ -31,6 +31,9 @@ export SITE_AUTH_ENABLED=false
 export R2_ACCOUNT_ID= R2_ACCESS_KEY_ID= R2_SECRET_ACCESS_KEY= DROPBOX_REFRESH_TOKEN= RESEND_API_KEY=
 export DROPBOX_APP_KEY="${DROPBOX_APP_KEY:-ui-audit-placeholder}"
 export DROPBOX_APP_SECRET="${DROPBOX_APP_SECRET:-ui-audit-placeholder}"
+# Built-in photos (/api/assets/<key>) redirect to the public copies the stored manifest records,
+# so pages show their real photos and the verifier sees no 500s (server/routes/assets.js).
+export ASSET_REDIRECT_FROM_MANIFEST=true
 export DROPBOX_REDIRECT_URI="${DROPBOX_REDIRECT_URI:-http://localhost:${PORT}/auth/dropbox/callback}"
 export SESSION_SECRET="${SESSION_SECRET:-ui-audit-$(node -e "console.log(require('crypto').randomBytes(16).toString('hex'))")}"
 

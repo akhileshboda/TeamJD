@@ -1,0 +1,23 @@
+{
+  "_doc": "Team JD brand spec for web-kit brand-check.mjs. Values copied from site/client/src/styles/home.css and nav-glass.css on 2026-11-26; home.css is the source of truth, update this file when it changes.",
+  "fonts": {
+    "display": ["Funnel Display"],
+    "text": ["Manrope"]
+  },
+  "colors": [
+    "#0c0e10", "#121518", "#2a3035", "#95a3a9", "#eef3f4",
+    "#e4f1f6", "#0f191e", "#4c5c63", "#c3d6de",
+    "#fa8072", "#b64a39", "#2b0c07",
+    "#16c9dd", "#0b8a99", "#04262a", "#86cdee",
+    "#8ae6f0", "#053f46", "#9c3b2b",
+    "#000000"
+  ],
+  "_colors_doc": "Graphite dark tone, ice room light tone, salmon (primary accent) with its deep and ink, cyan (secondary: highlights and hover) with its deep and ink, sky tint (corner marks), the nav's light-cyan hover and its light-tone hover and focus, and #000 behind every photo while it loads.",
+  "tolerance": 6,
+  "radius": [0, 999],
+  "_radius_doc": "Square everywhere except pills and circles: the CTA pill, the nav CTA, the round results arrows, the liquid nav capsule.",
+  "accent": "#fa8072",
+  "maxAccentShare": 0.1,
+  "bannedFonts": ["Inter", "Roboto", "Arial", "Helvetica", "Geist", "Space Grotesk", "Instrument Serif", "Fraunces", "Syne", "Playfair Display", "Montserrat", "Bebas Neue", "Oswald", "system-ui"],
+  "_minDisplaySize_doc": "Left out on purpose: Home's h1 is visually hidden (the split display words carry it, aria-hidden), so the rule cannot see it. The display size is clamp(56px, 8.7vw, 126px), 125px at 1440; check it by eye or in DESIGN.md."
+}

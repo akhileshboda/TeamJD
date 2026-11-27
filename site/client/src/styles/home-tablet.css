@@ -1,0 +1,306 @@
+/* Home on tablets (761px to 1024px, both orientations): its own interface, not the desktop
+   ported down. Loaded after home.css, so rules here win. Every rule lives inside a tablet query.
+   Touch first: nothing here depends on hover, tap targets are 44px or more.
+
+   Section plan (portrait | landscape):
+   - hero     overlay: the photo fills the screen and the Team JD lockup, the line, the copy and
+              the CTA sit on a dark fade over it (bottom fade in portrait, side fade in landscape)
+   - results  split head over a tall, full-bleed strip | head beside the strip
+   - steps    each step carries its own photo, wiped in as the line reaches it | photo beside text
+   - Jake     two-column copy, then a mirrored mosaic (big + stack, stack + big) |
+              the same mosaic as one frieze
+   - services a 2x2 grid of tappable cards: photo, name, where, one line, two tags, link
+   - stage    full-bleed silhouette, then a two-column copy block | the desktop half-and-half
+   - FAQ      question index beside the answer card (tap a question)
+   - finale   "Find your [frame] fit" on one line, then the footer */
+
+@media (min-width: 761px) and (max-width: 1024px) {
+  .jd-home {
+    --grid-margin: clamp(28px, 4vw, 40px);
+    --composition-gap: clamp(32px, 5vw, 56px);
+    --text-h2: clamp(48px, 7vw, 72px);
+  }
+
+  /* ------------------------------------------------------------ hero (shared) */
+  .hero-sub { font-size: 16px; }
+
+  /* ------------------------------------------------------------ results */
+  .home-res-head h2 { font-size: var(--text-h2); }
+  .home-res-strip { padding-left: var(--grid-margin); scroll-padding-left: var(--grid-margin); }
+  .home-res-nav { padding-right: var(--grid-margin); }
+
+
+  /* ------------------------------------------------------------ Jake */
+  .home-jake { padding: 112px var(--grid-margin) 128px; }
+  .home-jake h2 { font-size: var(--text-h2); }
+  .home-jake-collage { column-gap: 24px; row-gap: 24px; margin-top: 72px; align-items: stretch; }
+  .home-jake-tile[class*='j'] { grid-column: auto; margin-top: 0; }
+  .home-jake-tile .jd-framed,
+  .home-jake-tile.j1 .jd-framed,
+  .home-jake-tile.j5 .jd-framed { aspect-ratio: 4 / 5; }
+  /* the two big tiles take their height from the stacked pair beside them */
+  .home-jake-tile.j2 .jd-framed,
+  .home-jake-tile.j5 .jd-framed { aspect-ratio: auto; height: 100%; }
+
+
+  /* ------------------------------------------------------------ stage */
+  .home-stage-copy blockquote { font-size: 17px; line-height: 1.5; }
+
+  /* ------------------------------------------------------------ FAQ: the desktop's index and
+     answer card, sized for a hand. A tap on a question swaps the card; the card stays in view. */
+  .home-faq { padding: 112px var(--grid-margin) 120px; }
+  .home-faq h2 { margin-bottom: 48px; }
+  .home-faq-board { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 36px; }
+  .home-faq-phone { display: none; }
+  .home-faq-index button { min-height: 52px; padding: 15px 0; font-size: 16px; }
+  .home-faq-index button:hover > span { padding-left: 0; }
+  .home-faq-pane { top: 92px; }
+  .home-faq-card { padding: 36px 32px 60px; }
+  .home-faq-card .q { font-size: clamp(30px, 3.9vw, 40px); }
+  .home-faq-card .a { font-size: 18px; }
+
+  /* ------------------------------------------------------------ finale */
+  .home-fin-action { flex-wrap: nowrap; gap: 0 clamp(24px, 3.4vw, 40px); }
+  .home-fin-action .w { font-size: clamp(72px, 10vw, 104px); }
+  .home-fin-frame { width: clamp(150px, 18vw, 190px); }
+}
+
+/* ================================================================ portrait tablets */
+@media (min-width: 761px) and (max-width: 1024px) and (orientation: portrait) {
+  /* hero: the overlay layout for both orientations is at the end of this file */
+  .hero-line { font-size: clamp(40px, 5.8vw, 58px); max-width: 18ch; }
+
+  /* results: headline and intro side by side, then a tall strip that bleeds off the right edge */
+  .home-res { display: block; padding: 112px 0 104px; --tile-h: clamp(340px, calc(100svh - 640px), 560px); }
+  .home-res-head { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: var(--composition-gap); align-items: end; max-width: none; padding: 0 var(--grid-margin); }
+  .home-res-head h2 { grid-column: 1; grid-row: 1 / 3; }
+  .home-res-head > p { grid-column: 2; grid-row: 1; margin-top: 0; max-width: 34ch; }
+  .home-res-head .jd-link { grid-column: 2; grid-row: 2; justify-self: start; margin-top: 20px; }
+  .home-res-body { margin-top: 56px; }
+  .home-res-strip { gap: 28px; padding-top: 18px; padding-right: var(--grid-margin); }
+  .home-res-strip figure:nth-child(even) { margin-top: 40px; }
+
+  /* a short soft edge under the band, so a line of text slides away under it instead of being cut */
+
+  /* Jake: the statement, his two paragraphs side by side, then a mirrored mosaic: the lead coach
+     photo big with two beside it, then two with the group shot big */
+  .home-jake-head { display: block; }
+  .home-jake h2 { max-width: 15ch; margin-bottom: 44px; }
+  .home-jake-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; row-gap: 28px; max-width: none; }
+  .home-jake-meta { grid-column: 1 / -1; }
+  .home-jake-collage { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .home-jake-tile.j2 { grid-column: 1 / 5; grid-row: 1 / 3; }
+  .home-jake-tile.j1 { grid-column: 5 / 7; grid-row: 1; }
+  .home-jake-tile.j6 { grid-column: 5 / 7; grid-row: 2; }
+  .home-jake-tile.j3 { grid-column: 1 / 3; grid-row: 3; }
+  .home-jake-tile.j4 { grid-column: 1 / 3; grid-row: 4; }
+  .home-jake-tile.j5 { grid-column: 3 / 7; grid-row: 3 / 5; }
+
+
+  /* stage: the silhouette full width, then the copy in two columns with the quote beside the facts */
+  .home-stage { grid-template-columns: 1fr; min-height: 0; }
+  .home-stage-half { height: min(66svh, 860px); }
+  .home-stage-half img { object-position: 50% 12%; }
+  .home-stage-copy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; row-gap: 44px; padding: 88px var(--grid-margin) 104px; }
+  .home-stage-copy h2 { grid-column: 1 / -1; grid-row: 1; font-size: clamp(52px, 7.4vw, 72px); max-width: 15ch; }
+  .home-stage-copy > p { grid-column: 1; grid-row: 2; max-width: none; }
+  .home-stage-copy blockquote { grid-column: 2; grid-row: 2; align-self: start; max-width: none; padding-left: 28px; border-left: 1px solid var(--rule); }
+  .home-stage-paths { grid-column: 1 / -1; grid-row: 3; }
+
+  /* finale: brand on its own row, then three link columns */
+  .home-fin-foot { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .home-fin-brand { grid-column: 1 / -1; }
+}
+
+/* ================================================================ landscape tablets */
+@media (min-width: 761px) and (max-width: 1024px) and (orientation: landscape) {
+  /* hero: a longer pin than desktop's in viewports so that, in scroll distance, each photo holds
+     about as long as it does on desktop (the layout itself is at the end of this file) */
+  .jd-home .hero-act { height: 450vh; }
+
+  /* results: the headline beside the strip, the strip sized to the screen's height */
+  .home-res { padding: 104px 0 96px var(--grid-margin); grid-template-columns: minmax(270px, 4fr) 8fr; --tile-h: clamp(300px, calc(100svh - 360px), 420px); }
+  .home-res-head h2 { font-size: clamp(52px, 5.6vw, 58px); }
+  .home-res-strip { padding-left: 18px; scroll-padding-left: 18px; }
+
+
+  /* Jake: statement beside the copy, then the mosaic as one frieze: big, pair, pair, big */
+  .home-jake-head { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); column-gap: 48px; align-items: end; }
+  .home-jake h2 { margin-bottom: 0; max-width: 13ch; font-size: clamp(52px, 6vw, 60px); }
+  .home-jake-cols { max-width: none; }
+  .home-jake-collage { grid-template-columns: minmax(0, 2fr) minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, 2fr); margin-top: 80px; }
+  .home-jake-tile[class*='j'] .jd-framed { aspect-ratio: 1 / 1; }
+  .home-jake-tile.j2 .jd-framed, .home-jake-tile.j5 .jd-framed { aspect-ratio: auto; height: 100%; }
+  .home-jake-tile.j2 { grid-column: 1; grid-row: 1 / 3; }
+  .home-jake-tile.j1 { grid-column: 2; grid-row: 1; }
+  .home-jake-tile.j6 { grid-column: 2; grid-row: 2; }
+  .home-jake-tile.j3 { grid-column: 3; grid-row: 1; }
+  .home-jake-tile.j4 { grid-column: 3; grid-row: 2; }
+  .home-jake-tile.j5 { grid-column: 4; grid-row: 1 / 3; }
+
+
+  /* stage: half-and-half, the silhouette beside the copy */
+  .home-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100vh; }
+  .home-stage-half { height: auto; }
+  .home-stage-half img { object-position: 50% 30%; }
+  .home-stage-copy { padding: 88px var(--grid-margin) 88px 48px; gap: 36px; }
+  .home-stage-copy h2 { font-size: clamp(44px, 5.2vw, 54px); max-width: 13ch; }
+
+  /* finale: the desktop's four-column footer has the width here */
+  .home-fin-foot { grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(0, 0.9fr); gap: 32px; }
+}
+
+/* ================================================================ hero: overlay (chosen 2026-11-26)
+   The photo story fills the screen under the nav; the Team JD lockup, "In your corner.", the copy
+   and Find Your Fit sit on a dark fade over it, so the brand is the first and largest thing on a
+   tablet. The caption names who is in each photo at the top. The light room still opens out of
+   the photo (its edges are the frame's), and the photos fade as it does. */
+@media (min-width: 761px) and (max-width: 1024px) {
+  .jd-home .hero-act .stage {
+    display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto auto auto;
+    justify-content: stretch; justify-items: stretch; align-content: stretch;
+    column-gap: 0; row-gap: 0; padding: 68px 0 0;
+  }
+  .jd-home .hero-act .hero-frame { grid-column: 1; grid-row: 1 / -1; width: auto; height: auto; aspect-ratio: auto; align-self: stretch; margin: 0; }
+  /* the photos were zoomed for a 4:5 frame; full screen, each keeps its own focus point */
+  .jd-home .hero-act .hero-pic { transform: none !important; }
+  .jd-home .hero-act .hero-marks { display: none; }
+  .jd-home .hero-act .hero-pics::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(12, 14, 16, 0.94) 0%, rgba(12, 14, 16, 0.72) 30%, rgba(12, 14, 16, 0) 62%), linear-gradient(to bottom, rgba(12, 14, 16, 0.45), rgba(12, 14, 16, 0) 18%); }
+  .jd-home .hero-act .hero-caption { display: block; top: 22px; left: var(--grid-margin); right: var(--grid-margin); width: auto; z-index: 1; font-size: 13px; line-height: 1.45; color: #eef3f4; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7); }
+  .jd-home .hero-act .hero-caption span { left: 0; right: 0; white-space: normal; }
+
+  .jd-home .hero-act .hero-logo,
+  .jd-home .hero-act .hero-word--l,
+  .jd-home .hero-act .hero-after { position: relative; z-index: 3; grid-column: 1; margin-inline: var(--grid-margin); }
+  .jd-home .hero-act .hero-logo { display: block; grid-row: 2; justify-self: start; align-self: auto; width: clamp(150px, 21vw, 200px); margin-top: 0; margin-bottom: 24px; }
+  .jd-home .hero-act .hero-word { white-space: nowrap; line-height: 0.9; }
+  .jd-home .hero-act .hero-word--l { display: block; grid-row: 3; justify-self: start; text-align: left; margin-top: 0; margin-bottom: 0; font-size: min(calc((100vw - 2 * var(--grid-margin)) / 7.2), 15svh); }
+  .jd-home .hero-act .hero-word-tail { display: inline; }
+  .jd-home .hero-act .hero-word--r { display: none; }
+  .jd-home .hero-act .hero-after { grid-row: 4; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 40px; padding: 28px 0 clamp(40px, 6svh, 64px); }
+  .jd-home .hero-act .hero-sub { max-width: 46ch; font-size: 17px; color: #c9d4d9; }
+}
+@media (min-width: 761px) and (max-width: 1024px) and (orientation: landscape) {
+  /* landscape: the fade comes from the left, the line breaks after "your", and the photos keep
+     the faces to the right of the text */
+  .jd-home .hero-act .hero-pics::after { background: linear-gradient(to right, rgba(12, 14, 16, 0.92) 0%, rgba(12, 14, 16, 0.7) 38%, rgba(12, 14, 16, 0) 66%), linear-gradient(to top, rgba(12, 14, 16, 0.7), rgba(12, 14, 16, 0) 40%); }
+  .jd-home .hero-act .hero-pic { object-position: 78% 20% !important; }
+  .jd-home .hero-act .hero-word--l { font-size: clamp(72px, 9.6vw, 100px); }
+  .jd-home .hero-act .hero-word-tail { display: block; }
+  .jd-home .hero-act .hero-after { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; max-width: 46%; }
+  .jd-home .hero-act .hero-sub { font-size: 16px; }
+}
+
+/* ================================================================ tablet pass 1 (2026-11-26) */
+@media (min-width: 761px) and (max-width: 1024px) {
+  /* ------------------------------------------------------------ results: swipe, with a rail
+     under the strip in place of the arrows (the rail is rendered on phones and tablets) */
+  .home-res-nav { display: none; }
+  .home-res-rail { position: relative; height: 2px; margin: 10px var(--grid-margin) 0; border-radius: 999px; overflow: hidden; background: var(--rule); }
+  .home-res-rail i { position: absolute; top: 0; bottom: 0; left: 0; width: calc(var(--sw, 0.3) * 100%); border-radius: inherit; background: var(--accent-2-deep); transform: translateX(calc(var(--sx, 0) * (1 / var(--sw, 0.3) - 1) * 100%)); }
+  .home-res-tile::after { opacity: 1; transform: none; width: 34px; height: 34px; right: 10px; bottom: 10px; background-size: 17px; }
+
+  /* ------------------------------------------------------------ steps: one step, one photo.
+     The statement leads; each step then carries its own photo, which wipes in as the line
+     reaches it, so the photo on screen is always the one for the step being read. */
+  .home-how { display: block; padding: 112px var(--grid-margin) 128px; }
+  .home-how-pin { position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 40px; align-items: end; }
+  .home-how h2 { grid-column: 1 / -1; font-size: clamp(64px, 9.4vw, 96px); max-width: 12ch; line-height: 0.88; }
+  .home-how-pin > p { grid-column: 1; margin-top: 32px; max-width: 36ch; }
+  .home-how-pin .jd-cta { grid-column: 2; margin-top: 0; }
+  .home-how-flow { padding: 80px 0 0 56px; gap: 96px; }
+  .home-how-flow::before, .home-how-flow::after { top: 80px; bottom: 0; }
+  .home-how-flow .node { left: -56px; }
+  .home-how-flow li { max-width: none; }
+  .home-how-flow h3 { font-size: clamp(38px, 5.2vw, 50px); }
+  .home-how-flow p { max-width: 46ch; }
+  .home-how-inline { margin-top: 28px; aspect-ratio: 16 / 9; }
+  .home-how-inline .jd-pic { clip-path: inset(0 100% 0 0); transition: clip-path 820ms var(--ease) 80ms; }
+  .home-how-inline .jd-marks { opacity: 0; transition: opacity 420ms var(--ease) 480ms; }
+  .home-how-flow li.is-reached .home-how-inline .jd-pic { clip-path: inset(0); }
+  .home-how-flow li.is-reached .home-how-inline .jd-marks { opacity: 1; }
+  .is-reduced .home-how-inline .jd-pic { clip-path: none; transition: none; }
+  .is-reduced .home-how-inline .jd-marks { opacity: 1; transition: none; }
+
+  /* ------------------------------------------------------------ services: a 2x2 grid, each card
+     built like a desktop row: a hairline, the name and its chevron on one line, then the photo,
+     where it happens, one line of copy and a single row of tags that scrolls sideways and fades
+     at the edge. Every card has the same rhythm, so the grid lines up. The whole card is the
+     tap target (the inline link holds the photo and the copy). */
+  .home-svc { padding: 112px var(--grid-margin) 120px; }
+  .home-svc h2 { max-width: 14ch; }
+  .home-svc-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; row-gap: 64px; border-top: 0; }
+  .home-svc-row { display: flex; flex-direction: column; border-bottom: 0; padding: 0; min-width: 0; }
+  .home-svc-row > a:first-child { order: 1; display: grid; grid-template-columns: minmax(0, 1fr) 20px; align-items: center; gap: 12px; min-height: 0; padding: 20px 0 22px; border-top: 1px solid var(--rule); }
+  .home-svc-row .name { font-size: clamp(26px, 3.5vw, 34px); line-height: 1; white-space: nowrap; color: var(--ink); }
+  .home-svc-row .chev { margin: 0; color: var(--accent-2); }
+  .home-svc-inline { display: contents; }
+  .home-svc-inline .svc-photo { order: 2; aspect-ratio: 4 / 3; }
+  .home-svc-inline .svc-photo .cap { display: none; }
+  .home-svc-inline .svc-copy { order: 3; gap: 12px; padding-top: 20px; min-width: 0; }
+  .svc-copy .where { margin: -4px 0 0; }
+  .svc-copy .line { font-size: 17px; line-height: 1.45; min-height: calc(1.45em * 3); color: var(--ink-2); }
+  .svc-copy .tags { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin-right: calc(-1 * 16px); padding-right: 48px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent); }
+  .svc-copy .tags::-webkit-scrollbar { display: none; }
+  .svc-copy .tag { flex: 0 0 auto; white-space: nowrap; }
+  .svc-copy .go { display: none; }
+
+  /* ------------------------------------------------------------ stage: the payoff in cyan (a word
+     highlight, DESIGN.md); the path notes and the quote stay as the design system sets them */
+  .home-stage-hl { color: var(--accent-2); }
+  .home-stage-paths a::after { color: var(--accent-soft); }
+
+  /* ------------------------------------------------------------ FAQ: the list and the card the
+     same height, the rows sharing it evenly, so the two columns line up top and bottom */
+  .home-faq-board { align-items: stretch; }
+  .home-faq-index { display: flex; flex-direction: column; }
+  .home-faq-index li { flex: 1 1 0; display: flex; }
+  .home-faq-index button { display: flex; align-items: center; }
+  .home-faq-pane { position: static; display: flex; }
+  .home-faq-card { flex: 1; }
+
+  /* ------------------------------------------------------------ finale: one even gap between
+     the line, the action, the faint word and the footer */
+  .home-fin { padding-top: 112px; }
+  .home-fin-stage { gap: 64px; padding: 0 0 64px; }
+  .home-fin-word { margin-top: 0; }
+  .home-fin-foot { padding-top: 64px; }
+}
+@media (min-width: 761px) and (max-width: 1024px) and (orientation: landscape) {
+  /* steps: the statement beside its intro, then each step with its photo beside its text */
+  .home-how-pin { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: var(--composition-gap); }
+  .home-how h2 { grid-column: 1; grid-row: 1 / 3; font-size: clamp(60px, 7.4vw, 76px); }
+  .home-how-pin > p { grid-column: 2; grid-row: 1; margin-top: 0; }
+  .home-how-pin .jd-cta { grid-column: 2; grid-row: 2; justify-self: start; margin-top: 24px; }
+  .home-how-flow li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: auto 1fr; column-gap: 48px; align-items: start; }
+  .home-how-flow li h3 { grid-column: 1; grid-row: 1; }
+  .home-how-flow li > p { grid-column: 1; grid-row: 2; }
+  .home-how-inline { grid-column: 2; grid-row: 1 / 3; margin-top: 0; aspect-ratio: 4 / 3; }
+}
+
+/* hero caption on the lockup's row: who is in the photo, centred on the Team JD logo and flush
+   right to the page margin, on one line. The captions
+   stack in one cell and cut with the photos; they leave as the room opens. */
+@media (min-width: 761px) and (max-width: 1024px) {
+  .jd-home .hero-act .hero-caption { display: none; }
+  .jd-home .hero-act .hero-tag {
+    position: relative; z-index: 3; grid-column: 1; grid-row: 2; align-self: center; justify-self: stretch;
+    display: grid; min-width: 0; margin: 0 var(--grid-margin) 24px calc(var(--grid-margin) + clamp(150px, 21vw, 200px) + 28px);
+    font-size: 14px; line-height: 1.45; color: #eef3f4; text-align: right;
+    opacity: calc(1 - var(--q) * 2);
+  }
+  /* flush right to the page margin, one line; a caption too long for the space ends in an ellipsis */
+  .jd-home .hero-act .hero-tag span { grid-area: 1 / 1; align-self: center; justify-self: end; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: calc(clamp(0, (var(--p, 0) - var(--a) + 0.0001) * 10000, 1) * clamp(0, (var(--b) - var(--p, 0)) * 10000, 1)); }
+}
+@media (min-width: 761px) and (max-width: 1024px) and (orientation: landscape) {
+  /* landscape: the logo's row has the faces on its right, so the caption sits flush right on the
+     CTA's row instead, centred on the button, over the bottom fade */
+  .jd-home .hero-act .hero-tag { grid-row: 4; align-self: end; margin: 0 var(--grid-margin) calc(clamp(40px, 6svh, 64px) + 14px) 50%; }
+}
+@media (min-width: 761px) and (max-width: 1024px) {
+  /* finale: the faint brand line opens the section, then the action as the headline and the
+     free-call line under it, so the two lines of copy never sit stacked together */
+  .home-fin-word { order: 0; margin: 0; }
+  .home-fin-action { order: 1; }
+  .home-fin-line { order: 2; }
+}

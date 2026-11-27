@@ -7,3 +7,6 @@ public/assets/generated/
 client/node_modules/
 dist/
 deploy.env
+
+# Redesign review media (screenshots, direction frames, recordings): local only, kept lean (PAGE-PLAYBOOK.md)
+docs/redesign/explore/

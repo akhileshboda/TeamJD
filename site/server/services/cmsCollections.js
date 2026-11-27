@@ -469,12 +469,22 @@ function removePlaceholderResults(data) {
 // result off the site. Each version of a result takes a new field only while
 // that field still reads exactly as before, so anything Jake has changed stays.
 // Taking the pose offline is reversible from the dashboard; nothing is deleted.
-const COPY_REVISION = 'results-copy-2026-11';
+// Later revisions (seed/<revision>.json, same shape) run in order, each once.
+// results-copy-2026-11b: Massimo's caption no longer leads with the weigh-in.
+const COPY_REVISIONS = ['results-copy-2026-11', 'results-copy-2026-11b'];
 
 function applyResultsCopy(data, { now, seedDir = SEED_DIR }) {
+  let changed = false;
+  for (const revision of COPY_REVISIONS) {
+    if (applyCopyRevision(data, revision, { now, seedDir })) changed = true;
+  }
+  return changed;
+}
+
+function applyCopyRevision(data, revision, { now, seedDir }) {
   data.migrations ??= [];
-  if (data.migrations.includes(COPY_REVISION)) return false;
-  const copy = readSeed(seedDir, 'results-copy-2026-11.json');
+  if (data.migrations.includes(revision)) return false;
+  const copy = readSeed(seedDir, `${revision}.json`);
   for (const record of data.collections.results || []) {
     if (copy.hide.includes(record.id) && record.published) {
       record.published = null;
@@ -492,7 +502,7 @@ function applyResultsCopy(data, { now, seedDir = SEED_DIR }) {
       if (Object.keys(next).length) record[key] = normalizeResult({ ...version, ...next });
     }
   }
-  data.migrations.push(COPY_REVISION);
+  data.migrations.push(revision);
   return true;
 }
 

@@ -1,0 +1,230 @@
+/* Home on phones (max-width: 760px): its own interface, not the desktop ported down.
+   Loaded after home.css, so rules here win. Every rule lives inside the phone query. */
+@media (max-width: 760px) {
+  /* ---------------------------------------------------------------- hero: the room line (the layout
+     is the overlay block at the end of this file) */
+  .jd-home .hero-act .hero-line { font-size: clamp(30px, 8.6vw, 40px); line-height: 1.04; max-width: 15ch; }
+  .jd-home .hero-act .hero-line span { margin-top: 0.35em; }
+
+  /* reduced motion: no pin, the first screen is the still */
+  .is-reduced .jd-home .hero-act { height: auto; }
+  .is-reduced .jd-home .hero-act > .stage { height: 100svh; min-height: 0; }
+
+  /* ---------------------------------------------------------------- results strip */
+  .home-res-rail { position: relative; height: 2px; margin: 6px 20px 0; border-radius: 999px; overflow: hidden; background: var(--rule); }
+  .home-res-rail i {
+    position: absolute; top: 0; bottom: 0; left: 0;
+    width: calc(var(--sw, 0.3) * 100%);
+    border-radius: inherit;
+    background: var(--ink);
+    transform: translateX(calc(var(--sx, 0) * (1 / var(--sw, 0.3) - 1) * 100%));
+  }
+
+  /* touch has no hover, so the "open larger" badge is always there, smaller */
+  .home-res-tile::after,
+  .home-jake-tile::after { opacity: 1; transform: none; width: 32px; height: 32px; right: 8px; bottom: 8px; background-size: 16px; }
+
+  /* ---------------------------------------------------------------- steps
+     Each step carries its own photo inside the rail; it wipes in as the line reaches the step. */
+  .home-how-flow li { max-width: none; }
+  .home-how-flow p { max-width: 36ch; }
+  .home-how-inline { margin-top: 22px; aspect-ratio: 16 / 10; }
+  .home-how-inline .jd-pic { clip-path: inset(0 100% 0 0); transition: clip-path 720ms var(--ease) 80ms; }
+  .home-how-inline .jd-marks { opacity: 0; transition: opacity 420ms var(--ease) 420ms; }
+  .home-how-flow li.is-reached .home-how-inline .jd-pic { clip-path: inset(0); }
+  .home-how-flow li.is-reached .home-how-inline .jd-marks { opacity: 1; }
+  .is-reduced .home-how-inline .jd-pic { clip-path: none; transition: none; }
+  .is-reduced .home-how-inline .jd-marks { opacity: 1; transition: none; }
+
+  /* ---------------------------------------------------------------- services */
+  .home-svc-inline .svc-photo { aspect-ratio: 3 / 2; }
+
+  /* ---------------------------------------------------------------- stage: a little shorter, so the headline arrives sooner */
+  .home-stage-half { height: 70svh; }
+
+  /* ---------------------------------------------------------------- questions */
+  .home-faq-phone summary { align-items: center; min-height: 60px; }
+  .home-faq-phone .t { transition: transform 300ms var(--ease); }
+  .home-faq-phone details[open] > p { animation: jd-card-in 420ms var(--ease) both; }
+  .is-reduced .home-faq-phone details[open] > p { animation: none; }
+
+  /* ---------------------------------------------------------------- finale
+     Reads in order, "Find your [photo] fit", in one view: the words over a frame, "fit" beside it. */
+  .home-fin-action {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end;
+    width: 100%; column-gap: 20px; row-gap: 18px; font-size: min(17vw, 80px);
+  }
+  .home-fin-action .w:first-child { grid-column: 1 / -1; }
+  .home-fin-frame { order: 0; grid-column: 1; width: min(46vw, 230px); margin: 0 0 0 8px; }
+  .home-fin-action .fit { grid-column: 2; justify-self: start; margin-bottom: -0.06em; }
+}
+
+/* ---------------------------------------------------------------- hero: overlay (chosen 2026-11-26)
+   The same opening screen and scroll as tablets: the photo fills the screen under the nav; the
+   Team JD lockup, "In your corner.", the intro and Find Your Fit sit on a dark fade at the bottom
+   and stay put while the four photos cut with the scroll. Who is in each photo is a small caption
+   on the logo's row, flush right. Then the copy leaves and the light room opens. Timing is the
+   shared default (the beats in HomeHero.jsx and --q in home.css). */
+@media (max-width: 760px) {
+  .jd-home .hero-act .stage { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto auto auto; gap: 0; padding: 60px 0 0; justify-content: stretch; align-content: stretch; }
+  .jd-home .hero-act .hero-frame { grid-row: 1 / -1; grid-column: 1; justify-self: stretch; align-self: stretch; width: auto; height: auto; min-height: 0; max-height: none; aspect-ratio: auto; margin: 0; }
+  .jd-home .hero-act .hero-pic { transform: none !important; }
+  .jd-home .hero-act .hero-marks { display: none; }
+  .jd-home .hero-act .hero-pics::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(12, 14, 16, 0.96) 0%, rgba(12, 14, 16, 0.82) 34%, rgba(12, 14, 16, 0) 66%), linear-gradient(to bottom, rgba(12, 14, 16, 0.4), rgba(12, 14, 16, 0) 14%); }
+  .jd-home .hero-act .hero-caption { display: none; }
+
+  .jd-home .hero-act .hero-logo,
+  .jd-home .hero-act .hero-tag,
+  .jd-home .hero-act .hero-word--l,
+  .jd-home .hero-act .hero-after { position: relative; z-index: 3; grid-column: 1; margin-inline: 20px; }
+  .jd-home .hero-act .hero-logo { display: block; grid-row: 2; justify-self: start; align-self: center; width: 116px; margin-top: 0; margin-bottom: 14px; }
+  /* the caption on the logo's row: flush right, small, up to two lines */
+  .jd-home .hero-act .hero-tag {
+    grid-row: 2; align-self: center; justify-self: stretch; display: grid; min-width: 0;
+    margin: 0 20px 14px calc(20px + 116px + 16px);
+    font-size: 12px; line-height: 1.4; color: #dfe8ec; text-align: right;
+    opacity: calc(1 - var(--q) * 2);
+  }
+  .jd-home .hero-act .hero-tag span { grid-area: 1 / 1; align-self: center; justify-self: end; text-wrap: balance; opacity: calc(clamp(0, (var(--p, 0) - var(--a) + 0.0001) * 10000, 1) * clamp(0, (var(--b) - var(--p, 0)) * 10000, 1)); }
+  .jd-home .hero-act .hero-word--l { grid-row: 3; justify-self: start; text-align: left; font-size: min(calc((100vw - 40px) / 6.3), 72px); line-height: 0.9; white-space: nowrap; }
+  .jd-home .hero-act .hero-word-tail { display: inline; }
+  .jd-home .hero-act .hero-after { grid-row: 4; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; padding: 16px 0 22px; }
+  .jd-home .hero-act .hero-sub { font-size: 16px; color: #c9d4d9; }
+}
+
+/* ---------------------------------------------------------------- phone polish (2026-11-26)
+   The tablet pass carried down: the same service rhythm, the stage highlight, the finale order. */
+@media (max-width: 760px) {
+  /* services: each service the way the tablet cards read. A hairline, the name and its chevron on
+     one line, the photo, one line of copy, where it happens as a plain note, then one row of tags
+     that scrolls sideways and fades at the edge. No caption over the photo, no "See" link: the
+     whole block is the tap target. */
+  .home-svc-list { border-top: 0; display: flex; flex-direction: column; gap: 48px; }
+  .home-svc-row { display: flex; flex-direction: column; border-bottom: 0; min-width: 0; }
+  .home-svc-row > a:first-child { order: 1; display: grid; grid-template-columns: minmax(0, 1fr) 20px; align-items: center; gap: 12px; padding: 18px 0 18px; border-top: 1px solid var(--rule); }
+  .home-svc-row .name { font-size: clamp(23px, 7.2vw, 32px); line-height: 1; white-space: nowrap; }
+  .home-svc-inline { display: contents; }
+  .home-svc-inline .svc-photo { order: 2; aspect-ratio: 3 / 2; }
+  .home-svc-inline .svc-photo .cap { display: none; }
+  .home-svc-inline .svc-copy { order: 3; gap: 12px; padding-top: 18px; min-width: 0; }
+  .svc-copy .line { font-size: 17px; line-height: 1.45; color: var(--ink-2); }
+  .svc-copy .where { margin: -4px 0 0; }
+  .svc-copy .tags { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin-right: -20px; padding-right: 48px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent); }
+  .svc-copy .tags::-webkit-scrollbar { display: none; }
+  .svc-copy .tag { flex: 0 0 auto; white-space: nowrap; }
+  .svc-copy .go { display: none; }
+
+  /* results: the strip and its rail end the section; no dead band under them */
+  .home-res { padding-bottom: 64px; }
+
+  /* stage: the payoff in cyan, as on tablets (a word highlight, DESIGN.md) */
+  .home-stage-hl { color: var(--accent-2); }
+
+  /* finale: the faint brand line opens it, then "Find your fit" and the free-call line, one even gap */
+  .home-fin { padding-top: 72px; }
+  .home-fin-stage { gap: 44px; padding: 0 0 48px; }
+  .home-fin-word { order: 0; margin: 0; }
+  .home-fin-action { order: 1; }
+  .home-fin-line { order: 2; }
+  .home-fin-foot { padding-top: 48px; }
+}
+
+/* ================================================================ phone design pass (2026-11-26b)
+   The phone gets its own rhythm instead of the tablet stacked: each section opens on one statement
+   screen, then its content sized so one screen holds one idea. Two headline tiers (statements and
+   section heads), one side margin, and section padding on one phone scale. */
+@media (max-width: 760px) {
+  .jd-home {
+    --ph-statement: clamp(42px, 13vw, 58px); /* "You don't need to be fit", Jake, the stage */
+    --ph-h2: clamp(36px, 11vw, 50px);        /* results, services, questions */
+  }
+
+  /* ---------------------------------------------------------------- hero: the CTA clears the
+     home indicator on notched phones; the copy block breathes a little */
+  .jd-home .hero-act .hero-after { gap: 20px; padding: 14px 0 max(24px, calc(env(safe-area-inset-bottom) + 14px)); }
+  .jd-home .hero-act .hero-sub { max-width: 34ch; line-height: 1.5; }
+
+  /* ---------------------------------------------------------------- results: the headline and the
+     people arrive together on one screen; the line about them and the way to every story follow
+     the strip, as its caption and its exit */
+  .home-res { display: flex; flex-direction: column; align-items: stretch; padding: 72px 0 80px; --tile-h: min(100vw - 20px, 100svh - 340px); }
+  .home-res-head { display: contents; }
+  .home-res-head h2 { order: 1; margin: 0 20px; font-size: var(--ph-h2); }
+  .home-res-body { order: 2; margin-top: 24px; }
+  .home-res-strip { margin-top: 0; padding: 14px 20px 18px; }
+  .home-res-head > p { order: 3; margin: 28px 20px 0; max-width: 34ch; color: var(--ink-2); }
+  .home-res-head .jd-link { order: 4; align-self: flex-start; margin: 20px 20px 0; }
+
+  /* ---------------------------------------------------------------- steps: the statement and the
+     CTA are one screen; the steps run down the line two to a screen, each with its own photo */
+  .home-how { padding: 88px 20px 96px; }
+  .home-how h2 { font-size: var(--ph-statement); }
+  .home-how-pin > p { margin-top: 20px; }
+  .home-how-pin .jd-cta { margin-top: 28px; }
+  .home-how-flow { padding: 72px 0 0 36px; gap: 56px; }
+  .home-how-flow::before, .home-how-flow::after { top: 72px; }
+  .home-how-flow .node { left: -36px; }
+  .home-how-flow h3 { font-size: 30px; }
+  .home-how-flow p { margin-top: 12px; }
+  .home-how-inline { margin-top: 20px; aspect-ratio: 16 / 9; }
+
+  /* ---------------------------------------------------------------- Jake: the statement in his
+     voice, then a scattered collage that fits one screen. Two columns; in each row one photo is
+     full width and its neighbour smaller and dropped, alternating sides (Lando's scatter, held to
+     a phone) */
+  .home-jake { padding: 80px 20px 104px; }
+  .home-jake h2 { font-size: var(--ph-statement); max-width: none; text-wrap: balance; margin-bottom: 28px; }
+  .home-jake-collage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; row-gap: 24px; margin-top: 56px; align-items: start; }
+  .home-jake-tile[class*='j'] { grid-column: auto; margin-top: 0; order: 0; width: 100%; top: 0; }
+  .home-jake-tile .jd-framed,
+  .home-jake-tile.j5 .jd-framed { aspect-ratio: 4 / 5; }
+  .home-jake-tile.j1 .jd-framed { aspect-ratio: 3 / 4; }
+  .home-jake-tile.j2, .home-jake-tile.j6 { width: 84%; justify-self: start; top: 40px; }
+  .home-jake-tile.j3 { width: 84%; justify-self: end; top: 24px; }
+
+  /* ---------------------------------------------------------------- services: the same rhythm as
+     before, tighter: a wider photo and an even gap, so two services share a screen */
+  .home-svc { padding: 88px 20px 96px; }
+  .home-svc h2 { font-size: var(--ph-h2); margin-bottom: 32px; }
+  .home-svc-list { gap: 40px; }
+  .home-svc-row > a:first-child { padding: 16px 0; }
+  .home-svc-inline .svc-photo { aspect-ratio: 16 / 9; }
+
+  /* ---------------------------------------------------------------- the stage: the lights go down.
+     The silhouette fills the screen and the headline sits on its dark floor, the way the hero
+     opens, with the caption beneath it. The detail follows on the next screen. */
+  .home-stage { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .home-stage-copy { display: contents; }
+  .home-stage-half { grid-row: 1; grid-column: 1; height: 100svh; min-height: 540px; }
+  .home-stage-half img { object-position: 50% 28%; }
+  .home-stage-half::after { height: 58%; background: linear-gradient(to top, rgba(12, 14, 16, 0.97) 0%, rgba(12, 14, 16, 0.86) 34%, rgba(12, 14, 16, 0) 100%); }
+  .home-stage-half figcaption { left: 20px; right: 20px; bottom: 28px; text-shadow: none; color: #c9d4d9; }
+  .home-stage-copy h2 { grid-row: 1; grid-column: 1; align-self: end; position: relative; z-index: 2; margin: 0 20px 64px; font-size: var(--ph-statement); max-width: 13ch; }
+  .home-stage-copy > p { grid-column: 1; margin: 56px 20px 0; max-width: 36ch; }
+  .jd-home .home-stage-paths { grid-column: 1; margin: 40px 20px 0; }
+  .home-stage-copy blockquote { grid-column: 1; margin: 40px 20px 0; padding-bottom: 8px; }
+
+  /* ---------------------------------------------------------------- questions: answers read as
+     plain text under their question, no card inside the list; a closing note says where any other
+     question goes */
+  .home-faq { padding: 88px 20px 56px; }
+  .home-faq h2 { font-size: var(--ph-h2); margin-bottom: 32px; }
+  .home-faq-phone details p { margin: -4px 0 0; padding: 0 36px 22px 0; background: none; border-top: 0; color: var(--ink-2); font-size: 16px; line-height: 1.55; }
+  .jd-home .home-faq-more { margin-top: 24px; font-size: 15px; line-height: 1.5; color: var(--ink-2); max-width: 32ch; }
+
+  /* ---------------------------------------------------------------- footer: "Start here" sits
+     under "Explore", so the links are two columns of even weight */
+  .home-fin-foot { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); grid-template-areas: 'brand brand' 'explore coaching' 'start coaching'; row-gap: 28px; }
+  .home-fin-foot > :nth-child(1) { grid-area: brand; }
+  .home-fin-foot > :nth-child(2) { grid-area: explore; }
+  .home-fin-foot > :nth-child(3) { grid-area: coaching; }
+  .home-fin-foot > :nth-child(4) { grid-area: start; }
+
+  /* ---------------------------------------------------------------- finale: a larger frame, so
+     "fit" and its chevron fill the row beside it instead of leaving a gap at the right */
+  .home-fin-frame { width: min(54vw, 260px); }
+}
+/* the narrowest phones: two even link columns, so "Send a message" stays on one line */
+@media (max-width: 374px) {
+  .home-fin-foot { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}

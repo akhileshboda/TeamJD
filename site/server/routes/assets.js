@@ -235,9 +235,14 @@ router.get('/discover', adminAttemptLimiter, requireSyncAdmin, async (req, res) 
   }
 });
 
+// ASSET_REDIRECT_FROM_MANIFEST (the UI-audit sandbox, tools/ui-audit/serve.sh): no storage
+// credentials there, so redirect to the public URL the stored manifest already records instead of
+// streaming from Dropbox, which would fail.
+const redirectFromManifest = () => process.env.ASSET_REDIRECT_FROM_MANIFEST === 'true';
+
 router.get('/:assetKey', publicAssetLimiter, async (req, res) => {
   try {
-    if (!isProductionAssetMode() && !isR2AssetMode()) {
+    if (!isProductionAssetMode() && !isR2AssetMode() && !redirectFromManifest()) {
       return await streamDropboxAsset(req.params.assetKey, res);
     }
 

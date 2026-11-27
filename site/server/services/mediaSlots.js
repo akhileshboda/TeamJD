@@ -30,18 +30,31 @@ const CONTACT_SOCIAL = [
 ];
 
 const STATIC_SLOTS = [
-  {
-    id: 'home.hero-video', page: 'Home', pagePath: '/', category: 'video', kind: 'video',
-    label: 'Top-of-page background video',
-    hint: 'Landscape video, 10–30 seconds, loops silently behind the headline.',
-    // The built-in hero lives outside the manifest, straight on the R2 public domain.
-    defaultPath: 'hero-output/hero-home-poster-v1.jpg'
-  },
-  { id: 'home.about-photo', page: 'Home', pagePath: '/', category: 'home', kind: 'image', label: '“Meet Jake” photo', defaultKey: 'jake-hero', ...PORTRAIT },
-  { id: 'about.portrait', page: 'About', pagePath: '/about', category: 'about', kind: 'image', label: 'Main portrait', defaultKey: 'jake-hero', ...PORTRAIT },
-  { id: 'about.process-1', page: 'About', pagePath: '/about', category: 'about', kind: 'image', label: 'Coaching process photo 1', defaultKey: 'jake-stage', ...LANDSCAPE },
-  { id: 'about.process-2', page: 'About', pagePath: '/about', category: 'about', kind: 'image', label: 'Coaching process photo 2', defaultKey: 'gallery-social-facebook-coaching-2020', ...LANDSCAPE },
-  { id: 'about.process-3', page: 'About', pagePath: '/about', category: 'about', kind: 'image', label: 'Coaching process photo 3', defaultKey: 'gallery-jake-training-facebook-2019', ...LANDSCAPE },
+  // The four photos in the top-of-page frame, in the order they appear as the visitor scrolls.
+  // The built-in ones are real photos of Jake with clients, straight on the R2 public domain.
+  ...[
+    ['Top photo 1 (first thing visitors see)', 'cms/development/instagram-jake-with-rachelaccadia-2025-12-20-01.webp'],
+    ['Top photo 2', 'cms/development/instagram-jake-with-ethan-lifts-2026-10-10-02.webp'],
+    ['Top photo 3', 'cms/development/instagram-jake-with-gabidollarfit-2026-10-07-02.webp'],
+    ['Top photo 4', 'site-assets/misc/whatsapp-image-2026-06-16-at-12-41-28-1.webp']
+  ].map(([label, defaultPath], index) => ({
+    id: `home.corner-${index + 1}`, page: 'Home', pagePath: '/', category: 'home', kind: 'image',
+    label, defaultPath, ...SQUARE, hint: 'Shown in black and white. A photo of Jake with a client works best.'
+  })),
+  { id: 'home.about-photo', page: 'Home', pagePath: '/', category: 'home', kind: 'image', label: '“Meet Jake” photo', defaultPath: 'cms/development/instagram-jake-teamjd-2025-09-25-01.webp', ...PORTRAIT },
+  // About (ABOUT-BRIEF.md §5c): Jake in act 2, then one photo per result in act 3, each a different
+  // photo of that client from the one their result card uses, so nothing repeats Home.
+  { id: 'about.jake-1', page: 'About', pagePath: '/about', category: 'about', kind: 'image', label: 'Jake with one of his athletes', defaultKey: 'jake-stage', ...PORTRAIT },
+  ...[
+    ['Result photo: Rachel', 'cms/development/instagram-client-rachelaccadia-2025-12-20-02.webp'],
+    ['Result photo: Gabi', 'cms/development/instagram-client-gabidollar-2026-10-16-01.webp'],
+    ['Result photo: Ben', 'cms/development/instagram-client-its-bmitch-2026-10-19-03.webp'],
+    ['Result photo: Ethan', 'cms/development/instagram-client-ethan-lifts-2026-10-04-03.webp'],
+    ['Result photo: ICN Nationals 2025', 'cms/development/instagram-client-teamjd-2025-06-28-02.webp'],
+  ].map(([label, defaultPath], index) => ({
+    id: `about.result-${index + 1}`, page: 'About', pagePath: '/about', category: 'about', kind: 'image',
+    label, defaultPath, ...PORTRAIT, hint: 'Shown in black and white beside the result. A stage photo of the client works best.'
+  })),
   {
     id: 'contact.reel', page: 'Contact', pagePath: '/contact', category: 'video', kind: 'video',
     label: '“In the work” video reel', defaultKey: 'video-contact-athlete-reel-poster', ...REEL

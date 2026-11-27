@@ -1,0 +1,20 @@
+{
+  "_doc": "web-kit verifier config for the About page (docs/redesign/ABOUT-BRIEF.md). Same as verify.config.json with path /about. Serve the built site (preview teamjd-sandbox, :3110), then: node ~/Github/agent-skills/skills/design/web-kit/scripts/verify.mjs --config verify.about.config.json",
+  "serve": {
+    "url": "http://localhost:3110"
+  },
+  "path": "/about",
+  "beats": {
+    "selector": "[data-beat]",
+    "overMedia": "[data-over-media]",
+    "textSelector": ".hero-word, .hero-sub, .hero-line, h1, h2, p",
+    "media": [
+      ".mp4",
+      ".webm"
+    ],
+    "mediaIgnore": []
+  },
+  "cta": "[data-cta]",
+  "posters": ".about-split-jake",
+  "contrastMin": 3.5
+}

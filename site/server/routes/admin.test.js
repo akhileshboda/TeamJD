@@ -40,7 +40,7 @@ test('the dashboard API refuses signed-out and cross-site requests', async () =>
   assert.equal((await request(production).get('/api/admin/collections/results')).status, 401);
 
   const { write } = await buildApp();
-  assert.equal((await write('put', '/api/admin/placements/about.portrait').set('Sec-Fetch-Site', 'cross-site').send({})).status, 403);
+  assert.equal((await write('put', '/api/admin/placements/about.jake-1').set('Sec-Fetch-Site', 'cross-site').send({})).status, 403);
 });
 
 test('stats are served to signed-in admins', async () => {
@@ -55,20 +55,20 @@ test('photo spots: choose a library photo as a draft, publish it, and the site g
   await store.addMedia(photo('p1'));
 
   const listed = await request(app).get('/api/admin/placements');
-  const portrait = listed.body.slots.find((slot) => slot.id === 'about.portrait');
+  const portrait = listed.body.slots.find((slot) => slot.id === 'about.jake-1');
   assert.equal(portrait.page, 'About');
   assert.equal(portrait.pagePath, '/about');
   assert.equal(portrait.record, null);
   assert.equal(portrait.aspect, '3 / 4');
 
-  const chosen = await write('put', '/api/admin/placements/about.portrait')
+  const chosen = await write('put', '/api/admin/placements/about.jake-1')
     .send({ assetId: 'p1', alt: 'Jake on stage', focus: { x: 30, y: 20 }, zoom: 1.5, rev: 0 });
   assert.equal(chosen.status, 200);
   assert.equal(chosen.body.status, 'draft');
   assert.deepEqual(await store.getPublic('slots'), {});
 
-  const preview = await write('post', '/api/admin/collections/placements/preview').send({ id: 'about.portrait', draft: chosen.body.draft });
-  assert.equal(preview.body.slots['about.portrait'].url, 'https://cdn.example/cms/test/p1.webp');
+  const preview = await write('post', '/api/admin/collections/placements/preview').send({ id: 'about.jake-1', draft: chosen.body.draft });
+  assert.equal(preview.body.slots['about.jake-1'].url, 'https://cdn.example/cms/test/p1.webp');
 
   const noAlt = await write('put', '/api/admin/placements/home.about-photo').send({ assetId: 'p1', alt: '', rev: 0 });
   const refused = await write('post', '/api/admin/collections/placements/home.about-photo/publish');
@@ -76,10 +76,10 @@ test('photo spots: choose a library photo as a draft, publish it, and the site g
   assert.ok(refused.body.fields.alt);
   assert.equal(noAlt.status, 200);
 
-  const published = await write('post', '/api/admin/collections/placements/about.portrait/publish');
+  const published = await write('post', '/api/admin/collections/placements/about.jake-1/publish');
   assert.equal(published.status, 200);
   assert.deepEqual(await store.getPublic('slots'), {
-    'about.portrait': {
+    'about.jake-1': {
       kind: 'image', url: 'https://cdn.example/cms/test/p1.webp', posterUrl: null, alt: 'Jake on stage', focus: { x: 30, y: 20 }, zoom: 1.5,
       trim: null
     }
@@ -143,7 +143,7 @@ test('the Contact reel is framed to its shape and can loop just part of the vide
 test('a trim sent with a photo is dropped', async () => {
   const { store, write } = await buildApp();
   await store.addMedia(photo('p1'));
-  const saved = await write('put', '/api/admin/placements/about.portrait')
+  const saved = await write('put', '/api/admin/placements/about.jake-1')
     .send({ assetId: 'p1', alt: 'Jake', trim: { start: 1, end: 5 }, rev: 0 });
   assert.equal(saved.body.draft.trim, null);
 });
@@ -153,21 +153,21 @@ test('photo spots refuse the wrong kind of file and unknown spots', async () => 
   await store.addMedia(photo('p1'));
   assert.equal((await write('put', '/api/admin/placements/contact.reel').send({ assetId: 'p1', rev: 0 })).status, 400);
   assert.equal((await write('put', '/api/admin/placements/nope.nothing').send({ rev: 0 })).status, 404);
-  assert.equal((await write('put', '/api/admin/placements/about.portrait').send({ assetId: 'missing', rev: 0 })).status, 404);
+  assert.equal((await write('put', '/api/admin/placements/about.jake-1').send({ assetId: 'missing', rev: 0 })).status, 404);
 });
 
 test('media in use cannot be deleted; unused media is removed with its files', async () => {
   const { app, store, write, removed } = await buildApp();
   await store.addMedia(photo('used'));
   await store.addMedia(photo('spare'));
-  await write('put', '/api/admin/placements/about.portrait').send({ assetId: 'used', rev: 0 });
+  await write('put', '/api/admin/placements/about.jake-1').send({ assetId: 'used', rev: 0 });
 
   const library = await request(app).get('/api/admin/media');
-  assert.deepEqual(library.body.items.find((item) => item.id === 'used').usage.map((use) => use.id), ['about.portrait']);
+  assert.deepEqual(library.body.items.find((item) => item.id === 'used').usage.map((use) => use.id), ['about.jake-1']);
 
   const blocked = await write('delete', '/api/admin/media/used');
   assert.equal(blocked.status, 409);
-  assert.match(blocked.body.error, /About: Main portrait/);
+  assert.match(blocked.body.error, /About: Jake with one of his athletes/);
 
   const alt = await write('patch', '/api/admin/media/spare').send({ alt: 'Gym floor' });
   assert.equal(alt.body.alt, 'Gym floor');

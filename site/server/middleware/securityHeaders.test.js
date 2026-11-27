@@ -44,7 +44,7 @@ test('CSP allows only the origins the site uses and blocks plugins and framing',
   const policy = buildContentSecurityPolicy({ R2_PUBLIC_BASE_URL: 'https://media.example.com/' });
   assert.match(policy, /default-src 'self'/);
   assert.match(policy, /img-src 'self' https:\/\/media\.example\.com data: blob:/);
-  assert.match(policy, /script-src 'self' 'sha256-[^']+' https:\/\/challenges\.cloudflare\.com/);
+  assert.match(policy, /script-src 'self' https:\/\/challenges\.cloudflare\.com;/);
   assert.match(policy, /object-src 'none'/);
   assert.match(policy, /frame-ancestors 'self'/);
   assert.doesNotMatch(policy, /script-src[^;]*'unsafe-inline'/);

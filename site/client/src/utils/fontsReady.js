@@ -28,7 +28,11 @@ export function fontsReady(capMs = 1200) {
   if (typeof document === 'undefined' || !document.fonts?.load) return Promise.resolve()
   if (!ready) {
     ready = stylesheetLoaded()
-      .then(() => Promise.all(WEIGHTS.map((weight) => document.fonts.load(`${weight} 1em Manrope`))))
+      .then(() => Promise.all([
+        ...WEIGHTS.map((weight) => document.fonts.load(`${weight} 1em Manrope`)),
+        // the landing page's display face (styles/home.css)
+        document.fonts.load('400 1em "Funnel Display"'),
+      ]))
       .catch(() => null)
   }
   return Promise.race([ready, new Promise((resolve) => setTimeout(resolve, capMs))])

@@ -6,6 +6,7 @@ import { useContent } from '../hooks/useContent'
 import FindYourFitLink from './FindYourFitLink'
 /* R2 logo-hover reframed to the same canvas/content box as R2 logo (no size jump on swap) */
 import logoHoverNav from '../assets/logo-hover-nav.webp'
+import '../styles/nav-glass.css'
 
 const LOGO_FALLBACK = '/assets/branding/team-jd-logo.png'
 
@@ -180,11 +181,8 @@ export default function Nav() {
         </ul>
 
         <div className="nav-cta">
-          <FindYourFitLink
-            className="btn btn-primary btn-sm"
-            data-find-your-fit-focus-fallback
-          >
-            Find Your Fit
+          <FindYourFitLink className="nav-cta-btn" data-find-your-fit-focus-fallback>
+            <NavCtaContent />
           </FindYourFitLink>
         </div>
 
@@ -269,12 +267,8 @@ export default function Nav() {
               )
             })}
             <div className="mobile-cta">
-              <FindYourFitLink
-                className="btn btn-primary"
-                style={{ width: '100%', justifyContent: 'center' }}
-                onClick={closeMobile}
-              >
-                Find Your Fit
+              <FindYourFitLink className="nav-cta-btn nav-cta-btn--block" onClick={closeMobile}>
+                <NavCtaContent />
               </FindYourFitLink>
             </div>
           </motion.div>
@@ -282,4 +276,9 @@ export default function Nav() {
       </AnimatePresence>
     </nav>
   )
+}
+
+// A solid salmon pill with a bold label; hover fills cyan from the centre.
+function NavCtaContent() {
+  return <span className="nav-cta-label">Find Your Fit</span>
 }

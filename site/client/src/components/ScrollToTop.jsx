@@ -22,7 +22,9 @@ export default function ScrollToTop() {
     }
 
     if (!hash) {
-      window.scrollTo(0, 0)
+      // instant: html has scroll-behavior: smooth, and a new page must not visibly scroll up from
+      // where the last one was left
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
       return undefined
     }
 
