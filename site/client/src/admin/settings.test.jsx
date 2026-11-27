@@ -55,6 +55,7 @@ describe('settings', () => {
       'Contact and social linksjake@team-jd.com.au',
       'Where enquiries goEmailed to akhil@example.com',
       'Search listingsUsing the built-in wording',
+      'Requests for JakeNothing waiting',
       'Booking links1 services',
     ])
     expect(menu().getByRole('link', { name: /^Site visibility/ })).toHaveAttribute('aria-current', 'page')

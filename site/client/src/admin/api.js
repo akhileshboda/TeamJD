@@ -7,7 +7,39 @@ const NETWORK_MESSAGE = 'Could not reach the server. Check your connection and t
 const POLL_INTERVAL_MS = 1500
 const CHUNK_RETRIES = 3
 
-export async function adminRequest(path, { method = 'GET', json, body, headers } = {}) {
+// Review states for screenshots and checks (`?state=loading|empty|error` on a
+// local copy of the site only): every screen's data request then hangs, fails
+// or comes back empty, so its loading, error and empty designs can be seen.
+// Signing in and the shell's own requests are never touched.
+const REVIEW_STATES = new Set(['loading', 'empty', 'error'])
+const SHELL_PATHS = /^\/api\/admin\/(auth\/|me$)/
+
+export function reviewState() {
+  if (typeof window === 'undefined') return null
+  if (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname)) return null
+  const state = new URLSearchParams(window.location.search).get('state')
+  return REVIEW_STATES.has(state) ? state : null
+}
+
+function emptied(data) {
+  if (!data || typeof data !== 'object') return data
+  const out = { ...data }
+  for (const key of ['items', 'slots', 'entries', 'topPages', 'sources']) if (Array.isArray(out[key])) out[key] = []
+  if (out.current) out.current = { visits: 0, pageViews: 0 }
+  if (out.previous) out.previous = { visits: 0, pageViews: 0 }
+  if (Array.isArray(out.daily)) out.daily = out.daily.map((day) => ({ ...day, visits: 0, pageViews: 0, previousVisits: 0 }))
+  return out
+}
+
+export async function adminRequest(path, options = {}) {
+  const state = (options.method || 'GET') === 'GET' && !SHELL_PATHS.test(path) ? reviewState() : null
+  if (state === 'loading') return new Promise(() => {})
+  if (state === 'error') throw new Error(NETWORK_MESSAGE)
+  const data = await send(path, options)
+  return state === 'empty' ? emptied(data) : data
+}
+
+async function send(path, { method = 'GET', json, body, headers } = {}) {
   let response
   try {
     response = await fetch(path, {
@@ -134,3 +166,13 @@ export const ACCEPTED_FILES = {
 export const getSettings = () => adminRequest('/api/admin/settings')
 export const saveSettings = (section, values) =>
   adminRequest(`/api/admin/settings/${section}`, { method: 'PUT', json: values })
+
+// ── Requests for Jake (Home's "Needs you"; added from Settings) ──────────────
+
+export const getRequests = () => adminRequest('/api/admin/requests')
+export const addRequest = (text, page) =>
+  adminRequest('/api/admin/requests', { method: 'POST', json: { text, page } }).then(announceChange)
+export const answerRequest = (id, kind, note = '') =>
+  adminRequest(`/api/admin/requests/${encodeURIComponent(id)}/answer`, { method: 'POST', json: { kind, note } }).then(announceChange)
+export const removeRequest = (id) =>
+  adminRequest(`/api/admin/requests/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(announceChange)

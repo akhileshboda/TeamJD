@@ -74,7 +74,7 @@ function HeaderRow({ noun, columns, showThumb, canHide, reordering, allSelected,
       )}
       {showThumb && <span className="jd-row-thumb" role="columnheader"><span className="visually-hidden">Photo</span></span>}
       <span className="jd-row-main" role="columnheader">{capitalise(noun)}</span>
-      {columns.map((column) => <span key={column.key} className="jd-row-cell" role="columnheader">{column.label}</span>)}
+      {columns.map((column) => <span key={column.key} className={`jd-row-cell${column.numeric ? ' jd-row-cell--number' : ''}`} role="columnheader">{column.label}</span>)}
       {canHide && <span className="jd-row-switch" role="columnheader">Live</span>}
       <span className="jd-row-status" role="columnheader">Changes</span>
       {reordering
@@ -137,7 +137,7 @@ function Row({ row, columns, selected, onSelect, live, reordering, onMove, onGra
         {row.subtitle && <span className="jd-row-subtitle">{row.subtitle}</span>}
       </span>
       {columns.map((column) => (
-        <span key={column.key} className="jd-row-cell" role="cell">{column.render(row)}</span>
+        <span key={column.key} className={`jd-row-cell${column.numeric ? ' jd-row-cell--number' : ''}`} role="cell">{column.render(row)}</span>
       ))}
       {live && (
         <span className="jd-row-switch" role="cell">
@@ -376,7 +376,12 @@ export default function CollectionList({
         </div>
       </div>
 
-      {error && <p className="jd-admin-error" role="alert">{error}</p>}
+      {error && (
+        <div className="jd-admin-error jd-admin-error--retry" role="alert">
+          <p>{error}</p>
+          <button type="button" className="jd-admin-button jd-admin-button--sm" onClick={() => { setError(''); load() }}>Try again</button>
+        </div>
+      )}
 
       {reordering ? (
         <p className="jd-list-hint">{reorderHint || 'Drag to reorder, or use the arrows.'} The new order goes live straight away.</p>

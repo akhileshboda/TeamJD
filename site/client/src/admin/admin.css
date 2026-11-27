@@ -1,22 +1,91 @@
-/* Team JD dashboard. Scoped under .jd-admin so nothing leaks into the public site,
-   built on the site's own tokens (globals.css :root).
-   Colour carries meaning: teal = live on the site, salmon = not live yet. */
+/* Team JD dashboard. Scoped under .jd-admin so nothing leaks into the public site.
+   Built from the site's own system (docs/design-system/DESIGN.md): the tone ladder
+   (ice, dim ice, graphite), Home's type (Funnel Display over Manrope), salmon for
+   every action and deep cyan for what is live on the site. Components only ever
+   use the semantic --jd-* tokens below.
+
+   The direction is "The path" (Akhil, 2026-11-28): the tone ladder as wayfinding.
+   A graphite rail, a dim-ice band behind the page heading, ice work surfaces. */
 
 .jd-admin {
-  --jd-canvas: var(--color-bg);
-  --jd-panel: var(--color-surface);
-  --jd-raised: var(--color-surface-2);
-  --jd-line: var(--color-border);
-  --jd-line-strong: var(--color-border-light);
-  --jd-text: var(--color-text);
-  --jd-muted: #a3a3a3;
-  --jd-subtle: #6f6f6f;
-  --jd-live: var(--color-accent);
-  --jd-live-soft: rgba(22, 201, 221, 0.12);
-  --jd-pending: var(--color-hover-accent);
-  --jd-pending-soft: rgba(250, 128, 114, 0.14);
-  --jd-danger: #ff6b6b;
-  --jd-danger-soft: rgba(255, 107, 107, 0.12);
+  /* Primitives: the site's tone ladder and accents (home.css). */
+  --ice-50: #eef5f9;
+  --ice-75: #e8f1f6;
+  --ice-100: #dbeaf3;
+  --ice-300: #b8cbd6;
+  --ice-rule: #c3d6de;
+  --ice-edge: #6f8792;
+  --room-ink: #0f191e;
+  --room-ink-2: #4c5c63;
+  --room-ink-3: #5a6a71;
+  --graphite-950: #0c0e10;
+  --graphite-900: #121518;
+  --graphite-800: #20262a;
+  --graphite-700: #2a3035;
+  --graphite-600: #3a4247;
+  --mist-100: #eef3f4;
+  --mist-500: #95a3a9;
+  --mist-600: #7d8b91;
+  --cyan-400: #16c9dd;
+  --cyan-700: #08717e;
+  --cyan-950: #04262a;
+  --salmon-400: #fa8072;
+  --salmon-500: #ee8a7e;
+  --salmon-700: #ab4535;
+  --salmon-950: #2b0c07;
+
+  --jd-face-display: 'Funnel Display', 'Manrope', system-ui, sans-serif;
+  --jd-face-text: 'Manrope', 'Manrope Fallback', system-ui, -apple-system, sans-serif;
+  --jd-track-display: -0.035em;
+  --jd-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --jd-pill: 999px;
+
+  /* Semantic tokens. */
+  --jd-canvas: var(--ice-100);
+  --jd-panel: var(--ice-50);
+  --jd-raised: #f6fafc;
+  --jd-hover: rgba(15, 25, 30, 0.05);
+  --jd-selected: rgba(8, 113, 126, 0.1);
+  --jd-line: var(--ice-rule);
+  --jd-line-strong: var(--ice-edge);
+  --jd-text: var(--room-ink);
+  --jd-muted: var(--room-ink-2);
+  --jd-subtle: var(--room-ink-3);
+  --jd-live: var(--cyan-700);
+  --jd-live-soft: rgba(8, 113, 126, 0.1);
+  --jd-pending: var(--salmon-700);
+  --jd-pending-soft: rgba(171, 69, 53, 0.1);
+  --jd-danger: #a4281f;
+  --jd-danger-soft: rgba(164, 40, 31, 0.08);
+  --jd-danger-line: rgba(164, 40, 31, 0.45);
+  --jd-warning: #8a5a00;
+  --jd-warning-soft: rgba(138, 90, 0, 0.1);
+  --jd-action: var(--salmon-400);
+  --jd-action-ink: var(--salmon-950);
+  --jd-action-hover: var(--cyan-400);
+  --jd-action-hover-ink: var(--cyan-950);
+  --jd-focus: var(--salmon-700);
+  --jd-media-bg: #000;
+  --jd-scrim: rgba(12, 14, 16, 0.55);
+  --jd-overlay: rgba(232, 241, 246, 0.96);
+  --jd-topbar-bg: rgba(184, 203, 214, 0.94);
+  --jd-sidebar-bg: var(--graphite-800);
+  --jd-sidebar-text: var(--mist-100);
+  --jd-sidebar-muted: var(--ice-300);
+  --jd-sidebar-hover: rgba(219, 234, 243, 0.07);
+  --jd-sidebar-active-bg: var(--ice-100);
+  --jd-sidebar-active-text: var(--room-ink);
+  --jd-sidebar-mark: var(--salmon-400);
+  --jd-sidebar-line: var(--graphite-700);
+  --jd-toast-bg: var(--graphite-800);
+  --jd-toast-ink: var(--mist-100);
+  --jd-toast-error-bg: #4a1a14;
+  --jd-toast-error-ink: #ffe1dc;
+  --jd-head-band: var(--ice-300);
+  --jd-marks: var(--cyan-700);
+  --jd-shadow-float: 0 18px 60px rgba(12, 14, 16, 0.22);
+  --jd-shadow-modal: 0 24px 80px rgba(12, 14, 16, 0.35);
+
   --jd-sidebar: 14rem;
   --jd-topbar: 3.25rem;
   --jd-publishbar: 4rem;
@@ -24,10 +93,9 @@
   --jd-nav-item-h: 2.25rem;
   --jd-nav-item-pad: var(--space-3);
   --jd-nav-item-gap: var(--space-3);
-  /* One radius and one card inset for every dashboard surface, on the site's shared
-     scale (globals.css :root). Cards in the narrow editor column use the small inset. */
-  --jd-radius: var(--radius-lg);
-  --jd-radius-sm: var(--radius-md);
+  /* Cards are slightly rounded on the ice; pills and round marks use --jd-pill. */
+  --jd-radius: 6px;
+  --jd-radius-sm: 4px;
   --jd-card-pad: var(--space-5);
   --jd-card-pad-sm: var(--space-4);
   --jd-section-gap: var(--space-6);
@@ -52,10 +120,10 @@
 
   min-height: 100vh;
   min-height: 100dvh;
-  color-scheme: dark;
+  color-scheme: light;
   background: var(--jd-canvas);
   color: var(--jd-text);
-  font-family: var(--font-sans);
+  font-family: var(--jd-face-text);
   font-size: 0.875rem;
   line-height: 1.5;
   /* Long words and addresses wrap instead of pushing a card past the screen. */
@@ -97,7 +165,7 @@ html:has(.jd-bulk-bar) {
   color: inherit;
 }
 .jd-admin :focus-visible {
-  outline: 2px solid var(--jd-live);
+  outline: 2px solid var(--jd-focus);
   outline-offset: 2px;
 }
 .jd-admin button:disabled {
@@ -127,9 +195,9 @@ html:has(.jd-bulk-bar) {
   top: -3rem;
   z-index: var(--jd-z-skip);
   padding: 0.5rem 1rem;
-  border-radius: var(--jd-radius);
-  background: var(--jd-live);
-  color: #071214;
+  border-radius: var(--jd-pill);
+  background: var(--jd-action);
+  color: var(--jd-action-ink);
   font-weight: 700;
 }
 .jd-admin-skip:focus {
@@ -144,8 +212,9 @@ html:has(.jd-bulk-bar) {
   height: 100vh;
   height: 100dvh;
   padding: 1.25rem 0.75rem 1rem;
-  border-right: 1px solid var(--jd-line);
-  background: var(--jd-canvas);
+  border-right: 1px solid var(--jd-sidebar-line);
+  background: var(--jd-sidebar-bg);
+  color: var(--jd-sidebar-text);
   overflow-y: auto;
 }
 
@@ -162,13 +231,28 @@ html:has(.jd-bulk-bar) {
   align-items: center;
   gap: 0.75rem;
   padding: 0.25rem 0.75rem 1.25rem;
-  color: var(--jd-muted);
+  color: var(--jd-sidebar-text);
+  font-family: var(--jd-face-display);
+  font-size: 1.125rem;
+  font-weight: 400;
+  letter-spacing: var(--jd-track-display);
+}
+/* The wordmark, set like the site's brand line: display face, salmon full stop. */
+.jd-admin-wordmark {
+  font-size: 1.5rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+.jd-admin-wordmark i {
+  color: var(--jd-sidebar-mark);
+  font-style: normal;
+}
+.jd-admin-brand > span:last-child {
+  color: var(--jd-sidebar-muted);
+  font-family: var(--jd-face-text);
   font-size: 0.8125rem;
   font-weight: 600;
-}
-.jd-admin-brand img {
-  width: auto;
-  height: 1.75rem;
+  letter-spacing: 0;
 }
 
 .jd-admin-nav {
@@ -179,7 +263,7 @@ html:has(.jd-bulk-bar) {
 }
 .jd-admin-nav-heading {
   padding: 0 0.75rem 0.5rem;
-  color: var(--jd-subtle);
+  color: var(--jd-sidebar-muted);
   font-size: 0.75rem;
   font-weight: 600;
 }
@@ -188,31 +272,40 @@ html:has(.jd-bulk-bar) {
   align-items: center;
   gap: var(--jd-nav-item-gap);
   min-height: var(--jd-nav-item-h);
+  position: relative;
   padding: 0 var(--jd-nav-item-pad);
-  border-radius: 0.5rem;
-  color: var(--jd-muted);
+  border-radius: var(--jd-radius);
+  color: var(--jd-sidebar-muted);
   font-weight: 600;
   transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 .jd-admin-nav-link:hover {
-  background: var(--jd-panel);
-  color: var(--jd-text);
+  background: var(--jd-sidebar-hover);
+  color: var(--jd-sidebar-text);
 }
+/* Where you are: the page's name in full ink with a salmon mark beside it. */
 .jd-admin-nav-link.active {
-  background: var(--jd-live-soft);
-  color: var(--jd-live);
+  background: var(--jd-sidebar-active-bg);
+  color: var(--jd-sidebar-active-text);
+}
+.jd-admin-nav-link.active::before {
+  content: '';
+  position: absolute;
+  inset: 0.5rem auto 0.5rem 0;
+  width: 2px;
+  background: var(--jd-sidebar-mark);
 }
 
 .jd-admin-account {
   margin-top: 1.5rem;
   padding: 1rem 0 0;
-  border-top: 1px solid var(--jd-line);
+  border-top: 1px solid var(--jd-sidebar-line);
 }
 .jd-admin-account-email {
   overflow: hidden;
   margin-bottom: 0.25rem;
   padding-inline: var(--jd-nav-item-pad);
-  color: var(--jd-muted);
+  color: var(--jd-sidebar-muted);
   font-size: 0.8125rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -227,19 +320,16 @@ html:has(.jd-bulk-bar) {
   width: 100%;
   min-height: var(--jd-nav-item-h);
   padding: 0 var(--jd-nav-item-pad);
-  border-radius: 0.5rem;
-  color: var(--jd-muted);
+  border-radius: var(--jd-radius);
+  color: var(--jd-sidebar-muted);
   font-weight: 600;
   text-align: left;
   transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 .jd-admin-account-signout:hover,
 .jd-admin-rail-toggle:hover {
-  background: var(--jd-panel);
-  color: var(--jd-text);
-}
-.jd-admin-account-signout:hover {
-  color: var(--jd-pending);
+  background: var(--jd-sidebar-hover);
+  color: var(--jd-sidebar-text);
 }
 
 .jd-admin-scrim {
@@ -261,8 +351,8 @@ html:has(.jd-bulk-bar) {
   gap: 0.75rem;
   height: var(--jd-topbar);
   padding: 0 1.5rem;
-  border-bottom: 1px solid var(--jd-line);
-  background: rgba(13, 13, 13, 0.88);
+  border-bottom: 1px solid transparent;
+  background: var(--jd-topbar-bg);
   backdrop-filter: blur(12px);
 }
 .jd-admin-topbar-title {
@@ -344,7 +434,7 @@ html:has(.jd-bulk-bar) {
     inset: 0;
     z-index: var(--jd-z-scrim);
     display: block;
-    background: rgba(0, 0, 0, 0.6);
+    background: var(--jd-scrim);
   }
   .jd-admin-topbar .jd-admin-menu-button {
     display: inline-flex;
@@ -391,19 +481,19 @@ html:has(.jd-bulk-bar) {
   justify-content: center;
   gap: 0.5rem;
   min-height: 2.5rem;
-  padding: 0 1rem;
+  padding: 0 1.125rem;
   border: 1px solid var(--jd-line-strong);
-  border-radius: 0.5rem;
-  background: var(--jd-panel);
+  border-radius: var(--jd-pill);
+  background: transparent;
   color: var(--jd-text);
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+  transition: background-color 200ms var(--jd-ease), border-color 200ms var(--jd-ease), color 200ms var(--jd-ease);
 }
 .jd-admin-button:hover:not(:disabled) {
-  border-color: var(--jd-subtle);
-  background: var(--jd-raised);
+  border-color: var(--jd-text);
+  background: var(--jd-hover);
 }
 /* Nothing to press: a flat, muted button with a faint edge and grey text, so it
    differs from the live ones by more than how transparent it is. */
@@ -412,20 +502,22 @@ html:has(.jd-bulk-bar) {
   background: transparent;
   color: var(--jd-subtle);
 }
+/* The site's pill: salmon to act, cyan when it answers the pointer. */
 .jd-admin-button--primary {
-  border-color: var(--jd-live);
-  background: var(--jd-live);
-  color: #071214;
+  border-color: var(--jd-action);
+  background: var(--jd-action);
+  color: var(--jd-action-ink);
 }
 .jd-admin-button--primary:hover:not(:disabled) {
-  border-color: var(--color-accent-dark);
-  background: var(--color-accent-dark);
+  border-color: var(--jd-action-hover);
+  background: var(--jd-action-hover);
+  color: var(--jd-action-hover-ink);
 }
 /* Nothing to press: a grey fill and border, so a full-width teal block on a phone
    never reads as active (teal means live). */
 .jd-admin-button--primary:disabled {
-  border-color: var(--jd-line-strong);
-  background: var(--jd-raised);
+  border-color: var(--jd-line);
+  background: transparent;
   color: var(--jd-subtle);
   opacity: 1;
 }
@@ -436,11 +528,11 @@ html:has(.jd-bulk-bar) {
 }
 .jd-admin-button--quiet:hover:not(:disabled) {
   border-color: transparent;
-  background: var(--jd-panel);
+  background: var(--jd-hover);
   color: var(--jd-text);
 }
 .jd-admin-button--danger {
-  border-color: rgba(255, 107, 107, 0.4);
+  border-color: var(--jd-danger-line);
   background: transparent;
   color: var(--jd-danger);
 }
@@ -466,7 +558,7 @@ html:has(.jd-bulk-bar) {
   justify-content: center;
   width: 2.5rem;
   height: 2.5rem;
-  border-radius: 0.5rem;
+  border-radius: var(--jd-radius);
   color: var(--jd-muted);
 }
 .jd-admin-icon-button:hover:not(:disabled) {
@@ -486,7 +578,7 @@ html:has(.jd-bulk-bar) {
   font-size: 0.875rem;
   font-weight: 600;
   text-decoration: underline;
-  text-decoration-color: rgba(22, 201, 221, 0.4);
+  text-decoration-color: var(--jd-live);
   text-underline-offset: 3px;
 }
 .jd-link-button:hover:not(:disabled) {
@@ -543,7 +635,7 @@ html:has(.jd-bulk-bar) {
   min-height: 2.5rem;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--jd-line-strong);
-  border-radius: 0.5rem;
+  border-radius: var(--jd-radius);
   background: var(--jd-canvas);
   color: var(--jd-text);
   font: inherit;
@@ -572,18 +664,18 @@ html:has(.jd-bulk-bar) {
 .jd-admin-notice,
 .jd-admin-error {
   padding: 0.75rem 1rem;
-  border-radius: 0.5rem;
+  border-radius: var(--jd-radius);
   font-size: 0.875rem;
 }
 .jd-admin-notice {
-  border: 1px solid rgba(22, 201, 221, 0.3);
+  border: 1px solid var(--jd-live-soft);
   background: var(--jd-live-soft);
-  color: #c7f4f9;
+  color: var(--jd-live);
 }
 .jd-admin-error {
-  border: 1px solid rgba(255, 107, 107, 0.35);
+  border: 1px solid var(--jd-danger-line);
   background: var(--jd-danger-soft);
-  color: #ffd3d3;
+  color: var(--jd-danger);
 }
 
 /* ── Loading, empty ────────────────────────────────────────────────────── */
@@ -621,7 +713,9 @@ html:has(.jd-bulk-bar) {
   animation: jd-shimmer 1.4s ease-in-out infinite;
 }
 /* Placeholder text keeps the real line box; only the shimmer shows. */
-.jd-skeleton-text {
+/* Two classes, so a component's own text colour (a date, a label) never shows
+   the placeholder words through the shimmer. */
+.jd-skeleton.jd-skeleton-text {
   display: inline-block;
   color: transparent;
   border-radius: var(--jd-radius-sm);
@@ -651,16 +745,27 @@ html:has(.jd-bulk-bar) {
    where every other page's title does. */
 .jd-empty h1 {
   font-size: 1.375rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 .jd-empty p {
   color: var(--jd-muted);
 }
 
-.jd-page-title {
-  font-size: 1.375rem;
-  font-weight: 800;
+/* Page titles and the key numbers are set in Home's display face. */
+.jd-page-title,
+.jd-empty h1 {
+  font-family: var(--jd-face-display);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: var(--jd-track-display);
+}
+.jd-section-title {
+  font-family: var(--jd-face-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.1;
   letter-spacing: -0.02em;
 }
 
@@ -670,16 +775,27 @@ html:has(.jd-bulk-bar) {
   width: 100%;
   max-width: 25rem;
 }
+/* The tone ladder again: a dim-ice room, an ice card, and Jake's logo on the
+   graphite of the dashboard's rail at the card's head. */
+.jd-admin--bare {
+  background: var(--jd-head-band);
+}
 .jd-signin-panel {
-  padding: 2rem 1.75rem;
-  border: 1px solid var(--jd-line);
+  overflow: hidden;
+  padding: 0 1.75rem 2rem;
   border-radius: var(--jd-radius);
   background: var(--jd-panel);
+  box-shadow: var(--jd-shadow-float);
 }
 .jd-signin-logo-link {
-  display: inline-block;
-  margin-bottom: 1.75rem;
-  border-radius: 0.25rem;
+  display: block;
+  margin: 0 -1.75rem 1.75rem;
+  padding: 1.5rem 1.75rem;
+  background: var(--jd-sidebar-bg);
+}
+.jd-signin-logo-link:focus-visible {
+  outline-color: var(--salmon-400);
+  outline-offset: -4px;
 }
 .jd-signin-logo {
   display: block;
@@ -688,8 +804,11 @@ html:has(.jd-bulk-bar) {
 }
 .jd-signin h1 {
   margin-bottom: 0.5rem;
-  font-size: 1.5rem;
-  font-weight: 800;
+  font-family: var(--jd-face-display);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: var(--jd-track-display);
 }
 .jd-signin-lede {
   margin-bottom: 1.25rem;
@@ -705,7 +824,7 @@ html:has(.jd-bulk-bar) {
   width: 100%;
   min-height: 2.875rem;
   margin-top: 1.25rem;
-  font-size: 1rem;
+  font-size: 0.875rem;
 }
 .jd-input--code {
   font-size: 1.5rem;
@@ -744,7 +863,7 @@ html:has(.jd-bulk-bar) {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  border-color: rgba(255, 107, 107, 0.35);
+  border-color: var(--jd-danger-line);
 }
 .jd-home-error p {
   flex: 1 1 16rem;
@@ -759,9 +878,7 @@ html:has(.jd-bulk-bar) {
   padding: var(--jd-card-pad);
   border: 1px solid var(--jd-line);
   border-radius: var(--jd-radius);
-  background:
-    radial-gradient(120% 90% at 0% 0%, rgba(22, 201, 221, 0.07), transparent 60%),
-    var(--jd-panel);
+  background: var(--jd-panel);
 }
 .jd-scoreboard-figures {
   display: flex;
@@ -773,36 +890,32 @@ html:has(.jd-bulk-bar) {
   margin-bottom: 1.75rem;
 }
 .jd-scoreboard-value {
-  font-size: clamp(3.5rem, 11vw, 6.5rem);
-  font-weight: 800;
+  font-family: var(--jd-face-display);
+  font-size: clamp(3.5rem, 9vw, 5.5rem);
+  font-weight: 400;
   line-height: 0.9;
-  letter-spacing: -0.05em;
+  letter-spacing: var(--jd-track-display);
   font-variant-numeric: tabular-nums;
 }
 .jd-scoreboard-label {
   margin-top: 0.5rem;
   color: var(--jd-muted);
-  font-size: 1rem;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 .jd-change {
   display: inline-block;
   margin-top: 0.75rem;
-  padding: 0.25rem 0.75rem;
-  border-radius: 999px;
   font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 .jd-change--up {
-  background: var(--jd-live-soft);
   color: var(--jd-live);
 }
 .jd-change--down {
-  background: var(--jd-pending-soft);
   color: var(--jd-pending);
 }
 .jd-change--neutral {
-  background: var(--jd-raised);
   color: var(--jd-muted);
 }
 .jd-scoreboard-side {
@@ -815,9 +928,10 @@ html:has(.jd-bulk-bar) {
   font-weight: 600;
 }
 .jd-scoreboard-side dd {
+  font-family: var(--jd-face-display);
   font-size: 2rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-weight: 400;
+  letter-spacing: var(--jd-track-display);
   font-variant-numeric: tabular-nums;
 }
 /* Same height as the chart and its date axis, so the card doesn't change size
@@ -845,7 +959,7 @@ html:has(.jd-bulk-bar) {
 .jd-chart-plot {
   position: relative;
   height: var(--jd-chart-h);
-  border-radius: 0.375rem;
+  border-radius: var(--jd-radius-sm);
   touch-action: pan-y;
 }
 .jd-chart-plot svg {
@@ -886,9 +1000,9 @@ html:has(.jd-bulk-bar) {
   min-width: 9.5rem;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--jd-line-strong);
-  border-radius: 0.5rem;
+  border-radius: var(--jd-radius);
   background: var(--jd-canvas);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--jd-shadow-float);
   font-size: 0.8125rem;
   pointer-events: none;
   transform: translateX(-50%);
@@ -900,7 +1014,7 @@ html:has(.jd-bulk-bar) {
   transform: translateX(-100%);
 }
 .jd-chart-tooltip strong {
-  font-size: 1rem;
+  font-size: 0.875rem;
 }
 .jd-chart-tooltip-muted {
   color: var(--jd-muted);
@@ -962,7 +1076,7 @@ html:has(.jd-bulk-bar) {
 }
 .jd-panel-title {
   margin-bottom: 1rem;
-  font-size: 1rem;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 .jd-panel-empty {
@@ -998,7 +1112,7 @@ html:has(.jd-bulk-bar) {
   min-height: 2.25rem;
   padding: 0 0.75rem;
   overflow: hidden;
-  border-radius: 0.375rem;
+  border-radius: var(--jd-radius-sm);
 }
 .jd-ranked-bar {
   position: absolute;
@@ -1024,29 +1138,68 @@ html:has(.jd-bulk-bar) {
   font-size: 0.8125rem;
 }
 
+/* Prices and other comparable numbers line up on the right. */
+.jd-row-cell--number {
+  justify-self: end;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A load that failed, with its way back. */
+.jd-admin-error--retry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+.jd-admin-error--retry p {
+  flex: 1 1 16rem;
+}
+.jd-settings > :is(.jd-admin-error, .jd-skeleton) {
+  margin-top: var(--jd-section-gap);
+}
+
 /* ── Status ────────────────────────────────────────────────────────────── */
 
+/* Status is a mark plus a word, never a tinted tile. */
 .jd-chip {
   display: inline-flex;
   align-items: center;
+  gap: 0.375rem;
   min-height: 1.5rem;
-  padding: 0 0.5rem;
-  border-radius: 999px;
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
+.jd-chip::before {
+  content: '';
+  flex: none;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: currentColor;
+}
 .jd-chip--live {
-  background: var(--jd-live-soft);
   color: var(--jd-live);
 }
 .jd-chip--pending {
-  background: var(--jd-pending-soft);
   color: var(--jd-pending);
 }
 .jd-chip--muted {
-  background: var(--jd-raised);
   color: var(--jd-muted);
+}
+.jd-chip--muted::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+/* The site's built-in photo, waiting for Jake's own: an open ring. */
+.jd-chip--waiting {
+  color: var(--jd-muted);
+}
+.jd-chip--waiting::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--jd-pending);
 }
 .jd-dot {
   display: inline-block;
@@ -1073,15 +1226,15 @@ html:has(.jd-bulk-bar) {
   gap: 0.5rem;
   /* The height and corners of the buttons beside it in the top bar. */
   min-height: 2.5rem;
-  padding: 0 0.75rem;
+  padding: 0 1rem;
   border: 1px solid var(--jd-line-strong);
-  border-radius: 0.5rem;
+  border-radius: var(--jd-pill);
   color: var(--jd-muted);
   font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 .jd-pending-button.has-changes {
-  border-color: rgba(250, 128, 114, 0.45);
+  border-color: var(--jd-pending);
   color: var(--jd-pending);
 }
 .jd-pending-panel {
@@ -1094,7 +1247,7 @@ html:has(.jd-bulk-bar) {
   border: 1px solid var(--jd-line-strong);
   border-radius: var(--jd-radius);
   background: var(--jd-panel);
-  box-shadow: var(--shadow-modal);
+  box-shadow: var(--jd-shadow-modal);
 }
 .jd-pending-title {
   font-weight: 700;
@@ -1224,9 +1377,9 @@ html:has(.jd-bulk-bar) {
   gap: 0.75rem;
   margin-bottom: 0.75rem;
   padding: 0.75rem 1rem;
-  border: 1px solid rgba(22, 201, 221, 0.35);
+  border: 1px solid var(--jd-live);
   border-radius: var(--jd-radius);
-  background: #10292c;
+  background: var(--jd-selected);
 }
 .jd-bulk-actions {
   display: flex;
@@ -1331,8 +1484,8 @@ html:has(.jd-bulk-bar) {
   display: flex;
   align-items: center;
   gap: 1rem;
-  min-height: 4rem;
-  padding: 0.75rem 1rem;
+  min-height: 3.5rem;
+  padding: 0.5rem 1rem;
   background: var(--jd-panel);
 }
 .jd-row + .jd-row {
@@ -1340,7 +1493,7 @@ html:has(.jd-bulk-bar) {
 }
 .jd-rows > .jd-row:hover,
 .jd-row.is-selected {
-  background: #1f1f1f;
+  background: var(--jd-hover);
 }
 .jd-row--head {
   min-height: 2.75rem;
@@ -1392,10 +1545,10 @@ html:has(.jd-bulk-bar) {
   display: grid;
   flex: none;
   place-items: center;
-  width: 3rem;
-  height: 3rem;
+  width: 2.5rem;
+  height: 2.5rem;
   overflow: hidden;
-  border-radius: 0.5rem;
+  border-radius: var(--jd-radius);
   background: var(--jd-raised);
   color: var(--jd-subtle);
 }
@@ -1823,7 +1976,7 @@ html:has(.jd-bulk-bar) {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 1rem;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 .jd-form-section-head p,
@@ -1851,7 +2004,7 @@ html:has(.jd-bulk-bar) {
   display: inline-block;
   margin-left: 0.5rem;
   padding: 0.0625rem 0.5rem;
-  border: 1px solid rgba(250, 128, 114, 0.45);
+  border: 1px solid var(--jd-pending);
   border-radius: 999px;
   color: var(--jd-pending);
   font-size: 0.75rem;
@@ -1907,7 +2060,7 @@ html:has(.jd-bulk-bar) {
   gap: 0.75rem;
   padding: 0.75rem;
   border: 1px solid var(--jd-line-strong);
-  border-radius: 0.5rem;
+  border-radius: var(--jd-radius);
   cursor: pointer;
 }
 .jd-choice-option:has(input:checked) {
@@ -2033,7 +2186,7 @@ html:has(.jd-bulk-bar) {
   overflow: hidden;
   border: 1px solid var(--jd-line);
   border-radius: var(--jd-radius);
-  background: #070707;
+  background: var(--jd-media-bg);
 }
 .jd-photo-frame img {
   width: 100%;
@@ -2104,7 +2257,7 @@ html:has(.jd-bulk-bar) {
   justify-content: center;
   min-height: 0;
   overflow: hidden;
-  border-radius: 0.5rem;
+  border-radius: var(--jd-radius);
   background: var(--jd-canvas);
 }
 .jd-preview-device {
@@ -2195,7 +2348,7 @@ html:has(.jd-bulk-bar) {
     border: 0;
     border-top: 1px solid var(--jd-line-strong);
     border-radius: 0;
-    background: rgba(20, 20, 20, 0.96);
+    background: var(--jd-overlay);
     backdrop-filter: blur(12px);
   }
   .jd-editor {
@@ -2261,27 +2414,23 @@ html:has(.jd-bulk-bar) {
   align-items: flex-start;
   gap: 0.75rem;
   padding: 0.75rem 0.5rem 0.75rem 1rem;
-  border: 1px solid rgba(22, 201, 221, 0.35);
+  border: 1px solid transparent;
   border-radius: var(--jd-radius);
-  background: #10292c;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-  color: #dff8fb;
+  background: var(--jd-toast-bg);
+  box-shadow: var(--jd-shadow-float);
+  color: var(--jd-toast-ink);
   font-size: 0.875rem;
   pointer-events: auto;
   animation: jd-toast-in 160ms ease-out;
 }
 .jd-toast--error {
-  border-color: rgba(255, 107, 107, 0.45);
-  background: #2e1717;
-  color: #ffe1e1;
+  background: var(--jd-toast-error-bg);
+  color: var(--jd-toast-error-ink);
 }
 .jd-toast-icon {
   flex: none;
   margin-top: 0.0625rem;
-  color: var(--jd-live);
-}
-.jd-toast--error .jd-toast-icon {
-  color: var(--jd-danger);
+  color: currentColor;
 }
 .jd-toast-text {
   flex: 1;
@@ -2308,7 +2457,7 @@ html:has(.jd-bulk-bar) {
   margin: -0.25rem 0;
   padding: 0;
   border: 0;
-  border-radius: 0.375rem;
+  border-radius: var(--jd-radius-sm);
   background: none;
   color: inherit;
   opacity: 0.7;
@@ -2352,7 +2501,7 @@ html:has(.jd-bulk-bar) {
   display: grid;
   place-items: center;
   padding: 1rem;
-  background: rgba(0, 0, 0, 0.7);
+  background: var(--jd-scrim);
 }
 .jd-dialog {
   width: min(28rem, 100%);
@@ -2360,12 +2509,14 @@ html:has(.jd-bulk-bar) {
   border: 1px solid var(--jd-line-strong);
   border-radius: var(--jd-radius);
   background: var(--jd-panel);
-  box-shadow: var(--shadow-modal);
+  box-shadow: var(--jd-shadow-modal);
 }
 .jd-dialog-title {
   margin-bottom: 0.5rem;
-  font-size: 1.25rem;
-  font-weight: 800;
+  font-size: 1.5rem;
+  font-family: var(--jd-face-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
 }
 .jd-dialog-body {
   color: var(--jd-muted);
@@ -2427,7 +2578,7 @@ html:has(.jd-bulk-bar) {
   gap: 1rem;
   padding: 0.5rem 0.75rem;
   overflow: hidden;
-  border-radius: 0.5rem;
+  border-radius: var(--jd-radius);
   background: var(--jd-raised);
   font-size: 0.8125rem;
 }
@@ -2446,7 +2597,7 @@ html:has(.jd-bulk-bar) {
 }
 .jd-upload-item.is-failed .jd-upload-state {
   flex: 1 1 60%;
-  color: #ffd3d3;
+  color: var(--jd-danger);
   text-align: right;
 }
 /* Full width, scaled from the left: a transform is cheap to animate and is easy to
@@ -2467,7 +2618,7 @@ html:has(.jd-bulk-bar) {
   display: grid;
   place-items: center;
   overflow: hidden;
-  border-radius: 0.5rem;
+  border-radius: var(--jd-radius);
   background: var(--jd-raised);
   color: var(--jd-subtle);
 }
@@ -2489,9 +2640,9 @@ html:has(.jd-bulk-bar) {
   right: 0.375rem;
   bottom: 0.375rem;
   padding: 0.0625rem 0.5rem;
-  border-radius: 0.25rem;
-  background: rgba(0, 0, 0, 0.75);
-  color: var(--jd-text);
+  border-radius: var(--jd-radius-sm);
+  background: rgba(12, 14, 16, 0.8);
+  color: var(--mist-100);
   font-size: 0.75rem;
   font-weight: 700;
 }
@@ -2527,7 +2678,7 @@ html:has(.jd-bulk-bar) {
   width: 100%;
   padding: 0.5rem;
   border: 2px solid transparent;
-  border-radius: 0.75rem;
+  border-radius: var(--jd-radius);
   text-align: left;
 }
 .jd-picker-tile:hover,
@@ -2631,8 +2782,8 @@ html:has(.jd-bulk-bar) {
 }
 .jd-asset-preview {
   overflow: hidden;
-  border-radius: 0.5rem;
-  background: #070707;
+  border-radius: var(--jd-radius);
+  background: var(--jd-media-bg);
 }
 .jd-asset-preview img,
 .jd-asset-preview video {
@@ -2688,7 +2839,7 @@ html:has(.jd-bulk-bar) {
     border-radius: var(--jd-radius) var(--jd-radius) 0 0;
     /* The second shadow dims the library behind the sheet, so it reads as a layer
        on top; tiles behind stay tappable to switch the selection. */
-    box-shadow: var(--shadow-modal), 0 0 0 100vmax rgba(0, 0, 0, 0.5);
+    box-shadow: var(--jd-shadow-modal), 0 0 0 100vmax var(--jd-scrim);
   }
   /* Room to scroll the last tiles clear of the sheet. */
   .jd-media-layout.has-detail {
@@ -2698,82 +2849,122 @@ html:has(.jd-bulk-bar) {
 
 /* ── Pages ─────────────────────────────────────────────────────────────── */
 
-/* The cards wrap in rows and each row's cards share its full width, so a short
-   last row (7 pages: 4 + 3) is stretched instead of leaving gaps or one orphan.
-   The number per row follows the width of the page area, not the window. */
-.jd-page-index {
-  container-type: inline-size;
+/* One row per page, in the site's menu order, split by hairlines. */
+.jd-pages-empty {
+  padding: 1.25rem 0;
+  border-block: 1px solid var(--jd-line-strong);
+  color: var(--jd-muted);
 }
-.jd-page-cards {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
+.jd-page-rows {
+  list-style: none;
+  border-top: 1px solid var(--jd-line);
 }
-.jd-page-cards > li {
-  flex: 1 1 calc(50% - 0.75rem);
-  min-width: 0;
+.jd-page-rows > li {
+  border-bottom: 1px solid var(--jd-line);
 }
-@container (min-width: 44rem) {
-  .jd-page-cards > li {
-    flex-basis: calc(25% - 1rem);
-  }
-}
-.jd-page-card {
+.jd-page-row {
   display: grid;
-  grid-template-rows: auto 1fr;
-  height: 100%;
-  overflow: hidden;
-  border: 1px solid var(--jd-line);
-  border-radius: var(--jd-radius);
-  background: var(--jd-panel);
-  transition: border-color var(--transition-fast);
+  grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 14rem) 8.5rem 1rem;
+  align-items: center;
+  gap: 1.25rem;
+  min-height: 5rem;
+  padding: 0.875rem 0.5rem 0.875rem 0.75rem;
+  color: var(--jd-text);
+  transition: background-color 200ms var(--jd-ease);
 }
-.jd-page-card:hover {
-  border-color: var(--jd-live);
+.jd-page-row:hover {
+  background: var(--jd-hover);
 }
-.jd-page-card-image {
-  /* One height for every card, so the stretched last row lines up with the rest. */
-  height: 8rem;
-  overflow: hidden;
-  background: var(--jd-raised);
+.jd-page-row-image {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background: var(--jd-media-bg);
 }
-.jd-page-card-image img {
+.jd-page-row-image img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  filter: grayscale(1) contrast(1.08);
 }
-.jd-page-card-body {
+.jd-page-row-body {
   display: grid;
-  justify-items: start;
-  gap: 0.25rem;
-  padding: 1rem 1rem 1rem;
+  gap: 0.125rem;
+  min-width: 0;
 }
-.jd-page-card-body > span:not(.jd-chip) {
+.jd-page-row-body strong {
+  font-family: var(--jd-face-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.jd-page-row-path,
+.jd-page-row-meta {
   color: var(--jd-muted);
   font-size: 0.8125rem;
 }
-/* One column: a compact card with the photo beside the text, not above it. */
-@container (max-width: 29.99rem) {
-  .jd-page-cards > li {
-    flex-basis: 100%;
+.jd-page-row-meta {
+  display: grid;
+  gap: 0.125rem;
+}
+.jd-page-row-waiting {
+  color: var(--jd-pending);
+  font-weight: 600;
+}
+.jd-page-row-arrow {
+  color: var(--jd-muted);
+}
+@media (max-width: 719px) {
+  .jd-page-row {
+    grid-template-columns: 2.5rem minmax(0, 1fr) 1rem;
+    gap: 0.25rem 1rem;
+    padding-inline: 0.25rem;
   }
-  .jd-page-card {
-    grid-template-columns: 6.5rem minmax(0, 1fr);
-    grid-template-rows: none;
-    min-height: 5.5rem;
+  .jd-page-row-image {
+    grid-row: span 3;
+    align-self: start;
   }
-  .jd-page-card-image {
-    position: relative;
-    height: auto;
+  .jd-page-row-meta,
+  .jd-page-row > .jd-chip,
+  .jd-page-row > span[aria-hidden] {
+    grid-column: 2;
   }
-  .jd-page-card-image img {
-    position: absolute;
-    inset: 0;
+  .jd-page-row > span[aria-hidden]:empty {
+    display: none;
   }
-  .jd-page-card-body {
-    align-content: center;
-    padding: 0.75rem 1rem;
+  .jd-page-row-arrow {
+    grid-column: 3;
+    grid-row: 1;
   }
+}
+
+/* The site's corner marks, on every real photo the dashboard frames. */
+.jd-page-row-image::before,
+.jd-page-row-image::after,
+.jd-spot-media::before,
+.jd-spot-media::after {
+  content: '';
+  position: absolute;
+  width: 0.625rem;
+  height: 0.625rem;
+  pointer-events: none;
+}
+.jd-page-row-image::before,
+.jd-spot-media::before {
+  top: -0.3125rem;
+  left: -0.3125rem;
+  border-top: 1px solid var(--jd-marks);
+  border-left: 1px solid var(--jd-marks);
+}
+.jd-page-row-image::after,
+.jd-spot-media::after {
+  right: -0.3125rem;
+  bottom: -0.3125rem;
+  border-right: 1px solid var(--jd-marks);
+  border-bottom: 1px solid var(--jd-marks);
+}
+.jd-spot-media {
+  position: relative;
+  align-self: start;
 }
 
 .jd-spots {
@@ -2806,10 +2997,9 @@ html:has(.jd-bulk-bar) {
   gap: 0.5rem;
 }
 .jd-spot-warning {
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.5rem;
-  background: rgba(246, 196, 83, 0.12);
-  color: #f6e3b4;
+  padding: 0.125rem 0 0.125rem 0.75rem;
+  border-left: 2px solid var(--jd-warning);
+  color: var(--jd-warning);
   font-size: 0.8125rem;
 }
 .jd-spot-actions {
@@ -2857,7 +3047,7 @@ html:has(.jd-bulk-bar) {
 .jd-rows-field-row {
   padding: 0.75rem;
   border: 1px solid var(--jd-line);
-  border-radius: 0.5rem;
+  border-radius: var(--jd-radius);
   background: var(--jd-canvas);
 }
 .jd-rows-field-cells {
@@ -3028,7 +3218,7 @@ html:has(.jd-bulk-bar) {
   padding: 0.75rem var(--jd-card-pad);
 }
 .jd-settings-link:hover {
-  background: #1f1f1f;
+  background: var(--jd-hover);
 }
 .jd-settings-link-text {
   display: grid;
@@ -3060,8 +3250,10 @@ html:has(.jd-bulk-bar) {
   display: none;
 }
 .jd-settings-panel-title {
-  font-size: 1.125rem;
-  font-weight: 700;
+  font-size: 1.5rem;
+  font-family: var(--jd-face-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
 }
 .jd-settings-panel-lede {
   max-width: 40rem;
@@ -3090,7 +3282,7 @@ html:has(.jd-bulk-bar) {
   padding: 0.75rem 1.5rem calc(0.75rem + env(safe-area-inset-bottom));
   border-top: 1px solid var(--jd-line-strong);
   border-radius: 0 0 var(--jd-radius) var(--jd-radius);
-  background: rgba(20, 20, 20, 0.96);
+  background: var(--jd-overlay);
   backdrop-filter: blur(12px);
 }
 .jd-save-bar p {
@@ -3148,7 +3340,7 @@ html:has(.jd-bulk-bar) {
   gap: 0.75rem;
   padding: 1rem;
   border: 1px solid var(--jd-line);
-  border-radius: 0.5rem;
+  border-radius: var(--jd-radius);
 }
 .jd-seo-page-fields {
   display: grid;
@@ -3172,7 +3364,7 @@ html:has(.jd-bulk-bar) {
   display: grid;
   gap: 0.125rem;
   padding: 0.75rem 1rem;
-  border-radius: 0.5rem;
+  border-radius: var(--jd-radius);
   background: #f8f9fa;
   color: #202124;
   font-family: Arial, Helvetica, sans-serif;
@@ -3208,7 +3400,7 @@ html:has(.jd-bulk-bar) {
   gap: 1rem;
   padding: 0.75rem;
   border: 1px solid var(--jd-line);
-  border-radius: 0.5rem;
+  border-radius: var(--jd-radius);
 }
 .jd-booking-links span {
   display: grid;
@@ -3306,7 +3498,7 @@ html:has(.jd-bulk-bar) {
   overflow: hidden;
   border: 1px solid var(--jd-line-strong);
   border-radius: var(--jd-radius);
-  background: #070707;
+  background: var(--jd-media-bg);
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -3361,7 +3553,7 @@ html:has(.jd-bulk-bar) {
   object-fit: contain;
   border: 1px solid var(--jd-line-strong);
   border-radius: var(--jd-radius);
-  background: #070707;
+  background: var(--jd-media-bg);
 }
 .jd-trimmer-row {
   display: grid;
@@ -3407,9 +3599,12 @@ html:has(.jd-bulk-bar) {
 .is-rail .jd-admin-nav-group + .jd-admin-nav-group {
   margin-top: 0.5rem;
 }
-.is-rail .jd-admin-brand img {
-  width: 2.5rem;
-  height: auto;
+.is-rail .jd-admin-brand .jd-admin-wordmark,
+.is-rail .jd-admin-brand .jd-admin-wordmark i {
+  display: inline;
+}
+.is-rail .jd-admin-wordmark-team {
+  display: none;
 }
 .is-rail .jd-admin-nav-heading {
   height: 1px;
@@ -3421,7 +3616,7 @@ html:has(.jd-bulk-bar) {
 }
 /* Labels stay for screen readers; the rail shows icons, with tooltips. */
 .is-rail .jd-admin-nav-link span,
-.is-rail .jd-admin-brand span,
+.is-rail .jd-admin-brand > span:last-child,
 .is-rail .jd-admin-account-email,
 .is-rail .jd-admin-account-signout span,
 .is-rail .jd-admin-rail-toggle span {
@@ -3621,5 +3816,191 @@ html:has(.jd-bulk-bar) {
     transition: none !important;
     animation: none !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ── Home: Needs you ───────────────────────────────────────────────────── */
+
+/* What the site is waiting on Jake for, then how the site is doing. */
+.jd-home-page {
+  display: grid;
+  gap: 3.5rem;
+}
+.jd-needs {
+  display: grid;
+  gap: 1.75rem;
+}
+.jd-needs-head {
+  display: grid;
+  gap: 1rem;
+}
+.jd-needs-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  color: var(--jd-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+/* The one number the screen turns on, at the site's display size. */
+.jd-needs-number {
+  color: var(--jd-text);
+  font-family: var(--jd-face-display);
+  font-size: clamp(4rem, 9vw, 6rem);
+  font-weight: 400;
+  line-height: 0.85;
+  letter-spacing: var(--jd-track-display);
+  font-variant-numeric: tabular-nums;
+}
+.jd-needs-groups {
+  display: grid;
+  gap: 2rem;
+}
+.jd-needs-group {
+  display: grid;
+  gap: 0.5rem;
+}
+.jd-needs-group-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.jd-needs-group-count {
+  color: var(--jd-muted);
+  font-variant-numeric: tabular-nums;
+}
+.jd-needs-list {
+  list-style: none;
+  border-top: 1px solid var(--jd-line-strong);
+}
+.jd-needs-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  min-height: 3.5rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--jd-line);
+}
+.jd-needs-what {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.125rem 1rem;
+  min-width: 0;
+}
+.jd-needs-text {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.jd-needs-where {
+  color: var(--jd-muted);
+  font-size: 0.8125rem;
+}
+.jd-needs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.jd-needs-actions svg {
+  margin-right: -0.25rem;
+}
+.jd-needs-note {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+.jd-needs-note .jd-input {
+  flex: 1 1 18rem;
+  min-height: 2.5rem;
+  resize: vertical;
+}
+.jd-needs-error {
+  grid-column: 1 / -1;
+  color: var(--jd-danger);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.jd-needs-problem,
+.jd-needs-done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 1.25rem 0;
+  border-block: 1px solid var(--jd-line-strong);
+}
+.jd-needs-problem p {
+  flex: 1 1 16rem;
+}
+.jd-needs-done svg {
+  color: var(--jd-live);
+}
+.jd-needs-done span {
+  color: var(--jd-muted);
+}
+@media (max-width: 559px) {
+  .jd-needs-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jd-needs-actions {
+    justify-content: flex-start;
+  }
+}
+
+/* ── Requests for Jake (Settings) ──────────────────────────────────────── */
+
+.jd-requests {
+  display: grid;
+  gap: 1.5rem;
+}
+.jd-requests-list {
+  list-style: none;
+  border-top: 1px solid var(--jd-line);
+}
+.jd-requests-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--jd-line);
+}
+.jd-requests-text {
+  font-weight: 600;
+}
+.jd-requests-answer {
+  color: var(--jd-muted);
+  font-size: 0.8125rem;
+}
+
+/* ── The path: wayfinding ─────────────────────────────────────────────── */
+
+/* Each page's head sits on a dim-ice band: one step down the tone ladder from
+   the graphite rail, one step up from the ice work surface below it. The top bar
+   shares the band, so the two read as one block. */
+.jd-admin :is(.jd-needs-head, .jd-editor-head, .jd-list-head, .jd-settings-head, .jd-home-band) {
+  margin: -1.5rem -1.5rem 0;
+  padding: 1.5rem 1.5rem 1.75rem;
+  background: var(--jd-head-band);
+}
+/* On the band, secondary text and the status colours step darker so they keep
+   4.5:1 (they measure 3.4 to 4.2 on dim ice at their room values). */
+.jd-admin :is(.jd-admin-topbar, .jd-needs-head, .jd-editor-head, .jd-list-head, .jd-settings-head) {
+  --jd-muted: #3b4a51;
+  --jd-subtle: #3b4a51;
+  --jd-pending: #85311f;
+  --jd-live: #04535c;
+}
+@media (max-width: 899px) {
+  .jd-admin :is(.jd-needs-head, .jd-editor-head, .jd-list-head, .jd-settings-head, .jd-home-band) {
+    margin-inline: calc(-1 * max(1rem, env(safe-area-inset-left)));
+    padding-inline: max(1rem, env(safe-area-inset-left));
   }
 }

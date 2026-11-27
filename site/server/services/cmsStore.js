@@ -6,7 +6,7 @@ const { normalizeSection, withDefaults } = require('./cmsSettings');
 
 // The dashboard's content store: one JSON file holding every collection.
 //
-// { schemaVersion, collections: { [name]: Record[] }, media: Asset[], settings }
+// { schemaVersion, collections: { [name]: Record[] }, media: Asset[], settings, requests }
 // Record: { id, order, draft, published | null, rev, createdAt, updatedAt,
 //           updatedBy, publishedAt, hiddenAt }
 //
@@ -130,6 +130,21 @@ async function backupToDropbox(data) {
   });
 }
 
+// The newest edit anywhere in the store, for Home's "Nothing waiting on you" line.
+function lastChangeOf(data) {
+  const stamps = [
+    ...Object.values(data.collections).flat().flatMap((record) => [record.updatedAt, record.publishedAt]),
+    ...data.media.map((asset) => asset.uploadedAt),
+    ...data.requests.flatMap((item) => [item.createdAt, item.answer?.at]),
+    data.settings.updatedAt
+  ].filter(Boolean);
+  return stamps.length ? stamps.sort().at(-1) : null;
+}
+
+const REQUEST_TEXT_MAX = 300;
+const REQUEST_NOTE_MAX = 600;
+const clip = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
+
 function debounce(task, delayMs) {
   let timer = null;
   let latest = null;
@@ -181,6 +196,7 @@ function createCmsStore(options = {}) {
     data.collections ??= {};
     data.media ??= [];
     data.settings ??= {};
+    data.requests ??= [];
     if (foldTestimonialsIntoResults(data)) changed = true;
     if (backfillResultAudience(data)) changed = true;
     if (data.schemaVersion !== SCHEMA_VERSION) {
@@ -358,6 +374,45 @@ function createCmsStore(options = {}) {
           return status === 'changed' || (status === 'draft' && COLLECTIONS[name].canHide === false);
         })
         .map((record) => ({ collection: name, ...summaryRow(data, name, record) }))));
+    },
+
+    // Requests: questions Akhil leaves for Jake (approve the AI portrait, confirm a
+    // price). They show on Home under "Needs you" until Jake answers each one with
+    // Approve or a note. Not drafted: an answer applies at once.
+    listRequests() {
+      return read((data) => ({ items: [...data.requests], lastChangeAt: lastChangeOf(data) }));
+    },
+
+    addRequest(input, user) {
+      const text = clip(input?.text, REQUEST_TEXT_MAX);
+      if (!text) return Promise.reject(new CmsError(422, 'Write what you need Jake to answer.', { text: 'Write what you need Jake to answer.' }));
+      return mutate((data, at) => {
+        const item = { id: crypto.randomUUID(), text, page: clip(input?.page, 60), createdAt: at, createdBy: user || 'unknown', answer: null };
+        data.requests.push(item);
+        return item;
+      });
+    },
+
+    answerRequest(id, input, user) {
+      const kind = input?.kind === 'approved' ? 'approved' : input?.kind === 'note' ? 'note' : null;
+      const note = clip(input?.note, REQUEST_NOTE_MAX);
+      if (!kind) return Promise.reject(new CmsError(400, 'Choose Approve or write a note.'));
+      if (kind === 'note' && !note) return Promise.reject(new CmsError(422, 'Write a note, or choose Approve.', { note: 'Write a note, or choose Approve.' }));
+      return mutate((data, at) => {
+        const item = data.requests.find((entry) => entry.id === String(id));
+        if (!item) throw new CmsError(404, 'That request was removed. Reload to see the latest.');
+        item.answer = { kind, note, at, by: user || 'unknown' };
+        return item;
+      });
+    },
+
+    removeRequest(id) {
+      return mutate((data) => {
+        const before = data.requests.length;
+        data.requests = data.requests.filter((entry) => entry.id !== String(id));
+        if (data.requests.length === before) throw new CmsError(404, 'That request was already removed.');
+        return null;
+      });
     },
 
     getSettings() {

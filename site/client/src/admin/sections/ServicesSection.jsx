@@ -3,7 +3,7 @@ import CollectionList from '../components/CollectionList'
 import { ChoiceField, FormSection, ListField, RequiredNote, RowsField, TextField } from '../components/fields'
 import RecordEditor from '../components/RecordEditor'
 
-const COLUMNS = [{ key: 'price', label: 'Price', render: (row) => row.price }]
+const COLUMNS = [{ key: 'price', label: 'Price', numeric: true, render: (row) => row.price }]
 
 const PRICING_OPTIONS = [
   { value: 'priced', label: 'Show prices', hint: 'People see your prices before they book.' },

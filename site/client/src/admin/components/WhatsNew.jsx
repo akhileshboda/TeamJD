@@ -27,7 +27,8 @@ export default function WhatsNew() {
       {error && <p className="jd-panel-empty" role="status">The latest updates could not be loaded.</p>}
       {/* Same rows as the loaded list, so nothing below moves when updates arrive. */}
       {!entries && !error && (
-        <ol className="jd-changelog" role="status" aria-label="Loading updates">
+        <div role="status" aria-label="Loading updates">
+        <ol className="jd-changelog">
           {Array.from({ length: RECENT_COUNT }, (_, index) => (
             <li key={index} className="jd-changelog-entry">
               <span className="jd-changelog-date jd-skeleton jd-skeleton-text">00 Mon 0000</span>
@@ -35,6 +36,7 @@ export default function WhatsNew() {
             </li>
           ))}
         </ol>
+        </div>
       )}
       {entries?.length === 0 && <p className="jd-panel-empty">Nothing posted yet.</p>}
       {entries?.length > 0 && <ChangelogList entries={entries.slice(0, RECENT_COUNT)} />}

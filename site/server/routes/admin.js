@@ -60,9 +60,10 @@ function createAdminRouter(options = {}) {
   // ── Settings (apply immediately) ───────────────────────────────────────────
 
   async function settingsView() {
-    const [settings, services] = await Promise.all([store.getSettings(), store.getPublic('services')]);
+    const [settings, services, requests] = await Promise.all([store.getSettings(), store.getPublic('services'), store.listRequests()]);
     return {
       settings,
+      requests: requests.items,
       // What each setting falls back to, so the dashboard can say so.
       defaults: {
         enquiriesTo: (process.env.ENQUIRY_NOTIFICATION_TO || '').trim(),
@@ -84,6 +85,19 @@ function createAdminRouter(options = {}) {
   router.put('/settings/:section', parseJson, handle(async (req) => {
     await store.updateSettings(req.params.section, req.body, req.admin.email);
     return settingsView();
+  }));
+
+  // ── Requests for Jake (Home's "Needs you") ─────────────────────────────────
+
+  router.get('/requests', handle(() => store.listRequests()));
+  router.post('/requests', parseJson, handle((req, res) => {
+    res.status(201);
+    return store.addRequest(req.body, req.admin.email);
+  }));
+  router.post('/requests/:id/answer', parseJson, handle((req) => store.answerRequest(req.params.id, req.body, req.admin.email)));
+  router.delete('/requests/:id', handle(async (req, res) => {
+    await store.removeRequest(req.params.id);
+    res.status(204).end();
   }));
 
   // ── Page photo spots ───────────────────────────────────────────────────────

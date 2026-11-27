@@ -1,0 +1,120 @@
+{
+  "baseUrl": "http://localhost:3154",
+  "routes": [
+    {
+      "path": "/admin",
+      "name": "home",
+      "states": [
+        "empty",
+        "loading",
+        "error"
+      ]
+    },
+    {
+      "path": "/admin/pages",
+      "name": "pages",
+      "states": [
+        "empty",
+        "loading",
+        "error"
+      ]
+    },
+    {
+      "path": "/admin/pages/about",
+      "name": "page-about"
+    },
+    {
+      "path": "/admin/results",
+      "name": "results",
+      "states": [
+        "empty",
+        "loading",
+        "error"
+      ]
+    },
+    {
+      "path": "/admin/results/ig-maxine",
+      "name": "result"
+    },
+    {
+      "path": "/admin/services",
+      "name": "services",
+      "states": [
+        "empty",
+        "loading",
+        "error"
+      ]
+    },
+    {
+      "path": "/admin/services/competition-prep",
+      "name": "service"
+    },
+    {
+      "path": "/admin/faqs",
+      "name": "faqs",
+      "states": [
+        "empty",
+        "loading",
+        "error"
+      ]
+    },
+    {
+      "path": "/admin/faqs/1",
+      "name": "faq"
+    },
+    {
+      "path": "/admin/media",
+      "name": "media",
+      "states": [
+        "empty",
+        "loading",
+        "error"
+      ]
+    },
+    {
+      "path": "/admin/changelog",
+      "name": "changelog",
+      "states": [
+        "empty",
+        "loading",
+        "error"
+      ]
+    },
+    {
+      "path": "/admin/settings/site",
+      "name": "settings",
+      "states": [
+        "loading",
+        "error"
+      ]
+    },
+    {
+      "path": "/admin/settings/requests",
+      "name": "requests"
+    }
+  ],
+  "viewports": [
+    [
+      1440,
+      900
+    ],
+    [
+      1280,
+      800
+    ],
+    [
+      820,
+      1180
+    ],
+    [
+      390,
+      844
+    ]
+  ],
+  "rowTier": [
+    36,
+    64
+  ],
+  "accentHue": 6,
+  "_rowTierNote": "Lists are two-line rows (title plus subtitle, photo on Results): 58 to 61px on desktop. On phones the Live switch moves to a second line, 88px."
+}
