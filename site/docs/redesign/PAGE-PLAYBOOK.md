@@ -67,6 +67,12 @@ These replace per-page direction rounds. A page is built straight from the syste
 4. **Desktop, tablet and phone in the same run** (`site/.claude/skills/breakpoint-pass`). No stacked placeholders.
 5. **Prices come last,** in the final act with the booking button, never in a heading (Akhil, 2026-11-27).
 6. **No name or year captions** on photos of Jake. It's clear who he is.
+7. **A session that runs unattended never waits on Akhil.**
+   - It never calls `preview_start` or opens the Browser pane: both can wait on an approval only Akhil can answer.
+   - On 2026-11-27 that froze all three parallel page sessions overnight, about 15 minutes after they started.
+   - It starts its sandbox with Bash in the background (`SKIP_BUILD=1 UI_AUDIT_PORT=<port> bash tools/ui-audit/serve.sh`) and checks only headlessly (`verify.mjs`, the tools below).
+   - Each parallel session gets its own port in its brief, from 3141 up. All three picked 3140 on their own.
+   - Anything that needs Akhil goes in the final report, and the run carries on.
 
 ## Rules learned on About
 
