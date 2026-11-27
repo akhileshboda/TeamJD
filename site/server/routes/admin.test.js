@@ -198,3 +198,34 @@ test('the changelog is for signed-in admins only and comes back newest first', a
   assert.equal(res.status, 200);
   assert.deepEqual(res.body.entries.map((entry) => entry.text), ['Newer update', 'Older update']);
 });
+
+test('requests: Akhil adds one, Jake approves or answers with a note, and it can be removed', async () => {
+  const { app, write } = await buildApp();
+  const empty = await request(app).get('/api/admin/requests');
+  assert.equal(empty.status, 200);
+  assert.deepEqual(empty.body.items, []);
+
+  assert.equal((await write('post', '/api/admin/requests').send({ text: '   ' })).status, 422);
+  const added = await write('post', '/api/admin/requests').send({ text: 'Approve the AI portrait on About', page: 'About' });
+  assert.equal(added.status, 201);
+  assert.equal(added.body.answer, null);
+  assert.equal(added.body.page, 'About');
+
+  const id = added.body.id;
+  assert.equal((await write('post', `/api/admin/requests/${id}/answer`).send({ kind: 'maybe' })).status, 400);
+  assert.equal((await write('post', `/api/admin/requests/${id}/answer`).send({ kind: 'note', note: '' })).status, 422);
+  const noted = await write('post', `/api/admin/requests/${id}/answer`).send({ kind: 'note', note: 'Use the stage photo instead.' });
+  assert.equal(noted.status, 200);
+  assert.equal(noted.body.answer.kind, 'note');
+  assert.equal(noted.body.answer.note, 'Use the stage photo instead.');
+  const approved = await write('post', `/api/admin/requests/${id}/answer`).send({ kind: 'approved' });
+  assert.equal(approved.body.answer.kind, 'approved');
+
+  const listed = await request(app).get('/api/admin/requests');
+  assert.equal(listed.body.items.length, 1);
+  assert.ok(listed.body.lastChangeAt);
+
+  assert.equal((await write('delete', `/api/admin/requests/${id}`)).status, 204);
+  assert.equal((await write('delete', `/api/admin/requests/${id}`)).status, 404);
+  assert.equal((await write('post', '/api/admin/requests/missing/answer').send({ kind: 'approved' })).status, 404);
+});

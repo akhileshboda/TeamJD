@@ -153,7 +153,7 @@ export default function HomeStats({ whatsNew = null }) {
   return (
     <div className="jd-home">
       <div className="jd-home-head">
-        <h1 className="jd-page-title">{rangeInfo.heading}</h1>
+        <h2 className="jd-section-title">{rangeInfo.heading}</h2>
         <div className="jd-segmented" role="group" aria-label="Period">
           {RANGES.map((item) => (
             <button

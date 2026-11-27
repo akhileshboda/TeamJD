@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, Navigate, Route, Routes, useParams, useResolvedPath } from 'react-router-dom'
 import { PAGE_LABELS, PAGE_META } from '../../content/siteDefaults'
-import { getSettings, saveSettings } from '../api'
+import { addRequest, getSettings, removeRequest, saveSettings } from '../api'
 import JourneyIcon from '../../components/JourneyIcon'
 import { ChoiceField, TextField } from '../components/fields'
 import { useToast } from '../components/Toasts'
@@ -18,6 +18,80 @@ function SearchPreview({ page, entry }) {
       <span className="jd-search-preview-url">{SITE_URL}{page === 'home' ? '' : ` › ${page}`}</span>
       <span className="jd-search-preview-title">{fullTitle}</span>
       <span className="jd-search-preview-text">{entry.description || meta.description}</span>
+    </div>
+  )
+}
+
+const answeredOn = new Intl.DateTimeFormat('en-AU', { day: 'numeric', month: 'short' })
+
+// Questions for Jake. Each one shows on his Home under "Needs you" until he
+// answers it with Approve or a note; his answer shows here. They apply at once.
+function RequestsManager({ initial }) {
+  const [items, setItems] = useState(initial || [])
+  const [text, setText] = useState('')
+  const [page, setPage] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const toast = useToast()
+
+  const add = async (event) => {
+    event.preventDefault()
+    setBusy(true)
+    setError('')
+    try {
+      const item = await addRequest(text, page)
+      setItems((current) => [...current, item])
+      setText('')
+      setPage('')
+      toast({ scope: 'settings', tone: 'notice', text: 'Added. Jake sees it on Home under Needs you.' })
+    } catch (failure) {
+      setError(failure.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const remove = async (id) => {
+    try {
+      await removeRequest(id)
+      setItems((current) => current.filter((item) => item.id !== id))
+    } catch (failure) {
+      toast({ scope: 'settings', tone: 'error', text: failure.message })
+    }
+  }
+
+  return (
+    <div className="jd-requests">
+      {items.length > 0 ? (
+        <ul className="jd-requests-list">
+          {items.map((item) => (
+            <li key={item.id} className="jd-requests-row">
+              <div>
+                <p className="jd-requests-text">{item.text}</p>
+                <p className="jd-requests-answer">
+                  {item.page && <span>{item.page}. </span>}
+                  {!item.answer && 'Waiting on Jake.'}
+                  {item.answer?.kind === 'approved' && `Approved ${answeredOn.format(new Date(item.answer.at))}.`}
+                  {item.answer?.kind === 'note' && `Jake's note, ${answeredOn.format(new Date(item.answer.at))}: ${item.answer.note}`}
+                </p>
+              </div>
+              <button type="button" className="jd-admin-button jd-admin-button--sm jd-admin-button--quiet" onClick={() => remove(item.id)}>
+                Remove<span className="visually-hidden">: {item.text}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="jd-panel-empty">No requests yet.</p>}
+      <form className="jd-settings-form jd-requests-form" onSubmit={add} noValidate>
+        <TextField label="What Jake needs to answer" value={text} maxLength={300} error={error || undefined} onChange={setText}
+          hint="One question he can approve or answer with a note." />
+        <TextField label="Page it's about" value={page} maxLength={60} onChange={setPage} hint="Optional, for example About." />
+        <div>
+          <button type="submit" className="jd-admin-button jd-admin-button--primary" disabled={busy || !text.trim()}>
+            {busy ? 'Adding…' : 'Add request'}
+          </button>
+        </div>
+      </form>
     </div>
   )
 }
@@ -127,6 +201,16 @@ const PANELS = [
         <SearchPreview page={page} entry={values[page]} />
       </fieldset>
     )),
+  },
+  {
+    id: 'requests',
+    title: 'Requests for Jake',
+    summary: (view) => {
+      const open = (view.requests || []).filter((item) => !item.answer).length
+      return open ? `${open} waiting on Jake` : 'Nothing waiting'
+    },
+    description: 'Ask Jake to approve something or answer a question. It shows first on his Home until he answers.',
+    readOnly: ({ view }) => <RequestsManager initial={view.requests} />,
   },
   {
     id: 'booking',
@@ -255,8 +339,28 @@ export default function SettingsSection() {
     return () => window.removeEventListener('beforeunload', warn)
   }, [anyDirty])
 
-  if (loadError) return <p className="jd-admin-error" role="alert">{loadError}</p>
-  if (!view) return <div className="jd-skeleton jd-skeleton--list" role="status" aria-label="Loading settings" />
+  if (loadError) {
+    return (
+      <div className="jd-settings">
+        <SettingsHead />
+        <div className="jd-admin-error jd-admin-error--retry" role="alert">
+          <p>{loadError}</p>
+          <button type="button" className="jd-admin-button jd-admin-button--sm"
+            onClick={() => { setLoadError(''); getSettings().then(setView).catch((failure) => setLoadError(failure.message)) }}>
+            Try again
+          </button>
+        </div>
+      </div>
+    )
+  }
+  if (!view) {
+    return (
+      <div className="jd-settings">
+        <SettingsHead />
+        <div className="jd-skeleton jd-skeleton--list" role="status" aria-label="Loading settings" />
+      </div>
+    )
+  }
 
   const forget = (section) => {
     setDrafts(({ [section]: _dropped, ...rest }) => rest)

@@ -50,7 +50,7 @@ function SidebarNav({ onNavigate, rail }) {
 function Brand() {
   return (
     <a className="jd-admin-brand" href="/admin">
-      <img src="/api/assets/logo" alt="" width="88" height="28" onError={(event) => { event.currentTarget.style.display = 'none' }} />
+      <span className="jd-admin-wordmark"><span className="jd-admin-wordmark-team">Team </span>JD<i>.</i></span>
       <span>Dashboard</span>
     </a>
   )

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, Route, Routes, useParams } from 'react-router-dom'
+import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import JourneyIcon from '../../components/JourneyIcon'
 import { applyAction, bulkAction, getPlacements, savePlacement } from '../api'
 import { TextField } from '../components/fields'
@@ -9,24 +9,9 @@ import PreviewFrame from '../components/PreviewFrame'
 import VideoTrimmer from '../components/VideoTrimmer'
 import { useToast } from '../components/Toasts'
 import { Chip, useFixedBarHeight } from '../components/ui'
+import { groupByPage, isWaiting, pageKeyOf } from '../pagesModel'
 
-export function pageKeyOf(slot) {
-  return slot.pagePath === '/' ? 'home' : slot.pagePath.split('/').pop()
-}
-
-function groupByPage(slots) {
-  const pages = []
-  for (const slot of slots) {
-    const key = pageKeyOf(slot)
-    let page = pages.find((item) => item.key === key)
-    if (!page) {
-      page = { key, name: slot.page, path: slot.pagePath, slots: [] }
-      pages.push(page)
-    }
-    page.slots.push(slot)
-  }
-  return pages
-}
+export { pageKeyOf }
 
 // What a spot shows if its draft went live: the chosen file, or the built-in one.
 function spotPreview(slot) {
@@ -54,31 +39,45 @@ function spotStatus(slot) {
 // (just chosen) or a changed one is simply an unpublished change.
 const isUnpublished = (slot) => ['changed', 'draft'].includes(spotStatus(slot))
 
+function PagesHead() {
+  return (
+    <div className="jd-list-head">
+      <div>
+        <h1 className="jd-page-title">Pages</h1>
+        <p className="jd-page-lede">Every page of the site, in the order of its menu. Open one to put your photos where they show.</p>
+      </div>
+    </div>
+  )
+}
+
 function PageList({ pages }) {
   return (
     <div className="jd-page-index">
-      <div className="jd-list-head">
-        <div>
-          <h1 className="jd-page-title">Pages</h1>
-          <p className="jd-page-lede">Choose the photos and videos shown on each page. Changes stay as drafts until you publish them.</p>
-        </div>
-      </div>
-      <ul className="jd-page-cards">
+      <PagesHead />
+      {pages.length === 0 && <p className="jd-pages-empty">No page has a photo spot yet. Spots show here as soon as a page has one.</p>}
+      <ul className="jd-page-rows" hidden={pages.length === 0}>
         {pages.map((page) => {
           const changed = page.slots.filter(isUnpublished).length
-          const custom = page.slots.filter((slot) => slot.liveAsset).length
+          const waiting = page.slots.filter(isWaiting).length
           const cover = page.slots.find((slot) => slot.kind === 'image')
           return (
             <li key={page.key}>
-              <Link to={page.key} className="jd-page-card">
-                <span className="jd-page-card-image">
+              <Link to={page.key} className="jd-page-row">
+                <span className="jd-page-row-image jd-marks-frame">
                   {cover && <img src={cover.liveAsset?.url || cover.builtInUrl} alt="" loading="lazy" />}
                 </span>
-                <span className="jd-page-card-body">
+                <span className="jd-page-row-body">
                   <strong>{page.name}</strong>
-                  <span>{page.slots.length} images · {custom ? `${custom} replaced` : 'all built-in'}</span>
-                  {changed > 0 && <span className="jd-chip jd-chip--pending">{changed} unpublished</span>}
+                  <span className="jd-page-row-path">{page.path}</span>
                 </span>
+                <span className="jd-page-row-meta">
+                  <span>{page.slots.length} {page.slots.length === 1 ? 'spot' : 'spots'}</span>
+                  <span className={waiting ? 'jd-page-row-waiting' : undefined}>
+                    {waiting ? `${waiting} still the built-in photo` : 'All your own photos'}
+                  </span>
+                </span>
+                {changed > 0 ? <span className="jd-chip jd-chip--pending">{changed} unpublished</span> : <span aria-hidden="true" />}
+                <JourneyIcon name="arrowRight" size={16} className="jd-page-row-arrow" />
               </Link>
             </li>
           )
@@ -158,7 +157,9 @@ function Spot({ slot, onChange, scheduleSave, cancelPending, onFocusSpot, onPrev
           <strong>{slot.label}</strong>
           {isUnpublished(slot)
             ? <Chip kind="changes" />
-            : <span className="jd-chip jd-chip--muted">{draft.assetId ? `Your ${slot.kind === 'video' ? 'video' : 'photo'}` : 'Built-in'}</span>}
+            : draft.assetId
+              ? <span className="jd-chip jd-chip--muted">Your {slot.kind === 'video' ? 'video' : 'photo'}</span>
+              : <span className="jd-chip jd-chip--waiting">The site's built-in {slot.kind === 'video' ? 'video' : 'photo'}</span>}
         </div>
         <p className="jd-field-hint">{slot.kind === 'video' ? slot.hint : 'Any photo works. Choose one, then drag it to choose what stays in view.'}</p>
         {small && <p className="jd-spot-warning">This photo is {showing.width} px wide, so it may look soft on large screens. {slot.minWidth} px or wider looks sharpest.</p>}
@@ -216,6 +217,7 @@ function Spot({ slot, onChange, scheduleSave, cancelPending, onFocusSpot, onPrev
 
 function PageSpots({ pages, reload, setSlot }) {
   const { pageKey } = useParams()
+  const { hash } = useLocation()
   const page = pages.find((item) => item.key === pageKey)
   const [busy, setBusy] = useState(false)
   const toast = useToast()
@@ -244,6 +246,18 @@ function PageSpots({ pages, reload, setSlot }) {
   useEffect(() => () => {
     for (const { timer } of pendingSaves.current.values()) clearTimeout(timer)
   }, [])
+
+  // Opened from "Needs you" with a spot in the link: bring that spot into view,
+  // put the keyboard on its first button, and scroll the preview to it.
+  const target = hash ? decodeURIComponent(hash.slice(1)) : null
+  const hasTarget = Boolean(page?.slots.some((slot) => slot.id === target))
+  useEffect(() => {
+    if (!hasTarget) return
+    const element = document.getElementById(target)
+    element?.scrollIntoView?.({ block: 'center' })
+    element?.querySelector('button')?.focus({ preventScroll: true })
+    setSection(target)
+  }, [target, hasTarget])
 
   // Descriptions and crops being edited show in the preview straight away, ahead
   // of their (delayed) save.
@@ -406,8 +420,25 @@ export default function PagesSection() {
 
   const pages = useMemo(() => groupByPage(slots || []), [slots])
 
-  if (error) return <p className="jd-admin-error" role="alert">{error}</p>
-  if (!slots) return <div className="jd-skeleton jd-skeleton--list" role="status" aria-label="Loading pages" />
+  if (error) {
+    return (
+      <div className="jd-page-index">
+        <PagesHead />
+        <div className="jd-needs-problem" role="alert">
+          <p>{error}</p>
+          <button type="button" className="jd-admin-button jd-admin-button--sm" onClick={() => { setError(''); reload() }}>Try again</button>
+        </div>
+      </div>
+    )
+  }
+  if (!slots) {
+    return (
+      <div className="jd-page-index">
+        <PagesHead />
+        <div className="jd-skeleton jd-skeleton--list" role="status" aria-label="Loading pages" />
+      </div>
+    )
+  }
 
   return (
     <Routes>
