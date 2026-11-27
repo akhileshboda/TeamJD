@@ -17,6 +17,7 @@ export default function CompetitionPrepBookingAction({
   services = [],
   className = 'btn btn-primary',
   children,
+  ...rest
 }) {
   const { completed, outcome, validForCompetitionPrep } = useFindYourFitSession()
   const action = resolveServiceAction(service)
@@ -72,6 +73,7 @@ export default function CompetitionPrepBookingAction({
   if (validForCompetitionPrep) {
     return (
       <a
+        {...rest}
         href={action.href}
         className={className}
         target="_blank"
@@ -106,6 +108,7 @@ export default function CompetitionPrepBookingAction({
   return (
     <>
       <button
+        {...rest}
         ref={triggerRef}
         type="button"
         className={className}

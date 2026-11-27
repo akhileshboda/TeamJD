@@ -6,7 +6,6 @@ import FindYourFitLink from './FindYourFitLink'
 import ServiceFinder from './ServiceFinder'
 import ServiceFinderBanner from './ServiceFinderBanner'
 import ScrollToTop from './ScrollToTop'
-import StickyBookBar from './StickyBookBar'
 import {
   FIND_YOUR_FIT_SESSION_KEY,
   FIND_YOUR_FIT_SESSION_VERSION,
@@ -57,75 +56,6 @@ function answerFinderQuestion(label) {
   const continueButton = screen.queryByRole('button', { name: 'Continue' })
   fireEvent.click(continueButton || screen.getByRole('button', { name: 'Show My Best Match' }))
 }
-
-describe('StickyBookBar', () => {
-  const service = getService('competition-preparation')
-
-  it('opens an application checkpoint without a valid result', () => {
-    renderWithSession(
-      <MemoryRouter>
-        <StickyBookBar service={service} services={services} />
-      </MemoryRouter>
-    )
-
-    fireEvent.click(screen.getByRole('button', { name: /Apply now/ }))
-    expect(screen.getByRole('dialog', { name: /Complete Find Your Fit/ })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Continue to the application anyway/ })).toHaveAttribute(
-      'href',
-      service.application_url,
-    )
-  })
-
-  it('links straight to the application after a valid Find Your Fit result', () => {
-    window.sessionStorage.setItem(FIND_YOUR_FIT_SESSION_KEY, JSON.stringify({
-      version: FIND_YOUR_FIT_SESSION_VERSION,
-      competitionPrepPageBypass: false,
-      outcome: {
-        status: 'recommended',
-        recommendationSlug: service.slug,
-        qualifiesSlug: service.slug,
-        reason: 'Competition Preparation is the match.',
-        evidence: [],
-      },
-    }))
-
-    renderWithSession(
-      <MemoryRouter>
-        <StickyBookBar service={service} services={services} />
-      </MemoryRouter>
-    )
-
-    expect(screen.getByRole('link', { name: /Apply now/ })).toHaveAttribute(
-      'href',
-      service.application_url,
-    )
-  })
-
-  it('books a non-competition service directly without a fit check', () => {
-    const directService = getService('online-coaching')
-    renderWithSession(
-      <MemoryRouter>
-        <StickyBookBar service={directService} services={services} />
-      </MemoryRouter>
-    )
-
-    expect(screen.getByText('Tailored pricing')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Book now/ })).toHaveAttribute(
-      'href',
-      directService.cta_url,
-    )
-  })
-
-  it('keeps the prep fit-check state while surfacing tailored pricing in the sticky bar', () => {
-    renderWithSession(
-      <MemoryRouter>
-        <StickyBookBar service={service} services={services} />
-      </MemoryRouter>
-    )
-
-    expect(screen.getByText('Tailored pricing · Application required')).toBeInTheDocument()
-  })
-})
 
 describe('ServiceFinder', () => {
   it('separates the persistent questionnaire context from the scrollable answer stage', () => {

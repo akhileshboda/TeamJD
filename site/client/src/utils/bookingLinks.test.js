@@ -74,8 +74,21 @@ describe('application destinations', () => {
 })
 
 describe('resolveServiceAction', () => {
-  it('routes an application service to its Typeform, never its Calendly link', () => {
+  it('books the prep assessment while the application form is still a placeholder', () => {
     const prep = loadServices().find((service) => service.slug === 'competition-preparation')
+    expect(prep.application_url).toMatch(/REPLACE-WITH/)
+
+    expect(resolveServiceAction(prep)).toEqual({
+      href: prep.cta_url,
+      label: prep.application_cta_text,
+      shortLabel: 'Apply now',
+      isApplication: true,
+      assessment: true,
+    })
+  })
+
+  it('routes an application service to its real form, never its Calendly link', () => {
+    const prep = { ...loadServices().find((service) => service.slug === 'competition-preparation'), application_url: 'https://form.typeform.com/to/teamjdprep' }
     const action = resolveServiceAction(prep)
 
     expect(action).toEqual({
@@ -83,6 +96,7 @@ describe('resolveServiceAction', () => {
       label: prep.application_cta_text,
       shortLabel: 'Apply now',
       isApplication: true,
+      assessment: false,
     })
     expect(action.href).not.toBe(prep.cta_url)
   })
@@ -95,6 +109,7 @@ describe('resolveServiceAction', () => {
       label: coaching.cta_text,
       shortLabel: 'Book now',
       isApplication: false,
+      assessment: false,
     })
   })
 

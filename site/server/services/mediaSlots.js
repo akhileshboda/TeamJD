@@ -77,20 +77,41 @@ const STATIC_SLOTS = [
   }))
 ];
 
+// The service pages (SERVICE-DETAIL-BRIEF.md) use only real photos no other page shows: stage photos
+// for posing and competition prep, none yet for personal training and online coaching, whose pages
+// are type-led until Jake adds one. The stock photos these spots used to default to are gone. The
+// client keeps the same list (client/src/components/service/photos.js); the slot test checks both.
+const ig = (name) => `cms/development/instagram-client-${name}.webp`;
+const SERVICE_PAGE_PHOTOS = {
+  'posing-only': {
+    banner: ig('sezthebezt-2026-10-08-01'),
+    body: ig('gabidollarfit-2026-10-07-06'),
+    'gallery-1': ig('sezthebezt-2026-10-08-02'),
+    'gallery-2': ig('gabidollarfit-2026-10-07-01'),
+    'gallery-3': ig('sezthebezt-2026-10-08-05')
+  },
+  'competition-prep': {
+    banner: ig('ethan-lifts-2026-10-04-01'),
+    body: ig('teamjd-2025-09-25-02'),
+    'gallery-1': ig('teamjd-2025-06-28-05'),
+    'gallery-2': ig('ethan-lifts-2026-10-04-02'),
+    'gallery-3': ig('teamjd-2025-06-28-07')
+  }
+};
+
 function serviceSlots(service) {
   const base = { page: service.name, pagePath: `/services/${service.slug}`, category: 'services', kind: 'image' };
-  const slot = (key, label, defaultKey, size) => ({
-    ...base, id: `services.${service.slug}.${key}`, label, defaultKey: defaultKey || null, ...size
+  const photos = SERVICE_PAGE_PHOTOS[service.id] || {};
+  const slot = (key, label, size) => ({
+    ...base, id: `services.${service.slug}.${key}`, label, defaultPath: photos[key] || null, defaultKey: null, ...size
   });
-  const gallery = service.gallery_images || [];
-  const venue = service.venue?.images || [];
 
   return [
-    slot('hero', 'Main photo (also used on the Home and Services cards)', service.hero_image, PORTRAIT),
-    slot('body', 'Supporting photo', service.body_image, PORTRAIT),
-    slot('banner', 'Wide banner photo', service.banner_image, { hint: ANY_PHOTO, aspect: '12 / 5', minWidth: 2000 }),
-    ...[1, 2, 3, 4, 5].map((n) => slot(`gallery-${n}`, `Gallery photo ${n}`, gallery[n - 1], LANDSCAPE)),
-    ...venue.map((image, index) => slot(`venue-${index + 1}`, `Venue photo ${index + 1}`, image.asset, LANDSCAPE))
+    // Shown on Home's services list, not on this page; Home keeps its own photo until Jake sets one.
+    slot('hero', 'Photo on the Home page’s services list', PORTRAIT),
+    slot('banner', 'Opening photo (beside the service name)', PORTRAIT),
+    slot('body', 'Photo beside “what it’s like”', PORTRAIT),
+    ...[1, 2, 3].map((n) => slot(`gallery-${n}`, `Photo row, photo ${n}`, PORTRAIT))
   ];
 }
 

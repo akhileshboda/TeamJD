@@ -31,7 +31,7 @@ function preloadPages() {
 const Home = lazyPage(() => import('./pages/Home'), 'services', 'faqs', 'results')
 const About = lazyPage(() => import('./pages/About'), 'results')
 const Services = lazyPage(() => import('./pages/Services'), 'services')
-const ServiceDetailPage = lazyPage(() => import('./pages/ServiceDetailPage'), 'services')
+const ServiceDetailPage = lazyPage(() => import('./pages/ServiceDetailPage'), 'services', 'results')
 const Results = lazyPage(() => import('./pages/Results'), 'results')
 const Contact = lazyPage(() => import('./pages/Contact'), 'settings')
 const Privacy = lazyPage(() => import('./pages/Privacy'), 'settings')

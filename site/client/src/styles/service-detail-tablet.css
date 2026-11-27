@@ -1,0 +1,76 @@
+/*
+ * Service pages on tablets and below (≤1024px), then the tablet-only layout (761–1024px), per the
+ * breakpoint-pass skill. Phones refine it in service-detail-phone.css. The opening and the proof stop
+ * pinning here: the opening is one full screen, the proof a row you swipe (ServiceProof useStacked).
+ */
+@media (max-width: 1024px) {
+  /* ---- opening: one screen, the name still on the bottom edge */
+  .jd-home .act.svd-open-act { height: auto; }
+  .jd-home .act > .svd-open {
+    --e: 0;
+    position: relative;
+    height: auto;
+    min-height: 100svh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    row-gap: 32px;
+    padding: 92px var(--page-x) 32px;
+  }
+  .svd-open-rise { display: none; }
+  .svd-path, .svd-open-copy, .svd-open-pic, .svd-open-name { position: relative; inset: auto; transform: none; opacity: 1; }
+  .svd-path { grid-row: 1; }
+  .svd-open-copy { grid-row: 2; width: auto; max-width: 34rem; gap: 22px; }
+  .svd-open-name { grid-row: 4; left: auto; right: auto; bottom: auto; align-self: end; --name-max: 24svh; }
+  .svd-open-name--1 { --name-max: 30svh; }
+  .has-photo .svd-open-name { right: auto; }
+  .has-photo .svd-open-copy { width: auto; }
+  .svd-open-pic { grid-row: 3; width: auto; height: auto; align-self: stretch; }
+  .svd-open-pic::after { display: none; }
+  .svd-open-pic .jd-framed { height: 100%; min-height: 260px; }
+  .svd-open-pic .jd-marks { display: block; }
+
+  /* ---- act 2: no sticky columns */
+  .svd-inside-lead, .has-photo .svd-inside-pic { position: static; }
+
+  /* ---- proof: a row you swipe, each client with their line */
+  .jd-home .act.svd-proof-act { height: auto; }
+  .jd-home .act > .svd-proof { position: relative; height: auto; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; row-gap: 40px; padding: var(--gap-section) var(--page-x); }
+  .svd-proof-head { grid-column: 1; grid-row: auto; flex-direction: column; align-items: flex-start; gap: 24px; }
+  .svd-proof-row {
+    list-style: none; margin: 0 calc(var(--page-x) * -1); padding: 14px var(--page-x) 18px;
+    display: flex; gap: 28px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--page-x);
+    scrollbar-width: none; overscroll-behavior-x: contain;
+  }
+  .svd-proof-row::-webkit-scrollbar { display: none; }
+  .svd-proof-row li { flex: 0 0 min(44vw, 340px); scroll-snap-align: start; display: grid; gap: 14px; align-content: start; }
+  .svd-proof-row .svd-proof-pic { display: block; margin-bottom: 8px; }
+  .svd-proof-row .jd-framed { aspect-ratio: 4 / 5; }
+  .svd-proof-row p { font-size: clamp(24px, 3.2vw, 32px); line-height: 1.05; color: var(--ink); }
+}
+
+@media (min-width: 761px) and (max-width: 1024px) {
+  /* opening: the line beside the photo, the name across the bottom */
+  .has-photo.svd-open-act > .svd-open { grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); grid-template-rows: auto 1fr auto; column-gap: 40px; }
+  .has-photo .svd-path { grid-column: 1 / -1; }
+  .has-photo .svd-open-copy { grid-column: 1; grid-row: 2; align-self: end; }
+  .has-photo .svd-open-pic { grid-column: 2; grid-row: 2; }
+  .has-photo .svd-open-name { grid-column: 1 / -1; grid-row: 3; }
+
+  /* act 2: the lead above the list, both full width; the photo beside the lead */
+  .jd-home .svd-inside, .svd-inside-story { row-gap: 48px; }
+  .svd-inside-title { font-size: clamp(56px, 8.4vw, 86px); }
+  .svd-inside-lead { grid-column: 1 / -1; max-width: 30em; }
+  .svd-inside-list { grid-column: 1 / -1; }
+  .has-photo .svd-inside-pic { grid-column: 1 / 6; grid-row: 1; }
+  .has-photo .svd-inside-lead { grid-column: 6 / 13; grid-row: 1; align-self: end; padding-left: 16px; }
+  .has-photo .svd-inside-list { grid-column: 1 / -1; grid-row: 2; }
+  .svd-inside-list li { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 24px; align-items: start; }
+  .svd-inside-deal-line { grid-column: 1 / -1; }
+  .svd-inside-deal > div { grid-column: 1 / -1; }
+
+  /* act 4: questions above their answers at portrait width */
+  .svd-start-title { font-size: clamp(56px, 8.4vw, 86px); }
+  .svd-start-qa > div > dt { grid-column: 1 / 5; }
+  .svd-start-qa > div > dd { grid-column: 5 / 13; }
+}
