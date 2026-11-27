@@ -20,6 +20,39 @@ vi.mock('../components/ContactMediaReel', () => ({
   ),
 }))
 
+vi.mock('../hooks/useKit', () => ({ useKit: () => {} }))
+vi.mock('../hooks/useNavTone', () => ({ useNavTone: () => {} }))
+
+const SERVICES = [
+  {
+    id: 'competition-prep', slug: 'competition-preparation', name: 'Competition Preparation',
+    application_required: true, application_url: 'https://form.typeform.com/to/x', application_cta_text: 'Apply for Competition Prep',
+    cta_url: 'https://calendly.com/team-jd/30min', cta_text: 'Request Prep Assessment',
+    facts: [{ label: 'Entry', value: 'Readiness assessed' }], pricing: { mode: 'consultation', tiers: [] },
+  },
+  {
+    id: 'online-coaching', slug: 'online-coaching', name: 'Online Coaching',
+    cta_url: 'https://calendly.com/team-jd/15min', cta_text: 'Book Online Coaching Consult',
+    facts: [{ label: 'Delivery', value: 'Worldwide' }], pricing: { mode: 'consultation', tiers: [] },
+  },
+  {
+    id: 'personal-training', slug: 'personal-training', name: 'Personal Training',
+    cta_url: 'https://calendly.com/team-jd/train-with-jd', cta_text: 'Book Personal Training Consult',
+    venue: { name: 'Form First Studio', address: '6/22 Ware Street, Thebarton SA 5031' },
+    facts: [{ label: 'Location', value: 'Form First Studio, Thebarton', url: 'https://www.google.com/maps/search/?api=1&query=Form%20First' }],
+    pricing: { mode: 'priced', tiers: [{ label: 'Solo sessions', price: '$85', unit: 'per session' }, { label: 'Joint sessions', price: '$75', unit: 'per person, per session' }] },
+  },
+  {
+    id: 'posing-only', slug: 'posing-only', name: 'Posing',
+    cta_url: 'https://calendly.com/team-jd/1-on-1-posing-session', cta_text: 'Book Posing Session',
+    pricing: { mode: 'priced', tiers: [{ label: 'Posing session', price: '$120', unit: 'per session' }] },
+  },
+]
+
+vi.mock('../hooks/useContent', () => ({
+  useContent: (collection) => ({ data: collection === 'services' ? SERVICES : null, loading: false, error: null }),
+}))
+
 vi.mock('../hooks/useSettings', async () => {
   const { CONTACT_FALLBACK } = await import('../content/siteDefaults')
   return { useSettings: () => ({ contact: CONTACT_FALLBACK, seo: {} }) }
@@ -57,41 +90,64 @@ function renderContact(initialEntry = '/contact') {
   )
 }
 
-describe('Contact page route chooser', () => {
-  it('renders both entry routes and the four service destinations', () => {
+describe('Contact page', () => {
+  it('leads with Find Your Fit, then where, how to reach Jake and booking', () => {
     const { container } = renderContact()
 
-    expect(
-      screen.getByRole('heading', { name: 'What are you working toward?' }),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Explore coaching/i })).toHaveAttribute(
-      'href',
-      '#contact-services',
-    )
-    expect(screen.getByRole('link', { name: /Ask Jake/i })).toHaveAttribute(
-      'href',
-      '#contact-enquiry',
-    )
-    expect(container.querySelector('#contact-services')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Let’s find your fit.' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Book a session' })).toHaveAttribute('href', '#contact-book')
+    expect(screen.getByRole('link', { name: 'Ask a question' })).toHaveAttribute('href', '#contact-enquiry')
+    expect(container.querySelector('#contact-book')).toBeInTheDocument()
     expect(container.querySelector('#contact-enquiry')).toBeInTheDocument()
 
-    const serviceDestinations = [
-      ['Competition Preparation', '/services/competition-preparation'],
-      ['Online Coaching', '/services/online-coaching'],
-      ['Personal Training', '/services/personal-training'],
-      ['Posing', '/services/posing-only'],
-    ]
+    // Find Your Fit opens the finder overlay on this page, first in the page and again at the end
+    const fits = screen.getAllByRole('link', { name: /Find Your Fit/i })
+    expect(fits.length).toBeGreaterThanOrEqual(2)
+    fits.forEach((link) => expect(link).toHaveAttribute('href', '/contact#find-your-fit'))
+    expect(container.querySelector('a[data-find-your-fit-trigger]').textContent).toMatch(/Find Your Fit/)
 
-    serviceDestinations.forEach(([name, href]) => {
-      expect(screen.getByRole('link', { name: new RegExp(name, 'i') })).toHaveAttribute(
-        'href',
-        href,
-      )
-    })
+    // the order of the acts
+    const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
+    expect(headings).toEqual(['Train with me in person.', 'Ask me directly.', 'Book straight in.'])
+  })
 
-    screen.getAllByRole('link', { name: /Find Your Fit/i }).forEach((link) => {
-      expect(link).toHaveAttribute('href', '/contact#find-your-fit')
-    })
+  it('shows the Form First address from the CMS and loads the map only when asked', () => {
+    renderContact()
+
+    expect(screen.getByText('6/22 Ware Street, Thebarton SA 5031')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Get directions/i })).toHaveAttribute(
+      'href',
+      'https://www.google.com/maps/search/?api=1&query=Form%20First',
+    )
+    expect(document.querySelector('iframe')).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: /Show the map/i }))
+    const map = screen.getByTitle('Map of Form First Studio, 6/22 Ware Street, Thebarton SA 5031')
+    expect(map.getAttribute('src')).toMatch(/^https:\/\/www\.google\.com\/maps\?q=Form%20First%20Studio/)
+    expect(screen.queryByRole('button', { name: /Show the map/i })).not.toBeInTheDocument()
+  })
+
+  it('books each service from the CMS, prices beside the buttons, comp prep through its assessment', () => {
+    renderContact()
+    const book = document.querySelector('#contact-book')
+    const rows = [...book.querySelectorAll('.ct-book-row')]
+    expect(rows.map((row) => within(row).getByRole('heading', { level: 3 }).textContent)).toEqual([
+      'Personal Training', 'Online Coaching', 'Posing', 'Competition Preparation',
+    ])
+
+    const training = within(rows[0])
+    expect(training.getByText('$85 per session')).toBeInTheDocument()
+    expect(training.getByText('Joint sessions: $75 per person, per session')).toBeInTheDocument()
+    const booking = training.getByRole('link', { name: /Book Personal Training Consult/i })
+    expect(booking).toHaveAttribute('href', 'https://calendly.com/team-jd/train-with-jd')
+    expect(booking).toHaveAttribute('target', '_blank')
+    expect(booking).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(within(rows[1]).getByText('Priced after a consult')).toBeInTheDocument()
+
+    // competition prep never shows a booking or application link here: it goes to its own page
+    const prep = within(rows[3])
+    expect(prep.getByRole('link', { name: /Apply for Competition Prep/i })).toHaveAttribute('href', '/services/competition-preparation')
+    expect(rows[3].innerHTML).not.toMatch(/calendly|typeform/)
   })
 
   it('keeps the enquiry form accessible and removes the local email-client flow', async () => {
@@ -262,7 +318,7 @@ describe('Contact page route chooser', () => {
     })
   })
 
-  it('resolves the contact reel and social images through mapped asset keys', () => {
+  it('keeps the reel in its photo spot and drops the social photo strip', () => {
     renderContact()
 
     expect(screen.getByTestId('contact-media-reel')).toHaveAttribute(
@@ -278,21 +334,8 @@ describe('Contact page route chooser', () => {
       'src',
       '/api/assets/video-contact-athlete-reel-poster',
     )
-    const socialAssets = [
-      ['Jake standing with another physique competitor on stage', 'gallery-social-facebook-stage-2022'],
-      ['Jake posing during an industrial-location fitness photoshoot', 'gallery-social-facebook-editorial-2022'],
-      ['Jake with two competitors at an ICN South Australia event', 'gallery-social-facebook-coaching-2020'],
-      ['Side profile of Jake training in a gym', 'gallery-social-facebook-training-detail-2019'],
-      ['Jake posing for a studio physique portrait', 'gallery-social-facebook-studio-portrait-2019'],
-      ['Jake standing among strength equipment in a gym', 'gallery-social-facebook-gym-2019'],
-      ['Jake documenting his training progress in the gym', 'gallery-jake-training-facebook-2019'],
-    ]
-
-    socialAssets.forEach(([alt, asset]) => {
-      expect(screen.getByAltText(alt)).toHaveAttribute('src', `/api/assets/${asset}`)
-    })
-
-    expect(screen.getByRole('region', { name: 'Recent Team JD social posts' })).toBeInTheDocument()
-    expect(screen.queryByText(/Facebook · \d/i)).not.toBeInTheDocument()
+    // the strip repeated Home's photos (CONTACT-BRIEF.md): the socials are plain links now
+    expect(document.querySelectorAll('img[src*="gallery-"]')).toHaveLength(0)
+    expect(screen.getByRole('link', { name: /^Email jake@team-jd\.com\.au/ })).toHaveAttribute('href', 'mailto:jake@team-jd.com.au')
   })
 })

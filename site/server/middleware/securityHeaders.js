@@ -14,6 +14,7 @@ const SECURITY_HEADERS = {
 //
 // Allowlist, from what the site really loads:
 //   Cloudflare Turnstile (script, frame, connect), YouTube nocookie (contact reel),
+//   Google Maps (the Contact page's map, framed only after the visitor asks for it),
 //   Google Fonts (CSS + files), and the R2 media host for photos and video.
 // 'unsafe-inline' for styles is needed by React inline styles and motion.
 // client/index.html has no inline scripts (the old About hero preload went with the
@@ -38,7 +39,7 @@ function buildContentSecurityPolicy(env = process.env) {
     "font-src 'self' https://fonts.gstatic.com",
     `img-src ${media.join(' ')} data: blob:`,
     `media-src ${media.join(' ')} blob:`,
-    "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://challenges.cloudflare.com",
+    "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://www.google.com https://challenges.cloudflare.com",
     "connect-src 'self' https://challenges.cloudflare.com",
     "object-src 'none'",
     "base-uri 'self'",

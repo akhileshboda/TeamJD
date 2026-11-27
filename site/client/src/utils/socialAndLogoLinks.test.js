@@ -44,7 +44,7 @@ describe('social links and resilient logos', () => {
     // React pages take the link from Settings (content/siteDefaults.js is the fallback);
     // the static fallback pages carry it directly.
     expect(readClientSource('content/siteDefaults.js')).toContain(FACEBOOK_URL)
-    ;['components/Footer.jsx', 'pages/Contact.jsx'].forEach((path) => {
+    ;['components/Footer.jsx', 'components/contact/ContactActs.jsx'].forEach((path) => {
       const source = readClientSource(path)
       expect(source).toContain('href={contact.facebookUrl} target="_blank" rel="noopener noreferrer"')
     })
@@ -58,7 +58,7 @@ describe('social links and resilient logos', () => {
 
   it('uses the official Instagram profile in every social surface', () => {
     expect(readClientSource('content/siteDefaults.js')).toContain(INSTAGRAM_URL)
-    ;['components/Footer.jsx', 'pages/Contact.jsx', 'pages/NotFound.jsx'].forEach((path) => {
+    ;['components/Footer.jsx', 'components/contact/ContactActs.jsx', 'pages/NotFound.jsx'].forEach((path) => {
       const source = readClientSource(path)
       expect(source).toContain('href={contact.instagramUrl}')
       expect(source).not.toContain(`https://www.instagram.com/${RETIRED_INSTAGRAM_HANDLE}/`)
