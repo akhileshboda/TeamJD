@@ -1,43 +1,26 @@
-import PageHero from '../components/PageHero'
-import ServiceGlassCard from '../components/ServiceGlassCard'
-import ServiceFinderBanner from '../components/ServiceFinderBanner'
-import { StaggerContainer, StaggerItem } from '../components/SectionReveal'
+import { useRef } from 'react'
+import ServicesOpening from '../components/services/ServicesOpening'
+import ServiceActs from '../components/services/ServiceActs'
 import { useContent } from '../hooks/useContent'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { useKit } from '../hooks/useKit'
+import { useNavTone } from '../hooks/useNavTone'
+import '../styles/home.css'
+import '../styles/services.css'
 
+// Services (docs/redesign/SERVICES-BRIEF.md): a deeper chapter of Home's services list, in Home's
+// system. The opening is the far end of the path (Jake as an athlete); then the four services walk it
+// from the start, each a step darker. Everything about a service comes from the CMS.
 export default function Services() {
   usePageMeta({ page: 'services' })
+  const rootRef = useRef(null)
+  useKit(rootRef)
+  useNavTone(rootRef)
   const { data: services } = useContent('services')
-
   return (
-    <>
-      <PageHero
-        eyebrow="Coaching Packages"
-        title="Pick Your Path."
-        subtitle="Based in Adelaide and coaching without borders — connect with Jake in South Australia or work with him online from anywhere in the world."
-      />
-
-      <section className="services-hub" aria-label="Coaching services">
-        <div className="container services-hub-inner">
-          <ServiceFinderBanner />
-
-          {services ? (
-            <StaggerContainer className="services-glass-grid" inView={false}>
-              {services.map((service) => (
-                <StaggerItem key={service.id}>
-                  <ServiceGlassCard service={service} />
-                </StaggerItem>
-              ))}
-            </StaggerContainer>
-          ) : (
-            <div className="services-glass-grid" aria-hidden="true">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="service-glass-card service-glass-card--skeleton" />
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-    </>
+    <div className="jd-home jd-services" ref={rootRef}>
+      <ServicesOpening />
+      <ServiceActs services={services || []} />
+    </div>
   )
 }

@@ -55,6 +55,18 @@ const STATIC_SLOTS = [
     id: `about.result-${index + 1}`, page: 'About', pagePath: '/about', category: 'about', kind: 'image',
     label, defaultPath, ...PORTRAIT, hint: 'Shown in black and white beside the result. A stage photo of the client works best.'
   })),
+  // Services page (SERVICES-BRIEF.md): the gym where the path starts, then one photo per service act,
+  // all real and none of them the stock photos the service detail pages still default to.
+  { id: 'services-page.start', page: 'Services', pagePath: '/services', category: 'services', kind: 'image', label: 'Where the path starts (opening)', defaultKey: 'form-first-thebarton-strength-space', ...LANDSCAPE },
+  ...[
+    ['Personal training photo', 'site-assets/misc/form-first-thebarton-machine-floor.webp'],
+    ['Online coaching photo', 'cms/development/instagram-everyday-client-wins-09-v2.webp'],
+    ['Posing photo', 'cms/development/instagram-client-sezthebezt-2026-10-08-04.webp'],
+    ['Competition preparation photo', 'cms/development/instagram-client-teamjd-2025-06-28-04.webp'],
+  ].map(([label, defaultPath], index) => ({
+    id: `services-page.act-${index + 1}`, page: 'Services', pagePath: '/services', category: 'services', kind: 'image',
+    label, defaultPath, ...PORTRAIT, hint: 'Shown in black and white beside the service. A real photo of the service being done works best.'
+  })),
   {
     id: 'contact.reel', page: 'Contact', pagePath: '/contact', category: 'video', kind: 'video',
     label: '“In the work” video reel', defaultKey: 'video-contact-athlete-reel-poster', ...REEL

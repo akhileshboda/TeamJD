@@ -50,6 +50,24 @@ Written after About (2026-11-27). Read this, `SITE-DIRECTION.md` and the page's 
 
 **Approval C: ship.** Commit, deploy or publish only on Akhil's yes.
 
+## Site-wide rules (locked by Akhil, 2026-11-28)
+
+These replace per-page direction rounds. A page is built straight from the system and reviewed once.
+
+1. **Build from the system:** no direction frames for new pages. Use the locked act types:
+   - About's split, Services' opening, the pinned result stepper, the full-height split, the full-bleed stage, the framed act, a type-only close;
+   - the tone ladder (ice `#dbeaf3`, dim ice `#b8cbd6`, graphite `#20262a`, `#0c0e10`);
+   - Home's type, frames and pill buttons;
+   - the motion vocabulary: kit acts with `--p`, the seam slide, lights rising from the floor, reveals.
+2. **Never repeat a photo** across pages. When no fresh real photo exists, go type-only.
+   - **Exception:** CMS result photos may appear on Results and as proof on their own service page. That's what the results collection is for.
+   - **Allocation:** each parallel page has its own list of unused photos (in its brief), so concurrent sessions never collide.
+   - Run `photos.mjs --page <Page>` at the gate.
+3. **Review once, when finished.** The page arrives built, gated and committed on its own branch, with a recording, a full-page capture and `<PAGE>-DONE.md`. Changes come back as one batch.
+4. **Desktop, tablet and phone in the same run** (`site/.claude/skills/breakpoint-pass`). No stacked placeholders.
+5. **Prices come last,** in the final act with the booking button, never in a heading (Akhil, 2026-11-27).
+6. **No name or year captions** on photos of Jake. It's clear who he is.
+
 ## Rules learned on About
 
 - **Four acts or fewer,** each about the page's subject. Supporting sections get folded into an act, not added after it.
