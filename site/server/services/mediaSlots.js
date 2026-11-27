@@ -67,6 +67,10 @@ const STATIC_SLOTS = [
     id: `services-page.act-${index + 1}`, page: 'Services', pagePath: '/services', category: 'services', kind: 'image',
     label, defaultPath, ...PORTRAIT, hint: 'Shown in black and white beside the service. A real photo of the service being done works best.'
   })),
+  // Results page (RESULTS-BRIEF.md): the two chapter openers. Everything else on the page is the
+  // results collection's own photos.
+  { id: 'results-page.opening', page: 'Results', pagePath: '/results', category: 'results', kind: 'image', label: 'Opening photo', defaultPath: 'cms/development/instagram-client-gabidollar-2026-10-16-06.webp', ...PORTRAIT, hint: 'Shown small in black and white beside the opening. A client off stage works best.' },
+  { id: 'results-page.stage', page: 'Results', pagePath: '/results', category: 'results', kind: 'image', label: 'Stage chapter photo', defaultPath: 'cms/development/instagram-client-rachelaccadia-2025-12-20-05.webp', ...PORTRAIT, hint: 'Shown full height in black and white as the lights go down. A client alone on a dark stage works best.' },
   {
     id: 'contact.reel', page: 'Contact', pagePath: '/contact', category: 'video', kind: 'video',
     label: '“In the work” video reel', defaultKey: 'video-contact-athlete-reel-poster', ...REEL

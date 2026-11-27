@@ -1,0 +1,211 @@
+/*
+ * Results (site/docs/redesign/RESULTS-BRIEF.md). Home's system (styles/home.css) with its own idea:
+ * the whole library as proof, everyday in the light, then the lights go down for the stage.
+ * Tablet and phone: results-tablet.css and results-phone.css.
+ */
+.jd-results {
+  --page-x: max(var(--grid-margin), calc((100vw - 1640px) / 2));
+  --stage-bg: #20262a; /* graphite, the third step of the tone ladder */
+}
+
+/* ---------------------------------------------------------------- the opening: the proof, counted */
+.res-open {
+  min-height: 100svh;
+  box-sizing: border-box;
+  padding: clamp(120px, 15svh, 160px) var(--page-x) clamp(48px, 7svh, 72px);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+  align-content: start;
+}
+.res-open-title {
+  grid-column: 1 / 10; grid-row: 1;
+  font-size: clamp(64px, min(8.6vw, 14.5svh), 136px);
+  line-height: 0.9;
+  max-width: 11ch;
+  outline: none;
+}
+.res-open-title em, .res-stage-copy h2 em { font-style: normal; color: var(--accent-2-deep); }
+.jd-results .res-open-pic { grid-column: 10 / 13; grid-row: 1 / span 3; justify-self: end; align-self: start; width: clamp(180px, 15vw, 248px); margin: 10px 0 0; }
+.res-open-pic .jd-framed { aspect-ratio: 3 / 4; }
+.res-open-pic .jd-pic { position: absolute; inset: 0; }
+.res-open-pic .jd-pic img, .res-stage-pic .jd-pic img { filter: grayscale(1) contrast(1.06); }
+.jd-results .res-open-lede { grid-column: 1 / 7; grid-row: 2; margin-top: clamp(36px, 5svh, 56px); max-width: 42ch; font-size: 18px; line-height: 1.55; color: var(--ink-2); }
+.res-open-counts {
+  grid-column: 1 / 10; grid-row: 3;
+  margin: clamp(32px, 5.5svh, 56px) 0 0;
+  padding-top: 22px;
+  border-top: 1px solid var(--rule);
+  display: flex; gap: clamp(40px, 6vw, 96px);
+}
+.res-open-counts > div { display: flex; flex-direction: column-reverse; gap: 6px; }
+.res-open-counts dd { margin: 0; font-size: clamp(56px, min(6.2vw, 11svh), 104px); line-height: 0.9; color: var(--ink); font-variant-numeric: tabular-nums; }
+.res-open-counts dt { font-size: 15px; color: var(--ink-2); }
+.res-open-counts a { color: inherit; text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 1px; transition: color 300ms var(--ease); }
+/* a 44px tall tap target around the underlined words, without moving them */
+.res-open-counts a { display: inline-block; position: relative; }
+.res-open-counts a::after { content: ''; position: absolute; inset: -12px -6px; }
+.res-open-counts a:hover { color: var(--accent-2-deep); }
+.res-open-counts a:focus-visible { outline: 2px solid var(--accent-deep); outline-offset: 4px; }
+
+/* the service filter: plain pills, the chosen one filled in ink (salmon stays for the one CTA) */
+.res-filter { grid-column: 1 / -1; grid-row: 4; margin-top: clamp(28px, 4.5svh, 44px); display: flex; flex-wrap: wrap; gap: 10px; }
+.res-pill {
+  all: unset; box-sizing: border-box; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 44px; padding: 0 18px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px #5d6f77; /* 3.9:1 on the ice room */
+  font-size: 15px; font-weight: 600; color: var(--ink);
+  transition: background-color 300ms var(--ease), color 300ms var(--ease), box-shadow 300ms var(--ease);
+}
+.res-pill span { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink-2); transition: color 300ms var(--ease); }
+.res-pill:hover { box-shadow: inset 0 0 0 1.5px var(--accent-2-deep); color: var(--accent-2-deep); }
+.res-pill[aria-pressed='true'] { background: var(--room-ink); color: var(--room); box-shadow: none; }
+.res-pill[aria-pressed='true'] span { color: #b8cbd6; }
+.res-pill:focus-visible { outline: 2px solid var(--accent-deep); outline-offset: 3px; }
+.jd-results .res-open-notice { grid-column: 1 / -1; grid-row: 5; margin-top: 16px; min-height: 1.5em; font-size: 15px; color: var(--ink-2); }
+.jd-results .res-open-notice:empty { margin: 0; min-height: 0; }
+.res-open-notice .jd-link { all: unset; cursor: pointer; color: var(--ink); border-bottom: 1px solid currentColor; padding-bottom: 1px; margin-left: 6px; }
+.res-open-notice .jd-link:focus-visible { outline: 2px solid var(--accent-deep); outline-offset: 4px; }
+
+/* ---------------------------------------------------------------- a chapter: its heading, then the library */
+.res-ch { padding: clamp(48px, 6vw, 96px) var(--page-x) var(--gap-section); }
+.res-ch-head {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: end;
+  padding-bottom: 28px; margin-bottom: clamp(40px, 4vw, 64px);
+  border-bottom: 1px solid var(--rule);
+}
+.res-ch-head h2 { grid-column: 1 / 7; font-size: var(--text-h2); line-height: 0.92; }
+.jd-results .res-ch-head p { grid-column: 7 / 11; font-size: 17px; line-height: 1.55; color: var(--ink-2); max-width: 36ch; }
+.res-ch-count { font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.res-ch-head .res-ch-count { grid-column: 11 / 13; justify-self: end; }
+
+/* Rows of equal height, each photo at its own width (--ar is its shape, measured when it loads), so a
+   before-and-after is never cropped. The last row keeps its natural size instead of stretching. */
+.res-grid {
+  --row: clamp(260px, 25vw, 380px);
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-wrap: wrap; gap: 56px 32px;
+}
+.res-grid::after { content: ''; flex: 1000 1 0; }
+.res-item { flex: var(--ar) 1 calc(var(--ar) * var(--row)); min-width: 0; max-width: calc(var(--ar) * var(--row) * 1.5); }
+.res-tile { all: unset; box-sizing: border-box; display: block; width: 100%; cursor: pointer; color: var(--ink); }
+.res-tile .jd-framed { aspect-ratio: var(--ar); transition: transform 520ms var(--ease); }
+.res-tile .jd-pic { position: absolute; inset: 0; background: #0c0e10; }
+.res-tile .jd-pic img { transition: transform 900ms var(--ease); }
+.res-tile .jd-marks { transition: inset 520ms var(--ease); }
+.res-tile-text { display: grid; gap: 4px; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--rule); }
+.res-tile-who { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-family: var(--face-display); font-size: 22px; line-height: 1.1; letter-spacing: -0.01em; }
+.res-tile-who .jd-arrow { flex: none; margin-right: 4px; }
+.res-tile-what { font-size: 14px; line-height: 1.4; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (hover: hover) {
+  .res-tile:hover .jd-framed { transform: scale(1.02); }
+  .res-tile:hover .jd-pic img { transform: scale(1.06); }
+  .res-tile:hover .jd-marks { inset: -17px; }
+  .res-tile:hover .jd-arrow { transform: translateX(3px) rotate(45deg); }
+  .res-tile:hover .res-tile-who { color: var(--accent-2-deep); }
+  .res-ch[data-tone='dark'] .res-tile:hover .res-tile-who { color: var(--accent-2); }
+}
+.res-tile:focus-visible { outline: 2px solid var(--accent-deep); outline-offset: 18px; }
+.res-ch[data-tone='dark'] .res-tile:focus-visible { outline-color: var(--accent); }
+
+/* ---------------------------------------------------------------- chapter two: the lights go down */
+/* A kit act: --p is its pin progress. --s waits a beat, then --e (eased) sinks the ice room into the
+   floor, the way stage lights go down, and the client is left under one light. */
+.jd-home .act.res-stage-act { height: calc(var(--span) * 100svh); background: var(--stage-bg); }
+.res-stage-act[hidden] { display: none; }
+.jd-home .act > .res-stage {
+  --s: clamp(0, (var(--p, 0) - 0.04) / 0.62, 1);
+  --e: calc(var(--s) * var(--s) * (3 - 2 * var(--s)));
+  --show: clamp(0, (var(--e) - 0.55) * 2.4, 1);
+  height: 100svh;
+  background: var(--stage-bg);
+}
+.res-stage-pic { position: absolute; top: 0; bottom: 0; right: 0; width: min(52%, 86svh); margin: 0; }
+.res-stage-pic .jd-framed { height: 100%; }
+.res-stage-pic .jd-pic { position: absolute; inset: 0; }
+.res-stage-pic .jd-pic img { transform: scale(calc(1.08 - var(--e) * 0.08)); transform-origin: 50% 30%; }
+.res-stage-pic .jd-marks { display: none; }
+/* the photo fades into the graphite on its open side */
+.res-stage-pic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--stage-bg) 0%, rgba(32, 38, 42, 0.35) 26%, transparent 48%); pointer-events: none; }
+.res-stage-copy {
+  position: absolute; left: var(--page-x); bottom: clamp(64px, 13svh, 128px); z-index: 1;
+  width: min(46vw, 720px);
+  display: grid; gap: 24px; justify-items: start;
+  opacity: var(--show);
+  transform: translateY(calc((1 - var(--show)) * 32px));
+}
+.res-stage-copy h2 { font-size: clamp(56px, min(6.4vw, 12svh), 108px); line-height: 0.92; max-width: 10ch; }
+.res-stage-copy h2 em { color: var(--sky); }
+.jd-results .res-stage-copy p { font-size: 19px; line-height: 1.5; color: var(--ink-2); max-width: 34ch; }
+/* the light itself: chapter one's ice room, sinking into the floor */
+.res-stage-light {
+  position: absolute; inset: 0; z-index: 3;
+  background: var(--ice-100);
+  transform: translateY(calc(var(--e) * 101%));
+  pointer-events: none; will-change: transform;
+}
+/* the cue on the sinking room: the screen before the stage is never an empty one */
+.res-stage-cue {
+  position: absolute; left: var(--page-x); right: var(--page-x); top: 50%;
+  transform: translateY(-50%);
+  font-size: clamp(48px, min(6vw, 11svh), 96px); line-height: 0.95; color: var(--room-ink);
+  white-space: nowrap;
+  opacity: calc(1 - var(--e) * 1.6);
+}
+
+.is-reduced .jd-home .act.res-stage-act { height: auto; }
+.is-reduced .jd-home .act > .res-stage { position: relative; --e: 1; --show: 1; }
+.is-reduced .res-stage-light { display: none; }
+
+/* the stage's library, on graphite and a little larger */
+.res-ch--stage { background: var(--stage-bg); padding-top: clamp(72px, 8vw, 128px); }
+.jd-home .res-ch--stage[data-tone='dark'] { background: var(--stage-bg); }
+.res-ch--stage .res-grid { --row: clamp(300px, 29vw, 440px); }
+.res-ch[data-tone='dark'] .jd-marks i { border-color: var(--sky); }
+
+/* ---------------------------------------------------------------- the close: type only, the darkest step */
+.res-close { padding: var(--gap-section) var(--page-x); display: grid; gap: clamp(40px, 5vw, 64px); }
+.res-close h2 { font-size: var(--text-display); line-height: 0.92; max-width: 12ch; }
+.res-close-act { justify-self: end; display: flex; align-items: center; gap: 32px; }
+.jd-results .res-close-act p { font-size: 18px; color: var(--ink-2); }
+.res-close-act > div { display: flex; align-items: center; gap: 28px; }
+.res-close .jd-link { font-size: 15px; position: relative; }
+.res-close .jd-link::after { content: ''; position: absolute; inset: -8px -4px; }
+
+/* ---------------------------------------------------------------- the story view, in the system */
+.jd-results .results-viewer-overlay { background: rgba(12, 14, 16, 0.9); }
+.jd-results .results-viewer {
+  border-radius: 0;
+  border: 1px solid var(--graphite-700);
+  background: var(--graphite-900);
+  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.5);
+  font-family: var(--face-text);
+}
+.jd-results .results-viewer-header { border-bottom-color: var(--graphite-700); }
+.jd-results .results-viewer-eyebrow,
+.jd-results .results-viewer-count { font-family: var(--face-text); font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.jd-results .results-viewer-eyebrow { color: var(--ink); font-weight: 600; }
+.jd-results .results-viewer-count { color: var(--mist-500); font-variant-numeric: tabular-nums; }
+.jd-results .results-viewer-close { border: 0; box-shadow: inset 0 0 0 1.5px #6a7c84; color: var(--ink); }
+.jd-results .results-viewer-close:hover { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+.jd-results .results-viewer-footer { background: var(--graphite-900); border-top-color: var(--graphite-700); }
+.jd-results .results-viewer-navigation button {
+  border: 0; border-radius: 999px; background: transparent;
+  box-shadow: inset 0 0 0 1.5px #6a7c84;
+  font-family: var(--face-text); font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none;
+  color: var(--ink);
+}
+.jd-results .results-viewer-navigation button:hover:not(:disabled) { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+.jd-results .results-viewer-close:focus-visible,
+.jd-results .results-viewer-navigation button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.jd-results .results-viewer-hint { color: var(--mist-500); font-size: 13px; }
+/* no eyebrows and no tracked caps: the count heads the view, the service reads in sentence case */
+.jd-results .results-viewer-eyebrow { display: none; }
+.jd-results .results-viewer .result-story-badge,
+.jd-results .results-viewer .result-preview-hide-label,
+.jd-results .results-viewer .result-preview-reopen {
+  font-family: var(--face-text); font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none;
+}
+.jd-results .results-viewer .result-story-title { font-family: var(--face-display); font-weight: 400; letter-spacing: -0.02em; line-height: 1; }

@@ -1,0 +1,35 @@
+/* Results on tablets (761–1024px), after results.css. Its own layout, not desktop squeezed: the stage
+   act loses its pin (no scroll beats on touch, PAGE-PLAYBOOK.md) and the library rows get shorter. */
+@media (min-width: 761px) and (max-width: 1024px) {
+  .res-open { min-height: 0; padding-top: 128px; padding-bottom: 56px; }
+  .res-open-title { grid-column: 1 / 9; font-size: clamp(64px, 10vw, 96px); }
+  .jd-results .res-open-pic { grid-column: 9 / 13; width: min(100%, 200px); }
+  .jd-results .res-open-lede { grid-column: 1 / 9; }
+  .res-open-counts { grid-column: 1 / -1; }
+  .res-open-counts dd { font-size: clamp(56px, 8vw, 80px); }
+
+  .res-ch-head h2 { grid-column: 1 / 8; }
+  .jd-results .res-ch-head p { grid-column: 1 / 10; grid-row: 2; margin-top: 18px; }
+  .res-ch-head .res-ch-count { grid-column: 10 / 13; grid-row: 2; }
+  .res-grid { --row: clamp(200px, 27vw, 260px); gap: 44px 24px; }
+  .res-ch--stage .res-grid { --row: clamp(230px, 31vw, 300px); }
+
+  /* the stage, unpinned: the client under her light, then the line */
+  .jd-home .act.res-stage-act { height: auto; }
+  .jd-home .act > .res-stage { position: relative; height: auto; --e: 1; --show: 1; display: grid; }
+  .res-stage-light { display: none; }
+  .res-stage-pic { position: relative; width: 100%; height: min(78svh, 860px); }
+  .res-stage-pic::after { background: linear-gradient(0deg, var(--stage-bg) 0%, rgba(32, 38, 42, 0.4) 22%, transparent 45%); }
+  .res-stage-copy { position: relative; left: auto; bottom: auto; width: auto; margin: -120px var(--page-x) 0; }
+  .res-stage-copy h2 { font-size: clamp(56px, 9vw, 88px); }
+  .res-ch--stage { padding-top: 72px; }
+
+  .res-close-act { justify-self: start; }
+}
+@media (min-width: 761px) and (max-width: 1024px) and (orientation: landscape) {
+  .res-open { min-height: 100svh; padding-top: 112px; }
+  .res-open-title { font-size: clamp(56px, 8vw, 84px); }
+  .jd-results .res-stage-pic { height: 92svh; width: 62%; margin-left: auto; }
+  .res-stage-pic::after { background: linear-gradient(90deg, var(--stage-bg) 0%, rgba(32, 38, 42, 0.35) 30%, transparent 55%); }
+  .res-stage-copy { position: absolute; left: var(--page-x); bottom: 64px; width: 48%; margin: 0; }
+}
