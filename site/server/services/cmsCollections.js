@@ -173,6 +173,8 @@ function toPublicResult(record, data) {
   if (version.name) out.name = version.name;
   const location = serviceName(data, version.serviceId);
   if (location) out.location = location;
+  // The Results page filters by service, so the id travels with the name.
+  if (version.serviceId) out.serviceId = version.serviceId;
   for (const field of ['duration', 'summary']) {
     if (version[field]) out[field] = version[field];
   }

@@ -1,0 +1,42 @@
+/* Results on phones (≤760px), after results.css: one column of words, two photos to a row, the stage
+   unpinned, and shorter copy (ResultsOpening swaps the lede). */
+@media (max-width: 760px) {
+  .res-open { min-height: 0; padding: 104px var(--page-x) 40px; column-gap: 16px; }
+  .res-open-title { grid-column: 1 / -1; font-size: clamp(46px, 13.6vw, 72px); max-width: 9ch; }
+  .jd-results .res-open-pic { grid-column: 9 / 13; grid-row: 2 / span 1; width: 100%; margin-top: 24px; }
+  .jd-results .res-open-lede { grid-column: 1 / 9; grid-row: 2; margin-top: 24px; font-size: 16px; }
+  .res-open-counts { grid-column: 1 / -1; grid-row: 3; margin-top: 32px; padding-top: 18px; gap: 0; justify-content: space-between; }
+  .res-open-counts dd { font-size: clamp(40px, 12vw, 56px); }
+  .res-open-counts dt { font-size: 13px; }
+  .res-filter { margin-top: 28px; gap: 8px; }
+  .res-pill { min-height: 44px; padding: 0 15px; font-size: 14px; }
+
+  .res-ch { padding: 40px var(--page-x) 96px; }
+  .res-ch-head { display: block; padding-bottom: 20px; margin-bottom: 32px; }
+  .res-ch-head h2 { font-size: clamp(44px, 12.5vw, 64px); }
+  .jd-results .res-ch-head p { margin-top: 14px; font-size: 16px; }
+  .res-ch-head .res-ch-count { display: block; margin-top: 10px; }
+  .res-grid { --row: clamp(130px, 38vw, 200px); gap: 36px 16px; }
+  .res-ch--stage .res-grid { --row: clamp(150px, 44vw, 230px); }
+  .res-tile .jd-marks { inset: -8px; }
+  .res-tile .jd-marks i { width: 9px; height: 9px; }
+  .res-tile-text { margin-top: 14px; padding-top: 10px; }
+  .res-tile-who { font-size: 18px; }
+  .res-tile-what { font-size: 13px; }
+  .res-tile:focus-visible { outline-offset: 12px; }
+
+  .jd-home .act.res-stage-act { height: auto; }
+  .jd-home .act > .res-stage { position: relative; height: auto; --e: 1; --show: 1; display: grid; }
+  .res-stage-light { display: none; }
+  .res-stage-pic { position: relative; width: 100%; height: min(82svh, 680px); }
+  .res-stage-pic::after { background: linear-gradient(0deg, var(--stage-bg) 0%, rgba(32, 38, 42, 0.45) 24%, transparent 48%); }
+  .res-stage-copy { position: relative; left: auto; bottom: auto; width: auto; margin: -96px var(--page-x) 0; gap: 18px; }
+  .res-stage-copy h2 { font-size: clamp(44px, 12.5vw, 64px); }
+  .jd-results .res-stage-copy p { font-size: 17px; }
+  .res-ch--stage { padding-top: 56px; }
+
+  .res-close { padding: 96px var(--page-x); }
+  .res-close h2 { font-size: clamp(48px, 14vw, 72px); }
+  .res-close-act { justify-self: start; flex-direction: column; align-items: flex-start; gap: 20px; }
+  .res-close-act > div { flex-wrap: wrap; gap: 20px 28px; }
+}

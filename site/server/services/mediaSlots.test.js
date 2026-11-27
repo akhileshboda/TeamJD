@@ -23,7 +23,7 @@ test('slot ids are unique and every slot knows its page for previews', async () 
   for (const slot of definitions) {
     assert.ok(CATEGORIES.includes(slot.category), `${slot.id} category ${slot.category}`);
     assert.ok(['image', 'video'].includes(slot.kind), slot.id);
-    assert.match(slot.pagePath, /^\/(about|contact|services(\/[a-z-]+)?)?$/, slot.id);
+    assert.match(slot.pagePath, /^\/(about|contact|results|services(\/[a-z-]+)?)?$/, slot.id);
   }
 });
 

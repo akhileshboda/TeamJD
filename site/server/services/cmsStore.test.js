@@ -38,6 +38,7 @@ test('a new store seeds 1 live client result with its testimonial, and 5 hidden 
 test('public results are the live seed client records, apart from string ids, audience and de-duplicated tags', async () => {
   const { store } = await tempStore();
   const audienceByCategory = { competition: 'competitor', posing: 'competitor' };
+  const serviceIdByName = { 'Competition Preparation': 'competition-prep', Posing: 'posing-only', 'Online Coaching': 'online-coaching', 'Personal Training': 'personal-training' };
   const expected = ORIGINAL_RESULTS
     .filter((item) => item.kind === 'client' && !item.hidden)
     // Public output leaves out an empty stats list.
@@ -52,7 +53,10 @@ test('public results are the live seed client records, apart from string ids, au
       tags: [...new Set(item.tags)]
     }))
     // The service shows as the site's own service name ("Posing Coaching" was typed by hand).
-    .map((item) => (item.location === 'Posing Coaching' ? { ...item, location: 'Posing' } : item));
+    .map((item) => (item.location === 'Posing Coaching' ? { ...item, location: 'Posing' } : item))
+    // The service's id follows its name, for the Results page's service filter.
+    .map((item) => Object.fromEntries(Object.entries(item).flatMap(([key, value]) =>
+      key === 'location' ? [[key, value], ['serviceId', serviceIdByName[value]]] : [[key, value]])));
   // Key order matters too: the site and its tests read this exact JSON before.
   assert.equal(JSON.stringify(await store.getPublic('results')), JSON.stringify(expected));
   await assert.rejects(store.getPublic('testimonials'), { statusCode: 404 });

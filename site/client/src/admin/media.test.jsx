@@ -171,6 +171,7 @@ describe('dashboard links', () => {
     expect(adminLinkFor('results', '7')).toBe('/admin/results/7')
     expect(adminLinkFor('placements', 'about.portrait')).toBe('/admin/pages/about')
     expect(adminLinkFor('placements', 'services-page.act-1')).toBe('/admin/pages/services')
+    expect(adminLinkFor('placements', 'results-page.stage')).toBe('/admin/pages/results')
     expect(adminLinkFor('placements', 'services.posing-only.hero')).toBe('/admin/pages/posing-only')
     expect(pageKeyOf({ pagePath: '/' })).toBe('home')
     expect(pageKeyOf({ pagePath: '/services/online-coaching' })).toBe('online-coaching')
