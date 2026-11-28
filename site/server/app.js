@@ -345,8 +345,9 @@ app.use(
 );
 app.use(express.static(publicDir));
 
-// Serve built React app (production)
-const distDir = path.join(__dirname, '..', 'dist');
+// Serve built React app (production). SITE_DIST_DIR lets a local review sandbox serve its own build
+// (tools/ui-audit/serve.sh) without touching the shared site/dist another sandbox is serving.
+const distDir = process.env.SITE_DIST_DIR ? path.resolve(process.env.SITE_DIST_DIR) : path.join(__dirname, '..', 'dist');
 // index: false so '/' goes through the handler below, which writes each page's
 // own head tags into the built shell.
 app.use(express.static(distDir, { index: false }));

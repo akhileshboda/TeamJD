@@ -40,14 +40,12 @@ const STATIC_SLOTS = [
     ['Result photo: Gabi', 'cms/development/instagram-client-gabidollar-2026-10-16-01.webp'],
     ['Result photo: Ben', 'cms/development/instagram-client-its-bmitch-2026-10-19-03.webp'],
     ['Result photo: Ethan', 'cms/development/instagram-client-ethan-lifts-2026-10-04-03.webp'],
-    ['Result photo: ICN Nationals 2025', 'cms/development/instagram-client-teamjd-2025-06-28-02.webp'],
   ].map(([label, defaultPath], index) => ({
     id: `about.result-${index + 1}`, page: 'About', pagePath: '/about', category: 'about', kind: 'image',
-    label, defaultPath, ...PORTRAIT, hint: 'Shown in black and white beside the result. A stage photo of the client works best.'
+    label, defaultPath, ...PORTRAIT, hint: 'Shown in colour beside the result. A stage photo of the client works best.'
   })),
   // Services page (SERVICES-BRIEF.md): the gym where the path starts, then one photo per service act,
   // all real and none of them the stock photos the service detail pages still default to.
-  { id: 'services-page.start', page: 'Services', pagePath: '/services', category: 'services', kind: 'image', label: 'Where the path starts (opening)', defaultKey: 'form-first-thebarton-strength-space', ...LANDSCAPE },
   ...[
     ['Personal training photo', 'site-assets/misc/form-first-thebarton-machine-floor.webp'],
     ['Online coaching photo', 'cms/development/instagram-everyday-client-wins-09-v2.webp'],

@@ -105,14 +105,14 @@ export default function ContactEnquiry() {
       <div className="form-name-grid">
         <div className="form-group">
           <label className="form-label form-label--required" htmlFor="contact-first">
-            First Name
+            First name
           </label>
           <input
             className="form-input"
             type="text"
             id="contact-first"
             name="firstName"
-            placeholder="Jake"
+            placeholder="First name"
             autoComplete="given-name"
             required
             maxLength={100}
@@ -120,14 +120,14 @@ export default function ContactEnquiry() {
         </div>
         <div className="form-group">
           <label className="form-label" htmlFor="contact-last">
-            Last Name
+            Last name
           </label>
           <input
             className="form-input"
             type="text"
             id="contact-last"
             name="lastName"
-            placeholder="Smith"
+            placeholder="Last name"
             autoComplete="family-name"
             maxLength={100}
           />
@@ -136,7 +136,7 @@ export default function ContactEnquiry() {
 
       <div className="form-group">
         <label className="form-label form-label--required" htmlFor="contact-email">
-          Email Address
+          Email address
         </label>
         <input
           className="form-input"
@@ -152,7 +152,7 @@ export default function ContactEnquiry() {
 
       <div className="form-group">
         <label className="form-label" htmlFor="contact-service">
-          Interested In
+          Interested in
         </label>
         <select
           key={initialService || 'empty'}
@@ -162,24 +162,24 @@ export default function ContactEnquiry() {
           defaultValue={initialService}
         >
           <option value="">Select a service&hellip;</option>
-          <option value="competition-prep">Competition Preparation</option>
-          <option value="online-coaching">Online Coaching</option>
-          <option value="personal-training">Personal Training</option>
+          <option value="competition-prep">Competition preparation</option>
+          <option value="online-coaching">Online coaching</option>
+          <option value="personal-training">Personal training</option>
           <option value="posing-only">Posing</option>
-          <option value="unsure">Not Sure Yet</option>
-          <option value="general">General Question</option>
+          <option value="unsure">Not sure yet</option>
+          <option value="general">A general question</option>
         </select>
       </div>
 
       <div className="form-group">
         <label className="form-label form-label--required" htmlFor="contact-message">
-          Your Message
+          Your message
         </label>
         <textarea
           className="form-textarea"
           id="contact-message"
           name="message"
-          placeholder="Tell Jake what you would like clarity on..."
+          placeholder="What would you like to ask Jake?"
           required
           maxLength={5000}
         />
@@ -220,8 +220,8 @@ export default function ContactEnquiry() {
       </p>
 
       <p className="contact-form-disclosure">
-        Resend delivers your enquiry and confirmation email. Cloudflare Turnstile helps
-        prevent abuse. Read our <Link to="/privacy">Privacy Policy</Link>.
+        Your message goes to Jake by email, and you get a copy. A quick security check keeps out spam.
+        More in our <Link to="/privacy">privacy policy</Link>.
       </p>
     </form>
   )

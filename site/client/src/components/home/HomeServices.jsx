@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { serviceTitle } from '../../utils/serviceName'
 import { framedImageStyle, useMedia } from '../../hooks/useAssets'
 
 const R2 = (import.meta.env.VITE_R2_ASSET_BASE_URL || 'https://jake-site-assets.akhileshboda.com').replace(/\/+$/, '')
@@ -15,12 +16,6 @@ const EXTRA = {
   'competition-prep': { line: 'Every week from your first prep check-in to stage day, planned with you.', note: 'By application', tags: ['Natural bodybuilding prep', 'ICN competition prep', 'Peak week', 'Contest prep Adelaide'], img: `${R2}/cms/development/instagram-client-gabidollarfit-2026-10-07-07.webp`, pos: '50% 22%', caption: 'Gabi, Ms Swimsuit overall 2026.' },
 }
 
-// No prices on Home: a number before the first conversation puts people off. Prices live on each
-// service page.
-function noteFor(service, extra) {
-  if (extra.note) return extra.note
-  return service.pricing?.mode === 'consultation' ? 'Starts with a call' : ''
-}
 
 // Four rows that never change size, beside one pinned panel. Hovering or focusing a row swaps the
 // panel; nothing on the page moves, so hover can't land on the wrong row. On phones every service
@@ -49,10 +44,9 @@ export default function HomeServices({ services = [] }) {
         {!photo.replaced && extra.caption ? <span className="cap">{extra.caption}</span> : null}
       </span>
       <span className="svc-copy">
-        {noteFor(service, extra) ? <span className="where">{noteFor(service, extra)}</span> : null}
         <span className="line">{extra.line || service.tagline}</span>
         {tags.length ? <span className="tags">{tags.map((t) => <span key={t} className="tag">{t}</span>)}</span> : null}
-        <span className="go">See {service.name}<span className="jd-arrow" aria-hidden="true" /></span>
+        <span className="go">See {serviceTitle(service.name).toLowerCase()}<span className="jd-arrow" aria-hidden="true" /></span>
       </span>
     </>
   )
@@ -69,7 +63,7 @@ export default function HomeServices({ services = [] }) {
                 onPointerEnter={() => setActive(index)}
                 onFocus={() => setActive(index)}
               >
-                <span className="name">{row.service.name}</span>
+                <span className="name">{serviceTitle(row.service.name)}</span>
                 <span className="chev" aria-hidden="true" />
               </Link>
               <Link className="home-svc-inline" to={`/services/${row.service.slug}`} tabIndex={-1} aria-hidden="true">

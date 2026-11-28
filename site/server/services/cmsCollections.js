@@ -508,6 +508,36 @@ function applyCopyRevision(data, revision, { now, seedDir }) {
   return true;
 }
 
+// November 2026: the services' wording rewritten in plain words (seed/services-copy-2026-11.json).
+// Like the results revisions, a field changes only while it still reads exactly as before, in each
+// version on its own, so anything Jake has edited stays. Runs once.
+const SERVICE_COPY_REVISIONS = ['services-copy-2026-11'];
+
+function applyServicesCopy(data, { seedDir = SEED_DIR } = {}) {
+  let changed = false;
+  data.migrations ??= [];
+  for (const revision of SERVICE_COPY_REVISIONS) {
+    if (data.migrations.includes(revision)) continue;
+    const copy = readSeed(seedDir, `${revision}.json`);
+    for (const record of data.collections.services || []) {
+      const change = copy.services[record.id];
+      if (!change) continue;
+      for (const key of ['draft', 'published']) {
+        const version = record[key];
+        if (!version) continue;
+        const next = {};
+        for (const [field, before] of Object.entries(change.from)) {
+          if (same(version[field], before)) next[field] = change.to[field];
+        }
+        if (Object.keys(next).length) record[key] = services.normalizeService({ ...version, ...next });
+      }
+    }
+    data.migrations.push(revision);
+    changed = true;
+  }
+  return changed;
+}
+
 // Results list newest first, on the dashboard and the site. Results added in one
 // import share a timestamp, so their saved order breaks the tie.
 function newestFirst(records) {
@@ -577,6 +607,7 @@ module.exports = {
   COLLECTIONS,
   applySeedRevision,
   applyResultsCopy,
+  applyServicesCopy,
   removePlaceholderResults,
   PUBLIC_OUTPUTS,
   backfillResultAudience,

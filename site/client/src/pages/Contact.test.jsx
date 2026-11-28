@@ -95,8 +95,8 @@ describe('Contact page', () => {
     const { container } = renderContact()
 
     expect(screen.getByRole('heading', { level: 1, name: 'Let’s find your fit.' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Book a session' })).toHaveAttribute('href', '#contact-book')
-    expect(screen.getByRole('link', { name: 'Ask a question' })).toHaveAttribute('href', '#contact-enquiry')
+    expect(screen.getByRole('link', { name: /^Book a session/ })).toHaveAttribute('href', '#contact-book')
+    expect(screen.getByRole('link', { name: /^Ask a question/ })).toHaveAttribute('href', '#contact-enquiry')
     expect(container.querySelector('#contact-book')).toBeInTheDocument()
     expect(container.querySelector('#contact-enquiry')).toBeInTheDocument()
 
@@ -132,7 +132,7 @@ describe('Contact page', () => {
     const book = document.querySelector('#contact-book')
     const rows = [...book.querySelectorAll('.ct-book-row')]
     expect(rows.map((row) => within(row).getByRole('heading', { level: 3 }).textContent)).toEqual([
-      'Personal Training', 'Online Coaching', 'Posing', 'Competition Preparation',
+      'Personal training', 'Online coaching', 'Posing', 'Competition preparation',
     ])
 
     const training = within(rows[0])
@@ -157,28 +157,28 @@ describe('Contact page', () => {
     expect(form).not.toHaveAttribute('action')
     expect(form).not.toHaveAttribute('method')
 
-    expect(screen.getByLabelText('First Name')).toBeRequired()
-    expect(screen.getByLabelText('Last Name')).not.toBeRequired()
-    expect(screen.getByLabelText('Email Address')).toBeRequired()
-    expect(screen.getByLabelText('Your Message')).toBeRequired()
+    expect(screen.getByLabelText('First name')).toBeRequired()
+    expect(screen.getByLabelText('Last name')).not.toBeRequired()
+    expect(screen.getByLabelText('Email address')).toBeRequired()
+    expect(screen.getByLabelText('Your message')).toBeRequired()
 
     const requiredLabels = [...form.querySelectorAll('.form-label--required')]
     expect(requiredLabels.map((label) => label.textContent.trim())).toEqual([
-      'First Name',
-      'Email Address',
-      'Your Message',
+      'First name',
+      'Email address',
+      'Your message',
     ])
     expect(form.querySelector('.contact-form-required-note')).toHaveTextContent('* Required')
 
-    const serviceSelect = screen.getByLabelText('Interested In')
-    expect(within(serviceSelect).getByRole('option', { name: 'Competition Preparation' })).toBeInTheDocument()
-    expect(within(serviceSelect).getByRole('option', { name: 'General Question' })).toBeInTheDocument()
+    const serviceSelect = screen.getByLabelText('Interested in')
+    expect(within(serviceSelect).getByRole('option', { name: 'Competition preparation' })).toBeInTheDocument()
+    expect(within(serviceSelect).getByRole('option', { name: 'A general question' })).toBeInTheDocument()
     const button = screen.getByRole('button', { name: /Send enquiry/i })
     expect(button).toHaveAttribute('type', 'submit')
     await waitFor(() => expect(button).toBeEnabled())
     expect(screen.getByTestId('turnstile-widget')).toBeInTheDocument()
-    expect(screen.getByText(/Resend delivers your enquiry/i)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/privacy')
+    expect(screen.getByText(/Your message goes to Jake by email/i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'privacy policy' })).toHaveAttribute('href', '/privacy')
   })
 
   it('posts the expected request and clears fields only after success', async () => {
@@ -189,12 +189,12 @@ describe('Contact page', () => {
     vi.stubGlobal('fetch', request)
     renderContact('/contact?service=online-coaching')
 
-    fireEvent.change(screen.getByLabelText('First Name'), { target: { value: 'Akhil' } })
-    fireEvent.change(screen.getByLabelText('Last Name'), { target: { value: 'Boda' } })
-    fireEvent.change(screen.getByLabelText('Email Address'), {
+    fireEvent.change(screen.getByLabelText('First name'), { target: { value: 'Akhil' } })
+    fireEvent.change(screen.getByLabelText('Last name'), { target: { value: 'Boda' } })
+    fireEvent.change(screen.getByLabelText('Email address'), {
       target: { value: 'enquiries@example.com' },
     })
-    fireEvent.change(screen.getByLabelText('Your Message'), {
+    fireEvent.change(screen.getByLabelText('Your message'), {
       target: { value: 'I would like some clarity about coaching.' },
     })
 
@@ -217,8 +217,8 @@ describe('Contact page', () => {
     })
     expect(payload.submissionId).toMatch(/^[0-9a-f-]{36}$/i)
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/confirmation is on its way/i))
-    expect(screen.getByLabelText('First Name')).toHaveValue('')
-    expect(screen.getByLabelText('Email Address')).toHaveValue('')
+    expect(screen.getByLabelText('First name')).toHaveValue('')
+    expect(screen.getByLabelText('Email address')).toHaveValue('')
   })
 
   it('shows pending state and preserves entered data after a delivery error', async () => {
@@ -229,11 +229,11 @@ describe('Contact page', () => {
     vi.stubGlobal('fetch', request)
     renderContact()
 
-    fireEvent.change(screen.getByLabelText('First Name'), { target: { value: 'Akhil' } })
-    fireEvent.change(screen.getByLabelText('Email Address'), {
+    fireEvent.change(screen.getByLabelText('First name'), { target: { value: 'Akhil' } })
+    fireEvent.change(screen.getByLabelText('Email address'), {
       target: { value: 'enquiries@example.com' },
     })
-    fireEvent.change(screen.getByLabelText('Your Message'), {
+    fireEvent.change(screen.getByLabelText('Your message'), {
       target: { value: 'Please keep this message after an error.' },
     })
     await waitFor(() => expect(screen.getByRole('button', { name: /Send enquiry/i })).toBeEnabled())
@@ -246,9 +246,9 @@ describe('Contact page', () => {
     })
 
     expect(await screen.findByRole('alert')).toHaveTextContent('temporarily at capacity')
-    expect(screen.getByLabelText('First Name')).toHaveValue('Akhil')
-    expect(screen.getByLabelText('Email Address')).toHaveValue('enquiries@example.com')
-    expect(screen.getByLabelText('Your Message')).toHaveValue('Please keep this message after an error.')
+    expect(screen.getByLabelText('First name')).toHaveValue('Akhil')
+    expect(screen.getByLabelText('Email address')).toHaveValue('enquiries@example.com')
+    expect(screen.getByLabelText('Your message')).toHaveValue('Please keep this message after an error.')
   })
 
   it('reuses an idempotency reference only while the failed payload is unchanged', async () => {
@@ -259,11 +259,11 @@ describe('Contact page', () => {
     vi.stubGlobal('fetch', request)
     renderContact()
 
-    fireEvent.change(screen.getByLabelText('First Name'), { target: { value: 'Akhil' } })
-    fireEvent.change(screen.getByLabelText('Email Address'), {
+    fireEvent.change(screen.getByLabelText('First name'), { target: { value: 'Akhil' } })
+    fireEvent.change(screen.getByLabelText('Email address'), {
       target: { value: 'enquiries@example.com' },
     })
-    fireEvent.change(screen.getByLabelText('Your Message'), {
+    fireEvent.change(screen.getByLabelText('Your message'), {
       target: { value: 'Original message.' },
     })
     const form = screen.getByRole('form', { name: 'Contact Jake' })
@@ -280,7 +280,7 @@ describe('Contact page', () => {
     const retryId = JSON.parse(request.mock.calls[1][1].body).submissionId
     expect(retryId).toBe(firstId)
 
-    fireEvent.change(screen.getByLabelText('Your Message'), {
+    fireEvent.change(screen.getByLabelText('Your message'), {
       target: { value: 'Changed after the failed delivery.' },
     })
     await waitFor(() => expect(screen.getByRole('button', { name: /Send enquiry/i })).toBeEnabled())
@@ -293,11 +293,11 @@ describe('Contact page', () => {
   it('preselects the unsure enquiry from a valid finder handoff and rejects unknown values', () => {
     const { unmount } = renderContact('/contact?service=unsure#contact-enquiry')
 
-    expect(screen.getByLabelText('Interested In')).toHaveValue('unsure')
+    expect(screen.getByLabelText('Interested in')).toHaveValue('unsure')
 
     unmount()
     renderContact('/contact?service=not-a-service')
-    expect(screen.getByLabelText('Interested In')).toHaveValue('')
+    expect(screen.getByLabelText('Interested in')).toHaveValue('')
   })
 
   it('keeps both contact social links external and secure', () => {
@@ -318,22 +318,14 @@ describe('Contact page', () => {
     })
   })
 
-  it('keeps the reel in its photo spot and drops the social photo strip', () => {
+  it('opens on the ways to start, never a borrowed brand film, until Jake uploads a reel', () => {
     renderContact()
 
-    expect(screen.getByTestId('contact-media-reel')).toHaveAttribute(
-      'data-youtube-id',
-      'GbQomqb28os',
-    )
-    expect(screen.getByTestId('contact-media-reel')).toHaveAttribute('data-credit', 'Nike')
-    expect(screen.getByTestId('contact-media-reel')).toHaveAttribute(
-      'data-credit-href',
-      'https://www.youtube.com/watch?v=GbQomqb28os',
-    )
-    expect(screen.getByTestId('contact-media-poster')).toHaveAttribute(
-      'src',
-      '/api/assets/video-contact-athlete-reel-poster',
-    )
+    expect(screen.queryByTestId('contact-media-reel')).toBeNull()
+    const ways = screen.getByRole('navigation', { name: 'Ways to start' })
+    expect(within(ways).getByRole('link', { name: /Book a session/ })).toHaveAttribute('href', '#contact-book')
+    expect(within(ways).getByRole('link', { name: /Ask a question/ })).toHaveAttribute('href', '#contact-enquiry')
+    expect(within(ways).getByRole('link', { name: /Train in Thebarton/ })).toHaveAttribute('href', '#contact-visit')
     // the strip repeated Home's photos (CONTACT-BRIEF.md): the socials are plain links now
     expect(document.querySelectorAll('img[src*="gallery-"]')).toHaveLength(0)
     expect(screen.getByRole('link', { name: /^Email jake@team-jd\.com\.au/ })).toHaveAttribute('href', 'mailto:jake@team-jd.com.au')

@@ -195,7 +195,7 @@
 /* ================================================================ body sections
    Ported from site/docs/redesign/explore/ (results A, steps C, services C, stage B, Jake C,
    FAQ A, finale A). Section tones: data-tone="light" is the ice room, "dark" is graphite. */
-.jd-home { --text-h2: clamp(40px, 5.6vw, 84px); --text-h3: clamp(24px, 2.2vw, 32px); --gap-section: clamp(96px, 11vw, 168px); }
+.jd-home { --text-h2: clamp(40px, 5.6vw, 84px); --text-h3: clamp(24px, 2.2vw, 32px); --gap-section: clamp(72px, 8vw, 120px); }
 .jd-home [data-tone='light'] { background: var(--room); color: var(--room-ink); --ink: var(--room-ink); --ink-2: #4c5c63; --rule: #c3d6de; }
 .jd-home [data-tone='dark'] { background: var(--bg); }
 .jd-display { font-family: var(--face-display); font-weight: 400; letter-spacing: var(--track-display); line-height: 0.92; margin: 0; }
@@ -231,7 +231,7 @@
 
 
 /* everyday results: a horizontal strip of uncropped photos; buttons sit beneath it, right */
-.home-res { --tile-h: clamp(320px, 32vw, 440px); padding: 150px 0 120px var(--grid-margin); display: grid; grid-template-columns: minmax(280px, 4fr) 8fr; column-gap: var(--composition-gap); align-items: start; overflow: hidden; }
+.home-res { --tile-h: clamp(320px, 32vw, 440px); padding: 128px 0 72px var(--grid-margin); display: grid; grid-template-columns: minmax(280px, 4fr) 8fr; column-gap: var(--composition-gap); align-items: start; overflow: hidden; }
 .home-res-head h2 { font-size: var(--text-h2); text-wrap: balance; }
 .home-res-head h2 em { font-style: normal; color: var(--accent-2-deep); }
 .home-res-head > p { margin-top: 32px; color: var(--ink-2); max-width: 32ch; }
@@ -265,7 +265,7 @@
 .jd-arrow--back { transform: rotate(-135deg); }
 
 /* how it works: pinned statement with a 16:9 frame; the steps run down a line that fills */
-.home-how { padding: 160px var(--grid-margin) 170px; display: grid; grid-template-columns: 6fr 5fr; column-gap: var(--composition-gap); }
+.home-how { padding: 120px var(--grid-margin) 120px; display: grid; grid-template-columns: 6fr 5fr; column-gap: var(--composition-gap); }
 .home-how-pin { position: sticky; top: 104px; align-self: start; }
 .home-how h2 { font-size: clamp(56px, 7vw, 108px); line-height: 0.86; }
 .home-how-pin > p { margin-top: 28px; color: var(--ink-2); max-width: 30ch; text-wrap: pretty; }
@@ -274,8 +274,8 @@
 .home-how-shot { position: absolute; inset: 0; opacity: 0; transition: opacity 260ms var(--ease); }
 .home-how-shot.is-on { opacity: 1; }
 .home-how-shot:not(.is-on) .jd-marks { display: none; }
-.home-how-flow { --prog: 0; position: relative; list-style: none; padding: 200px 0 40px 56px; display: flex; flex-direction: column; gap: 120px; }
-.home-how-flow::before, .home-how-flow::after { content: ''; position: absolute; left: 7px; top: 200px; bottom: 40px; width: 2px; }
+.home-how-flow { --prog: 0; position: relative; list-style: none; padding: 140px 0 40px 56px; display: flex; flex-direction: column; gap: 120px; }
+.home-how-flow::before, .home-how-flow::after { content: ''; position: absolute; left: 7px; top: 140px; bottom: 40px; width: 2px; }
 .home-how-flow::before { background: var(--rule); }
 .home-how-flow::after { background: var(--accent-soft); transform: scaleY(var(--prog)); transform-origin: top; }
 .home-how-flow li { position: relative; max-width: 34ch; }
@@ -286,7 +286,7 @@
 .home-how-flow p { margin-top: 16px; color: var(--ink-2); }
 
 /* Jake: athlete and coach, one scattered collage that drifts a little */
-.home-jake { padding: clamp(96px, 12vw, 170px) var(--grid-margin) clamp(110px, 12vw, 180px); }
+.home-jake { padding: clamp(80px, 9vw, 128px) var(--grid-margin); }
 .home-jake-head { display: grid; grid-template-columns: 7fr 5fr; column-gap: var(--composition-gap); align-items: center; }
 .home-jake h2 { font-size: var(--text-h2); line-height: 0.95; max-width: 17ch; }
 .home-jake-cols { display: grid; gap: 20px; color: var(--ink-2); }
@@ -337,7 +337,7 @@
 .home-stage-copy cite { display: block; margin-top: 8px; font-style: normal; font-size: 12px; color: var(--ink-2); }
 
 /* questions: a small index beside a large answer card */
-.home-faq { padding: clamp(96px, 11vw, 160px) var(--grid-margin); }
+.home-faq { padding: clamp(80px, 8vw, 120px) var(--grid-margin) clamp(64px, 6vw, 96px); }
 .home-faq h2 { font-size: var(--text-h2); max-width: 14ch; margin-bottom: 64px; }
 .home-faq-board { display: grid; grid-template-columns: 5fr 7fr; gap: var(--composition-gap); align-items: start; }
 .home-faq-index { list-style: none; padding: 0; border-top: 1px solid var(--rule); }
@@ -367,7 +367,7 @@
 
 /* finale: the faint brand line, the action with the frame, then a traditional footer */
 .home-fin { padding: clamp(64px, 7vw, 110px) var(--grid-margin) 28px; overflow: hidden; }
-.home-fin-stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: clamp(32px, 4vw, 56px); padding: clamp(40px, 6vw, 90px) 0 clamp(24px, 3vw, 40px); }
+.home-fin-stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: clamp(32px, 4vw, 56px); padding: clamp(8px, 1.5vw, 24px) 0 clamp(24px, 3vw, 40px); }
 .home-fin-word { position: relative; order: 3; justify-self: stretch; width: 100%; margin-top: clamp(8px, 2vw, 24px); display: block; white-space: nowrap; font-family: var(--face-display); font-weight: 400; font-size: var(--fit, 180px); letter-spacing: -0.045em; line-height: 0.8; color: #15181b; pointer-events: none; user-select: none; }
 .home-fin-word span { color: inherit; }
 .home-fin-line { position: relative; font-family: var(--face-display); font-size: var(--text-h3); letter-spacing: -0.02em; line-height: 1.2; max-width: 30ch; text-align: center; color: var(--ink); }
@@ -397,6 +397,9 @@
 .home-fin-col a:hover { color: var(--accent-2); }
 .home-fin-legal { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding-top: 20px; border-top: 1px solid var(--rule); font-size: 12px; color: var(--ink-2); }
 .home-fin-legal a { color: inherit; padding: 12px 0; }
+/* the same foot on every other page (components/Footer.jsx), where it opens its own dark band */
+.site-footer { padding: 0 var(--grid-margin) 28px; }
+.site-footer .home-fin-foot { border-top: 0; padding-top: clamp(56px, 6vw, 88px); }
 
 @media (max-width: 760px) {
   .home-res { display: block; padding: 96px 0 110px; }

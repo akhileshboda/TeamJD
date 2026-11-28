@@ -17,14 +17,13 @@
   /* the stage, unpinned: the client under her light, then the line */
   .jd-home .act.res-stage-act { height: auto; }
   .jd-home .act > .res-stage { position: relative; height: auto; --e: 1; --show: 1; display: grid; }
-  .res-stage-light { display: none; }
   .res-stage-pic { position: relative; width: 100%; height: min(78svh, 860px); }
   .res-stage-pic::after { background: linear-gradient(0deg, var(--stage-bg) 0%, rgba(32, 38, 42, 0.4) 22%, transparent 45%); }
   .res-stage-copy { position: relative; left: auto; bottom: auto; width: auto; margin: -120px var(--page-x) 0; }
   .res-stage-copy h2 { font-size: clamp(56px, 9vw, 88px); }
   .res-ch--stage { padding-top: 72px; }
 
-  .res-close-act { justify-self: start; }
+  .res-close { grid-template-columns: 1fr; row-gap: 32px; }
 }
 @media (min-width: 761px) and (max-width: 1024px) and (orientation: landscape) {
   .res-open { min-height: 100svh; padding-top: 112px; }

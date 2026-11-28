@@ -474,3 +474,31 @@ test('unknown collections, records and actions are clear errors', async () => {
   await assert.rejects(store.get('results', 'nope'), { statusCode: 404 });
   await assert.rejects(store.apply('results', '1', 'explode'), { statusCode: 400 });
 });
+
+test('the services copy revision rewrites untouched wording, keeps Jake\'s edits and runs once', async () => {
+  const { storePath } = await tempStore();
+  const COPY = require('../seed/services-copy-2026-11.json');
+  const { from, to } = COPY.services['personal-training'];
+  const seed = require('../seed/services.json').find((s) => s.id === 'personal-training');
+  // Jake had changed the tagline in his draft; every other field still reads as the old seed.
+  const old = { ...seed, ...from };
+  const record = { id: 'personal-training', order: 3, draft: { ...old, tagline: 'Jake wrote this' }, published: old, rev: 1 };
+  await fs.writeFile(storePath, JSON.stringify({ schemaVersion: 2, migrations: [], media: [], collections: { services: [record] } }));
+
+  const store = createCmsStore({ storePath, backup: null });
+  const after = await store.get('services', 'personal-training');
+  assert.equal(after.draft.tagline, 'Jake wrote this');
+  assert.equal(after.draft.description, to.description);
+  assert.deepEqual(after.draft.who_its_for, to.who_its_for);
+  const onDisk = JSON.parse(await fs.readFile(storePath, 'utf8'));
+  const live = onDisk.collections.services.find((s) => s.id === 'personal-training').published;
+  assert.equal(live.tagline, to.tagline);
+  assert.equal(live.venue.description, to.venue.description);
+  assert.ok(onDisk.migrations.includes('services-copy-2026-11'));
+
+  // Runs once: wording put back afterwards stays as written.
+  onDisk.collections.services.find((s) => s.id === 'personal-training').published.tagline = from.tagline;
+  await fs.writeFile(storePath, JSON.stringify(onDisk));
+  const reloaded = await createCmsStore({ storePath, backup: null }).get('services', 'personal-training');
+  assert.equal(reloaded.published.tagline, from.tagline);
+});

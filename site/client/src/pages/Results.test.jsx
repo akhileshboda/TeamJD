@@ -79,17 +79,17 @@ describe('Results page', () => {
   it('offers one filter per service that has results, in the services order', () => {
     renderResults()
     const pills = within(screen.getByRole('group', { name: 'Show results by service' })).getAllByRole('button')
-    expect(pills.map((pill) => pill.textContent)).toEqual(['Every service 5', 'Online Coaching 2', 'Competition Preparation 2', 'Posing 1'])
+    expect(pills.map((pill) => pill.textContent)).toEqual(['Every service 5', 'Online coaching 2', 'Competition preparation 2', 'Posing 1'])
     expect(pills[0]).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('narrows both chapters by service and hides a chapter the filter empties', () => {
     renderResults()
-    fireEvent.click(screen.getByRole('button', { name: 'Competition Preparation 2' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Competition preparation 2' }))
     expect(tileNames(everyday())).toEqual(['shari'])
     expect(tileNames(stage())).toEqual(['maxine'])
 
-    fireEvent.click(screen.getByRole('button', { name: 'Online Coaching 2' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Online coaching 2' }))
     expect(tileNames(everyday())).toEqual(['krissy', 'kg'])
     expect(stage()).toBeNull()
     expect(document.querySelector('.res-stage-act')).toHaveAttribute('hidden')

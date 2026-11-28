@@ -14,10 +14,8 @@ function useStacked() {
   )
 }
 
-// Chapter two opens as the lights go down (the reverse of Services, where they come up): the ice room
-// of chapter one sinks into the floor, and a client is left on a dark stage under one light. A kit
-// act (kit/acts.js) writes its pin progress as --p; results.css turns that into the fall of the light.
-// The nav stays light while the ice is still under it (data-light-until, hooks/useNavTone.js).
+// Chapter two opens on a dark stage: a client under one light, the photo settling as you scroll. A kit
+// act (kit/acts.js) writes its pin progress as --p; results.css eases the photo with it.
 // It stays mounted when a filter empties the stage (hidden instead), because the kit booted on it.
 export default function ResultsStage({ count }) {
   const media = useMedia()
@@ -33,12 +31,12 @@ export default function ResultsStage({ count }) {
       className="act res-stage-act"
       data-act={stacked ? undefined : ''}
       data-stage="none"
-      data-span="1.8"
+      data-span="1.4"
       data-tone="dark"
       aria-labelledby="res-stage-title"
       hidden={!count}
     >
-      <div className="stage res-stage" data-light-until={stacked ? undefined : '0.16'}>
+      <div className="stage res-stage">
         <figure className="res-stage-pic" data-cms-section={photo.slotId}>
           <Framed src={photo.src} alt={photo.alt} style={framedImageStyle(photo) || { objectPosition: '50% 30%' }} />
         </figure>
@@ -47,10 +45,6 @@ export default function ResultsStage({ count }) {
           <p>&ldquo;I&rsquo;ve actually had success with people who never thought they&rsquo;d compete.&rdquo;</p>
           <span className="res-ch-count">{count} {count === 1 ? 'result' : 'results'}</span>
         </div>
-        {/* chapter one's room says what is about to happen, then sinks with it */}
-        <span className="res-stage-light" aria-hidden="true">
-          <span className="res-stage-cue jd-display">Then the lights go down.</span>
-        </span>
       </div>
     </section>
   )

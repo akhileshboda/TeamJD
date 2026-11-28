@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { Fragment, useLayoutEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import Framed from '../home/Framed'
 import { framedImageStyle, useMedia } from '../../hooks/useAssets'
@@ -23,7 +23,7 @@ function nameLines(name) {
 // tone. The service name is huge on the bottom edge; its real photo sits top right, or the act is
 // type-only where no free photo exists. The four rooms are named along the top, so the pages read as
 // one path. It is a kit act (kit/acts.js): as you scroll, the next act's tone rises from the floor
-// (--e in service-detail.css) and the name lifts away under it.
+// and the name lifts away as act 2 slides up over it (service-detail.css).
 export default function ServiceOpening({ service, services, step, tones, startId }) {
   const media = useMedia()
   const photo = spotPhoto(media, service, 'banner')
@@ -77,10 +77,10 @@ export default function ServiceOpening({ service, services, step, tones, startId
         ) : null}
 
         <h1 id="svd-title" className={`jd-display svd-open-name svd-open-name--${lines.length}`} data-fit>
-          {lines.map((line) => <span key={line}>{line}</span>)}
+          {/* the space keeps the name one phrase for screen readers; the lines are blocks, so it never shows */}
+          {lines.map((line, i) => <Fragment key={line}>{i ? ' ' : null}<span>{line}</span></Fragment>)}
         </h1>
 
-        <span className="svd-open-rise" aria-hidden="true" />
       </div>
     </section>
   )

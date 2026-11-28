@@ -1,0 +1,497 @@
+{
+  "_note": "Service copy rewrite, 2026-11-28: plain wording, no em dashes, sentence case. Each field changes only while it still reads exactly as \"from\", so anything Jake edited stays.",
+  "services": {
+    "competition-prep": {
+      "from": {
+        "tagline": "Transform your dedication into stage-ready excellence.",
+        "short_description": "A full-service package to get you on stage looking your absolute best. From training and nutrition to posing and show day — every detail covered.",
+        "description": "Competition preparation is more than just getting in shape — it is about achieving peak conditioning, mastering stage presence, and presenting your absolute best self when it matters most. As a Pro Physique athlete with years of competition experience, Jake understands every aspect of what it takes to succeed on stage.",
+        "facts": [
+          {
+            "label": "Entry",
+            "value": "Readiness assessed"
+          },
+          {
+            "label": "Timeline",
+            "value": "Set by athlete readiness"
+          },
+          {
+            "label": "Support",
+            "value": "Complete contest coaching"
+          }
+        ],
+        "expectation_title": "Your target show is a direction, not a promise.",
+        "expectation_lede": "Most athletes who enquire about prep need more time than they expect. Jake will assess where you are now, be direct about what is realistic, and may recommend a later season before he agrees to begin a prep.",
+        "expectations": [
+          "Jake decides whether you are ready to begin competition preparation.",
+          "Your preferred season may move if more time will produce a safer, stronger result.",
+          "A consultation is a readiness assessment — it is not automatic acceptance into prep.",
+          "The right first move may be Online Coaching to build towards the stage with purpose."
+        ],
+        "who_its_for": [
+          "You have at least one year of consistent training experience",
+          "You are committed to following a highly structured coaching process",
+          "You understand that competition preparation requires dedication and sacrifice",
+          "You will let readiness — not impatience — determine the timeline",
+          "You want expert guidance through every aspect of preparation"
+        ],
+        "includes": [
+          {
+            "title": "Personalised Training Programs",
+            "description": "Customised periodisation, progressive overload strategies, pre-competition training adjustments, and peak week protocols.",
+            "icon": "icons/competition-preparation.png"
+          },
+          {
+            "title": "Precision Nutrition Coaching",
+            "description": "Detailed macronutrient protocols, strategic carb cycling, supplementation guidance, and peak-week nutrition.",
+            "icon": "icons/nutrition-coaching.png"
+          },
+          {
+            "title": "Posing Instruction & Stage Presence",
+            "description": "Mandatory pose technique, individual routine development, stage presence and confidence building, competition day cueing.",
+            "icon": "icons/posing.png"
+          },
+          {
+            "title": "Ongoing Monitoring & Adjustments",
+            "description": "Weekly check-ins, real-time adjustments, body composition tracking, and continuous support.",
+            "icon": "icons/ongoing-support.png"
+          },
+          {
+            "title": "Competition Day Support",
+            "description": "Peak week management, competition day guidance, post-competition transition planning, and achievement celebration.",
+            "icon": "icons/physique-optimisation.png"
+          }
+        ],
+        "cta_text": "Request Prep Assessment",
+        "application_cta_text": "Apply for Competition Prep"
+      },
+      "to": {
+        "tagline": "Training, nutrition, posing and show day, coached by Jake from the first check-in.",
+        "short_description": "Everything that gets you on stage: training, nutrition, posing, peak week and show day, with Jake the whole way.",
+        "description": "Prep runs from your first check-in until you walk off stage. Jake coaches the training, the diet, the posing, peak week and the day itself. He won Overall Men's Physique at the ICN SA Titles in 2017, and in 2025 he took three athletes to ICN Nationals.",
+        "facts": [
+          {
+            "label": "Entry",
+            "value": "Readiness checked first"
+          },
+          {
+            "label": "Length",
+            "value": "Most run 12 to 24 weeks"
+          },
+          {
+            "label": "Covers",
+            "value": "Training, diet, posing, show day"
+          }
+        ],
+        "expectation_title": "Jake decides when you're ready.",
+        "expectation_lede": "Most people who ask about prep need more time than they expect. Jake will look at where you are now, tell you straight what's realistic, and may suggest a later season before he agrees to start.",
+        "expectations": [
+          "Your consult is a readiness check. Not everyone starts prep straight away.",
+          "Your show date may move if more time gives you a safer, better result.",
+          "If you're not ready yet, online coaching is often the right first step.",
+          "Once prep starts, the plan is detailed and you'll be expected to follow it closely."
+        ],
+        "who_its_for": [
+          "You have a year or two of consistent training behind you",
+          "You can follow a detailed plan for months at a time",
+          "You know prep asks a lot of your time, your food and your social life",
+          "You'll let readiness set the timeline, not the date you picked",
+          "You want one coach across training, diet and posing"
+        ],
+        "includes": [
+          {
+            "title": "Training through prep",
+            "description": "A periodised program that changes as you lean out, all the way to peak week.",
+            "icon": "icons/competition-preparation.png"
+          },
+          {
+            "title": "Nutrition",
+            "description": "Macro targets, carb cycling where it helps, supplement advice and your peak-week plan.",
+            "icon": "icons/nutrition-coaching.png"
+          },
+          {
+            "title": "Posing",
+            "description": "Your mandatory poses and routine, coached for your division, plus how to carry yourself on stage.",
+            "icon": "icons/posing.png"
+          },
+          {
+            "title": "Weekly check-ins",
+            "description": "Body composition, photos and training reviewed each week, with the plan adjusted to match.",
+            "icon": "icons/ongoing-support.png"
+          },
+          {
+            "title": "Show day",
+            "description": "Peak week, the day itself, and a plan for eating and training after the show.",
+            "icon": "icons/physique-optimisation.png"
+          }
+        ],
+        "cta_text": "Request a prep assessment",
+        "application_cta_text": "Apply for competition prep"
+      }
+    },
+    "online-coaching": {
+      "from": {
+        "tagline": "Personalised training and nutrition guidance with real-time support. Delivered entirely online.",
+        "short_description": "A tailored coaching package designed entirely around your needs and goals — delivered anywhere in the world.",
+        "description": "Distance should not compromise the quality of your coaching experience. Online coaching delivers personalised attention, expert guidance, and proven structure with the flexibility to train anywhere. This is not a generic program or an automated response — it is an ongoing coaching relationship.",
+        "expectation_title": "This is coaching, not a program download.",
+        "expectation_lede": "Jake can only make useful decisions from useful feedback. The clients who get the most from online coaching train with intent, complete their check-ins, and communicate clearly when life or performance changes.",
+        "expectations": [
+          "Record training accurately and provide the feedback Jake asks for.",
+          "Complete check-ins on time so adjustments are based on current information.",
+          "Apply feedback rather than changing the plan whenever motivation shifts.",
+          "Ask questions early instead of letting uncertainty derail the week."
+        ],
+        "who_its_for": [
+          "You want professional coaching but cannot train in person with Jake",
+          "You need a flexible program that fits your lifestyle",
+          "You are looking for real accountability and live check-ins",
+          "You want individualised plans, not generic templates",
+          "You are committed to consistent progress with expert guidance"
+        ],
+        "includes": [
+          {
+            "title": "Personalised Training Programs",
+            "description": "Customised workout plans for your goals and equipment, with progressive programming and exercise video demonstrations.",
+            "icon": "icons/personalised-training.png"
+          },
+          {
+            "title": "Comprehensive Nutrition Coaching",
+            "description": "Individualised macronutrient targets, meal planning guidance, supplement recommendations, and metabolic adjustments based on progress.",
+            "icon": "icons/nutrition-coaching.png"
+          },
+          {
+            "title": "Dedicated Coaching App Access",
+            "description": "All programs delivered through a professional platform with progress tracking, direct messaging, and an exercise video library.",
+            "icon": "icons/coaching-app.png"
+          },
+          {
+            "title": "Detailed Progress Monitoring",
+            "description": "Regular training and body composition assessments, progress photos, measurement tracking, and performance metrics.",
+            "icon": "icons/ongoing-support.png"
+          },
+          {
+            "title": "Fortnightly Live Virtual Check-Ins",
+            "description": "Scheduled one-on-one video calls for program adjustments, technique feedback, and personal accountability.",
+            "icon": "icons/virtual-checkins.png"
+          }
+        ],
+        "cta_text": "Book Online Coaching Consult",
+        "facts": [
+          {
+            "label": "Delivery",
+            "value": "Worldwide"
+          },
+          {
+            "label": "Coaching",
+            "value": "Training + nutrition"
+          },
+          {
+            "label": "Contact",
+            "value": "Live check-ins + support"
+          }
+        ]
+      },
+      "to": {
+        "tagline": "Training and nutrition from Jake in our coaching app, wherever you live.",
+        "short_description": "Your training and nutrition plan in our app, messages straight to Jake, and a live video call every fortnight.",
+        "description": "Jake writes your training and nutrition around your goals, your equipment and your week. It lives in our coaching app, with a video of every exercise. You check in, he reads it himself and adjusts the plan, and every fortnight you talk it through on a video call.",
+        "expectation_title": "Your check-ins steer the plan.",
+        "expectation_lede": "Jake adjusts your plan from what you tell him. The clients who do best log their training honestly, check in on time and speak up when something changes.",
+        "expectations": [
+          "Log your training as it happened, and answer what Jake asks.",
+          "Check in on time, so changes are made from this week's numbers.",
+          "Stick with the plan between check-ins, even when motivation dips.",
+          "Message Jake early when something feels off."
+        ],
+        "who_its_for": [
+          "You can't get to Thebarton, or you'd rather train in your own gym",
+          "You want a plan that fits around work and family",
+          "You want someone reading your check-ins and adjusting the plan",
+          "You want training and nutrition written for you from scratch",
+          "You're ready to follow it week after week"
+        ],
+        "includes": [
+          {
+            "title": "Training written for you",
+            "description": "A program built for your goals and the equipment you have, progressed as you get stronger, with a video of every exercise.",
+            "icon": "icons/personalised-training.png"
+          },
+          {
+            "title": "Nutrition coaching",
+            "description": "Your own macro targets, meal guidance and supplement advice, adjusted as your progress comes in.",
+            "icon": "icons/nutrition-coaching.png"
+          },
+          {
+            "title": "Our coaching app",
+            "description": "Your plan, progress tracking, the exercise library and direct messages to Jake, all in one place.",
+            "icon": "icons/coaching-app.png"
+          },
+          {
+            "title": "Progress tracking",
+            "description": "Photos, measurements, body composition and training numbers, reviewed at each check-in.",
+            "icon": "icons/ongoing-support.png"
+          },
+          {
+            "title": "A video call every fortnight",
+            "description": "One-to-one with Jake to adjust the plan, look at your technique and keep you on track.",
+            "icon": "icons/virtual-checkins.png"
+          }
+        ],
+        "cta_text": "Book an online coaching consult",
+        "facts": [
+          {
+            "label": "Where",
+            "value": "Anywhere"
+          },
+          {
+            "label": "Covers",
+            "value": "Training and nutrition"
+          },
+          {
+            "label": "Calls",
+            "value": "A video call every fortnight"
+          }
+        ]
+      }
+    },
+    "personal-training": {
+      "from": {
+        "tagline": "Face-to-face coaching with expert guidance to build confidence, competence, and results.",
+        "short_description": "Face-to-face coaching for solo clients or training partners who want better form, progressive programming, and results.",
+        "description": "Nothing replaces face-to-face coaching in a professional gym environment. Personal training delivers focused attention, expert guidance, and immediate feedback in solo sessions or joint sessions with a training partner. It is a practical route to better technique, real competence, and confidence under load.",
+        "expectation_title": "Turn up ready to learn, not just to sweat.",
+        "expectation_lede": "The value of personal training comes from applying feedback, repeating good movement, and building skill over time. Sessions are focused and progressive — not random workouts chosen for entertainment.",
+        "expectations": [
+          "Attend sessions at Form First Studio in Thebarton reliably and arrive ready to train.",
+          "Use immediate technique feedback instead of chasing load at any cost.",
+          "Practise the standards established in sessions when training independently.",
+          "Treat progress as a skill-building process, not a single hard workout."
+        ],
+        "who_its_for": [
+          "You want hands-on coaching and immediate form correction, solo or with a training partner",
+          "You are new to training and want to build a strong foundation",
+          "You have hit a plateau and need expert programming to break through",
+          "You want structured, progressive sessions with full accountability",
+          "You are in or near Adelaide and can train at Form First Studio in Thebarton"
+        ],
+        "includes": [
+          {
+            "title": "Comprehensive Movement Assessment",
+            "description": "Posture and mobility evaluation, strength imbalance identification, injury history consideration, and movement pattern analysis.",
+            "icon": "icons/movement-assessment.png"
+          },
+          {
+            "title": "Structured Training Sessions",
+            "description": "Progressive strength training, equipment mastery, workout intensity optimisation, and session-based progress tracking.",
+            "icon": "icons/structured-training.png"
+          },
+          {
+            "title": "Technique Mastery Focus",
+            "description": "Compound movement fundamentals, equipment-specific methods, form refinement, and confidence building with weights.",
+            "icon": "icons/personalised-training.png"
+          },
+          {
+            "title": "Ongoing Support & Accountability",
+            "description": "Progress assessments, training log management, goal setting, milestone recognition, and motivational coaching.",
+            "icon": "icons/ongoing-support.png"
+          }
+        ],
+        "cta_text": "Book Personal Training Consult",
+        "venue": {
+          "name": "Form First Studio",
+          "address": "6/22 Ware Street, Thebarton SA 5031",
+          "description": "Personal Training is completed at Form First Studio in Thebarton, Adelaide — a private, well-equipped training space built for focused coaching.",
+          "images": [
+            {
+              "asset": "form-first-thebarton-training-floor",
+              "alt": "Wide view of the Form First Studio training floor, including strength machines, benches, and dumbbells"
+            },
+            {
+              "asset": "form-first-thebarton-machine-floor",
+              "alt": "Form First Studio machine area with leg equipment, benches, and free weights"
+            },
+            {
+              "asset": "form-first-thebarton-strength-space",
+              "alt": "Form First Studio strength space with squat racks, plates, benches, and mirrors"
+            }
+          ]
+        }
+      },
+      "to": {
+        "tagline": "One-to-one with Jake at Form First in Thebarton, or bring a training partner.",
+        "short_description": "Coaching on the gym floor with Jake, on your own or with a partner. He fixes your form as you lift and builds the program week to week.",
+        "description": "You train with Jake at Form First, a private studio in Thebarton. He watches every set, corrects your form on the spot and builds each session on the last. Come on your own, or share the session with a training partner.",
+        "expectation_title": "Come ready to learn the lifts.",
+        "expectation_lede": "Sessions build on each other. The more of Jake's feedback you carry into the next one, and into the days you train alone, the faster it comes together.",
+        "expectations": [
+          "Turn up to your sessions and arrive ready to train.",
+          "Take the form cue before you add weight.",
+          "Train the way Jake showed you when you're in the gym on your own.",
+          "Judge your progress by the month, not by the session."
+        ],
+        "who_its_for": [
+          "You want someone watching your form while you lift",
+          "You're new to the gym and want to learn it properly",
+          "You've stalled and want a program that moves again",
+          "You'd like to train with a partner and share the session",
+          "You live in or near Adelaide and can get to Thebarton"
+        ],
+        "includes": [
+          {
+            "title": "A first look at how you move",
+            "description": "Jake checks your posture, mobility, old injuries and how you move through the main lifts before he writes anything.",
+            "icon": "icons/movement-assessment.png"
+          },
+          {
+            "title": "Sessions planned ahead",
+            "description": "Each session follows a program that adds weight, reps or skill week by week, logged as you go.",
+            "icon": "icons/structured-training.png"
+          },
+          {
+            "title": "Form on the main lifts",
+            "description": "Squat, hinge, press and pull, coached until they feel solid, plus how to use the equipment at Form First.",
+            "icon": "icons/personalised-training.png"
+          },
+          {
+            "title": "Reviews of your progress",
+            "description": "Regular looks at your training log and goals, so the program changes when you do.",
+            "icon": "icons/ongoing-support.png"
+          }
+        ],
+        "cta_text": "Book a personal training consult",
+        "venue": {
+          "name": "Form First Studio",
+          "address": "6/22 Ware Street, Thebarton SA 5031",
+          "description": "A private, well-equipped training studio in Thebarton, Adelaide.",
+          "images": [
+            {
+              "asset": "form-first-thebarton-training-floor",
+              "alt": "Wide view of the Form First Studio training floor, including strength machines, benches, and dumbbells"
+            },
+            {
+              "asset": "form-first-thebarton-machine-floor",
+              "alt": "Form First Studio machine area with leg equipment, benches, and free weights"
+            },
+            {
+              "asset": "form-first-thebarton-strength-space",
+              "alt": "Form First Studio strength space with squat racks, plates, benches, and mirrors"
+            }
+          ]
+        }
+      }
+    },
+    "posing-only": {
+      "from": {
+        "tagline": "Master the art of presentation and maximise your competitive edge on stage.",
+        "short_description": "Expert posing instruction that showcases your physique's strengths and maximises your competitive edge — for all federations.",
+        "description": "Your physique tells a story, but your posing brings it to life. The way you present on stage can be the difference between being overlooked and commanding attention. Jake provides specialised coaching to help competitors showcase their strengths and present with control and confidence.",
+        "expectation_title": "The session teaches it. Practice makes it yours.",
+        "expectation_lede": "Posing improves through repetition. Jake can refine positions, transitions, and presentation, but you need to practise between sessions until the details feel deliberate under pressure.",
+        "expectations": [
+          "Practise the positions and transitions Jake gives you between sessions.",
+          "Be open to direct feedback on how your physique presents from every angle.",
+          "Learn the requirements of your division rather than copying another athlete.",
+          "Build a presentation you can repeat with confidence under stage conditions."
+        ],
+        "who_its_for": [
+          "You are preparing for a competition and need posing guidance",
+          "You have your physique dialled in but want to present it better",
+          "You are competing in any federation or division",
+          "You are a first-timer who wants to walk on stage with confidence",
+          "You are an experienced competitor refining your presentation"
+        ],
+        "includes": [
+          {
+            "title": "Mandatory Pose Mastery",
+            "description": "Division-specific instruction, proper form, angles, and technique refinement, with individual adjustments for your physique.",
+            "icon": "icons/posing.png"
+          },
+          {
+            "title": "Individual Posing Routine",
+            "description": "Custom choreography tailored to your strengths, music guidance, seamless transitions, and personality integration.",
+            "icon": "icons/physique-optimisation.png"
+          },
+          {
+            "title": "Physique Presentation Strategy",
+            "description": "Highlighting your best features, improving positioning, and aligning presentation with division expectations.",
+            "icon": "icons/nutrition-coaching.png"
+          },
+          {
+            "title": "Stage Presence Training",
+            "description": "Confidence, performance psychology, stage walking, audience engagement, judge connection, and competition-day mindset.",
+            "icon": "icons/ongoing-support.png"
+          }
+        ],
+        "cta_text": "Book Posing Session",
+        "facts": [
+          {
+            "label": "Format",
+            "value": "One-to-one instruction"
+          },
+          {
+            "label": "Federations",
+            "value": "All federations welcome"
+          },
+          {
+            "label": "Focus",
+            "value": "Presentation + stage craft"
+          }
+        ]
+      },
+      "to": {
+        "tagline": "One-to-one posing with Jake, for any federation and any division.",
+        "short_description": "Posing coaching for your division and your physique, from your mandatory poses to your routine and your walk.",
+        "description": "Two athletes in the same condition can place very differently, and the gap is often posing. Jake teaches you the poses your division judges, sets them for your build, and coaches the walk and transitions that join them up.",
+        "expectation_title": "Practise between sessions.",
+        "expectation_lede": "Posing comes from repetition. Jake fixes your positions and transitions in the session. Practising them at home is what makes them hold up under the stage lights.",
+        "expectations": [
+          "Practise the poses and transitions from each session before the next one.",
+          "Expect direct feedback on how you look from every angle.",
+          "Learn what your own division judges, rather than copying another athlete.",
+          "Run the routine until you can do it without thinking."
+        ],
+        "who_its_for": [
+          "You have a show booked and need your posing sorted",
+          "Your physique is ready and you want to show it properly",
+          "You compete in any federation or division",
+          "It's your first show and you want to walk out confident",
+          "You've competed before and want to sharpen your routine"
+        ],
+        "includes": [
+          {
+            "title": "Your mandatory poses",
+            "description": "Each pose your division calls, set for your proportions, with the angles and details judges look for.",
+            "icon": "icons/posing.png"
+          },
+          {
+            "title": "Your routine",
+            "description": "A routine built on your strengths, with help choosing music and moving cleanly between poses.",
+            "icon": "icons/physique-optimisation.png"
+          },
+          {
+            "title": "Presenting your physique",
+            "description": "Where to stand, how to turn and what to show first, matched to your division.",
+            "icon": "icons/nutrition-coaching.png"
+          },
+          {
+            "title": "Stage presence",
+            "description": "Walking on, holding your nerve and owning the stage on the day.",
+            "icon": "icons/ongoing-support.png"
+          }
+        ],
+        "cta_text": "Book a posing session",
+        "facts": [
+          {
+            "label": "Format",
+            "value": "One-to-one"
+          },
+          {
+            "label": "Covers",
+            "value": "Poses, routine and stage presence"
+          }
+        ]
+      }
+    }
+  }
+}

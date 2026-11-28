@@ -27,7 +27,6 @@
 
   .jd-home .act.res-stage-act { height: auto; }
   .jd-home .act > .res-stage { position: relative; height: auto; --e: 1; --show: 1; display: grid; }
-  .res-stage-light { display: none; }
   .res-stage-pic { position: relative; width: 100%; height: min(82svh, 680px); }
   .res-stage-pic::after { background: linear-gradient(0deg, var(--stage-bg) 0%, rgba(32, 38, 42, 0.45) 24%, transparent 48%); }
   .res-stage-copy { position: relative; left: auto; bottom: auto; width: auto; margin: -96px var(--page-x) 0; gap: 18px; }
@@ -35,8 +34,9 @@
   .jd-results .res-stage-copy p { font-size: 17px; }
   .res-ch--stage { padding-top: 56px; }
 
-  .res-close { padding: 96px var(--page-x); }
+  .res-close { padding: 96px var(--page-x); grid-template-columns: 1fr; row-gap: 28px; }
   .res-close h2 { font-size: clamp(48px, 14vw, 72px); }
-  .res-close-act { justify-self: start; flex-direction: column; align-items: flex-start; gap: 20px; }
+  .res-close-act { gap: 20px; }
   .res-close-act > div { flex-wrap: wrap; gap: 20px 28px; }
+  .res-tile-what { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 }

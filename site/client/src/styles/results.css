@@ -10,6 +10,7 @@
 
 /* ---------------------------------------------------------------- the opening: the proof, counted */
 .res-open {
+  position: relative;
   min-height: 100svh;
   box-sizing: border-box;
   padding: clamp(120px, 15svh, 160px) var(--page-x) clamp(48px, 7svh, 72px);
@@ -19,8 +20,8 @@
   align-content: start;
 }
 .res-open-title {
-  grid-column: 1 / 10; grid-row: 1;
-  font-size: clamp(64px, min(8.6vw, 14.5svh), 136px);
+  grid-column: 1 / 8; grid-row: 1;
+  font-size: clamp(64px, min(8.2vw, 14.5svh), 128px);
   line-height: 0.9;
   max-width: 11ch;
   outline: none;
@@ -28,8 +29,16 @@
 .res-open-title em, .res-stage-copy h2 em { font-style: normal; color: var(--accent-2-deep); }
 .jd-results .res-open-pic { grid-column: 10 / 13; grid-row: 1 / span 3; justify-self: end; align-self: start; width: clamp(180px, 15vw, 248px); margin: 10px 0 0; }
 .res-open-pic .jd-framed { aspect-ratio: 3 / 4; }
+/* desktop: the photo stands full height on the right edge, never a small print floating in the room */
+@media (min-width: 1025px) {
+  .jd-results .res-open-pic { position: absolute; top: 0; right: 0; bottom: 0; width: 36vw; margin: 0; grid-area: auto; align-self: stretch; justify-self: stretch; }
+  .res-open-pic .jd-framed { aspect-ratio: auto; height: 100%; }
+  .res-open-pic .jd-marks { display: none; }
+  /* the photo meets the room on a soft seam, as the stage photo does below */
+  .res-open-pic::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 32%; background: linear-gradient(90deg, var(--room), rgba(219, 234, 243, 0)); pointer-events: none; }
+}
 .res-open-pic .jd-pic { position: absolute; inset: 0; }
-.res-open-pic .jd-pic img, .res-stage-pic .jd-pic img { filter: grayscale(1) contrast(1.06); }
+.res-open-pic .jd-pic img { filter: grayscale(1) contrast(1.06); } /* the stage act is mid-page, so its photo stays in colour */
 .jd-results .res-open-lede { grid-column: 1 / 7; grid-row: 2; margin-top: clamp(36px, 5svh, 56px); max-width: 42ch; font-size: 18px; line-height: 1.55; color: var(--ink-2); }
 .res-open-counts {
   grid-column: 1 / 10; grid-row: 3;
@@ -70,7 +79,7 @@
 .res-open-notice .jd-link:focus-visible { outline: 2px solid var(--accent-deep); outline-offset: 4px; }
 
 /* ---------------------------------------------------------------- a chapter: its heading, then the library */
-.res-ch { padding: clamp(48px, 6vw, 96px) var(--page-x) var(--gap-section); }
+.res-ch { padding: clamp(48px, 6vw, 96px) var(--page-x) clamp(72px, 7vw, 112px); }
 .res-ch-head {
   display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: end;
   padding-bottom: 28px; margin-bottom: clamp(40px, 4vw, 64px);
@@ -90,6 +99,9 @@
 }
 .res-grid::after { content: ''; flex: 1000 1 0; }
 .res-item { flex: var(--ar) 1 calc(var(--ar) * var(--row)); min-width: 0; max-width: calc(var(--ar) * var(--row) * 1.5); }
+/* once measured, each tile takes the width that fills its row exactly (components/results/balancedRows.js) */
+.res-grid.is-balanced::after { content: none; }
+.res-grid.is-balanced .res-item { flex: none; max-width: none; }
 .res-tile { all: unset; box-sizing: border-box; display: block; width: 100%; cursor: pointer; color: var(--ink); }
 .res-tile .jd-framed { aspect-ratio: var(--ar); transition: transform 520ms var(--ease); }
 .res-tile .jd-pic { position: absolute; inset: 0; background: #0c0e10; }
@@ -98,6 +110,9 @@
 .res-tile-text { display: grid; gap: 4px; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--rule); }
 .res-tile-who { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-family: var(--face-display); font-size: 22px; line-height: 1.1; letter-spacing: -0.01em; }
 .res-tile-who .jd-arrow { flex: none; margin-right: 4px; }
+/* a long name or caption wraps inside its tile on the narrowest phones, never past the screen edge */
+.res-tile-name { min-width: 0; overflow-wrap: anywhere; }
+.res-tile-text { min-width: 0; }
 .res-tile-what { font-size: 14px; line-height: 1.4; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (hover: hover) {
   .res-tile:hover .jd-framed { transform: scale(1.02); }
@@ -118,7 +133,7 @@
 .jd-home .act > .res-stage {
   --s: clamp(0, (var(--p, 0) - 0.04) / 0.62, 1);
   --e: calc(var(--s) * var(--s) * (3 - 2 * var(--s)));
-  --show: clamp(0, (var(--e) - 0.55) * 2.4, 1);
+  --show: 1;
   height: 100svh;
   background: var(--stage-bg);
 }
@@ -139,38 +154,21 @@
 .res-stage-copy h2 { font-size: clamp(56px, min(6.4vw, 12svh), 108px); line-height: 0.92; max-width: 10ch; }
 .res-stage-copy h2 em { color: var(--sky); }
 .jd-results .res-stage-copy p { font-size: 19px; line-height: 1.5; color: var(--ink-2); max-width: 34ch; }
-/* the light itself: chapter one's ice room, sinking into the floor */
-.res-stage-light {
-  position: absolute; inset: 0; z-index: 3;
-  background: var(--ice-100);
-  transform: translateY(calc(var(--e) * 101%));
-  pointer-events: none; will-change: transform;
-}
-/* the cue on the sinking room: the screen before the stage is never an empty one */
-.res-stage-cue {
-  position: absolute; left: var(--page-x); right: var(--page-x); top: 50%;
-  transform: translateY(-50%);
-  font-size: clamp(48px, min(6vw, 11svh), 96px); line-height: 0.95; color: var(--room-ink);
-  white-space: nowrap;
-  opacity: calc(1 - var(--e) * 1.6);
-}
-
 .is-reduced .jd-home .act.res-stage-act { height: auto; }
 .is-reduced .jd-home .act > .res-stage { position: relative; --e: 1; --show: 1; }
-.is-reduced .res-stage-light { display: none; }
 
 /* the stage's library, on graphite and a little larger */
-.res-ch--stage { background: var(--stage-bg); padding-top: clamp(72px, 8vw, 128px); }
+.res-ch--stage { background: var(--stage-bg); padding-top: clamp(40px, 4vw, 64px); }
 .jd-home .res-ch--stage[data-tone='dark'] { background: var(--stage-bg); }
 .res-ch--stage .res-grid { --row: clamp(300px, 29vw, 440px); }
 .res-ch[data-tone='dark'] .jd-marks i { border-color: var(--sky); }
 
 /* ---------------------------------------------------------------- the close: type only, the darkest step */
-.res-close { padding: var(--gap-section) var(--page-x); display: grid; gap: clamp(40px, 5vw, 64px); }
-.res-close h2 { font-size: var(--text-display); line-height: 0.92; max-width: 12ch; }
-.res-close-act { justify-self: end; display: flex; align-items: center; gap: 32px; }
-.jd-results .res-close-act p { font-size: 18px; color: var(--ink-2); }
-.res-close-act > div { display: flex; align-items: center; gap: 28px; }
+.res-close { padding: clamp(96px, 10vw, 152px) var(--page-x) clamp(80px, 8vw, 120px); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--composition-gap); align-items: end; }
+.res-close h2 { font-size: var(--text-display); line-height: 0.92; max-width: 11ch; }
+.res-close-act { display: grid; justify-items: start; gap: 28px; padding-bottom: 0.6em; }
+.jd-results .res-close-act p { font-size: 18px; line-height: 1.55; color: var(--ink-2); max-width: 30ch; }
+.res-close-act > div { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
 .res-close .jd-link { font-size: 15px; position: relative; }
 .res-close .jd-link::after { content: ''; position: absolute; inset: -8px -4px; }
 
@@ -209,3 +207,8 @@
   font-family: var(--face-text); font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none;
 }
 .jd-results .results-viewer .result-story-title { font-family: var(--face-display); font-weight: 400; letter-spacing: -0.02em; line-height: 1; }
+
+/* desktop: the opening's numbers and filters stay clear of the full-height photo */
+@media (min-width: 1025px) {
+  .res-open-counts, .res-filter { grid-column: 1 / 8; }
+}

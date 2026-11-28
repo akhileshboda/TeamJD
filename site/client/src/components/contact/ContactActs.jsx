@@ -5,6 +5,7 @@ import FindYourFitLink from '../FindYourFitLink'
 import ContactEnquiry from './ContactEnquiry'
 import { framedImageStyle, useMedia } from '../../hooks/useAssets'
 import { isApplicationService, resolveServiceAction } from '../../utils/bookingLinks'
+import { serviceTitle } from '../../utils/serviceName'
 
 // Contact (docs/redesign/CONTACT-BRIEF.md): a plain page, quiet and useful, in Home's system. Find Your
 // Fit leads, then the details: where Form First is, how to reach Jake, and a booking link for each
@@ -12,39 +13,58 @@ import { isApplicationService, resolveServiceAction } from '../../utils/bookingL
 // The only photo spot is the reel (contact.reel). Everything else is type, as the brief allocates no
 // fresh photos to Contact.
 
-// Act 1: Find Your Fit, with the reel under it.
+// The ways to start, as one index under the headline. It stands in for a photo until Jake uploads his
+// own reel (contact.reel): no fresh photo is allocated to Contact, so the opening is type, never a
+// borrowed brand film.
+const WAYS = [
+  { key: 'fit', title: 'Find Your Fit', line: 'A few questions, then a free 15-minute call.' },
+  { key: 'book', title: 'Book a session', line: 'Straight to the booking link for each service.', href: '#contact-book' },
+  { key: 'ask', title: 'Ask a question', line: 'Email, Instagram or the form below.', href: '#contact-enquiry' },
+  { key: 'visit', title: 'Train in Thebarton', line: 'Form First, where personal training happens.', href: '#contact-visit' },
+]
+
+function WayRow({ way }) {
+  const inner = (
+    <>
+      <span className="ct-start-title jd-display">{way.title}</span>
+      <span className="ct-start-line">{way.line}</span>
+      <span className="ct-start-go" aria-hidden="true" />
+    </>
+  )
+  return way.href
+    ? <a className="ct-start" href={way.href}>{inner}</a>
+    : <FindYourFitLink className="ct-start" data-cta>{inner}</FindYourFitLink>
+}
+
+// Act 1: Find Your Fit, then the ways to start (or Jake's own reel, once he uploads one).
 export function ContactOpening() {
   const media = useMedia()
-  // Until Jake uploads his own reel, the licensed YouTube reel and its poster stay in place.
-  const reel = media('contact.reel', '/api/assets/video-contact-athlete-reel-poster')
+  const reel = media('contact.reel', '')
   return (
     <section className="ct-open" data-tone="dark" aria-labelledby="contact-title">
       <div className="ct-open-head">
         <h1 id="contact-title" className="jd-display">Let&rsquo;s find your fit.</h1>
         <div className="ct-open-act">
           <p>Answer a few questions and I&rsquo;ll point you to the coaching that suits you.</p>
-          <div className="ct-open-links">
-            <FindYourFitLink className="jd-cta" data-cta>
-              Find Your Fit <span aria-hidden="true" className="jd-arrow" />
-            </FindYourFitLink>
-            <a className="jd-link" href="#contact-book">Book a session</a>
-            <a className="jd-link" href="#contact-enquiry">Ask a question</a>
-          </div>
+          {reel.replaced ? (
+            <div className="ct-open-links">
+              <FindYourFitLink className="jd-cta" data-cta>
+                Find Your Fit <span aria-hidden="true" className="jd-arrow" />
+              </FindYourFitLink>
+            </div>
+          ) : null}
         </div>
       </div>
-      <div className="ct-open-reel">
-        {reel.replaced ? (
+      {reel.replaced ? (
+        <div className="ct-open-reel">
           <ContactMediaReel videoSrc={reel.src} poster={reel.poster} style={framedImageStyle(reel)} trim={reel.trim} />
-        ) : (
-          <ContactMediaReel
-            youtubeId="GbQomqb28os"
-            poster={reel.src}
-            credit="Nike"
-            creditHref="https://www.youtube.com/watch?v=GbQomqb28os"
-          />
-        )}
-        <div className="jd-marks" aria-hidden="true"><i /><i /><i /><i /></div>
-      </div>
+          <div className="jd-marks" aria-hidden="true"><i /><i /><i /><i /></div>
+        </div>
+      ) : (
+        <nav className="ct-starts" aria-label="Ways to start">
+          {WAYS.map((way) => <WayRow key={way.key} way={way} />)}
+        </nav>
+      )}
     </section>
   )
 }
@@ -175,7 +195,7 @@ export function ContactBook({ services = [] }) {
           return (
             <li key={service.id} className="ct-book-row" data-reveal>
               <div className="ct-book-name">
-                <h3 className="jd-display">{service.name}</h3>
+                <h3 className="jd-display">{serviceTitle(service.name)}</h3>
                 {facts ? <p>{facts}</p> : null}
               </div>
               <p className="ct-book-price">
@@ -194,7 +214,7 @@ export function ContactBook({ services = [] }) {
                 )}
                 {!gated && action.href ? (
                   <Link className="jd-link" to={`/services/${service.slug}`}>
-                    About {service.name.toLowerCase()}
+                    About {serviceTitle(service.name).toLowerCase()}
                   </Link>
                 ) : null}
               </div>
@@ -202,12 +222,6 @@ export function ContactBook({ services = [] }) {
           )
         })}
       </ul>
-      <div className="ct-book-close">
-        <p className="jd-display">Not sure which is you?</p>
-        <FindYourFitLink className="jd-cta" data-cta>
-          Find Your Fit <span aria-hidden="true" className="jd-arrow" />
-        </FindYourFitLink>
-      </div>
     </section>
   )
 }

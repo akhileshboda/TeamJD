@@ -21,9 +21,11 @@
   opacity: calc(1 - var(--e));
   pointer-events: none;
 }
-/* the lights coming up: the ice room rises from the floor over the stage, a clean edge rather than a
-   grey fade, ready for personal training */
-.svc-open-light { position: absolute; inset: 0; background: var(--ice-100); transform: translateY(calc((1 - var(--e)) * 101%)); pointer-events: none; z-index: 2; will-change: transform; }
+/* the lights coming up: personal training, the first act, rises from the floor over the stage with its
+   heading on it, rather than an empty ice panel (desktop, motion on) */
+@media (min-width: 1025px) {
+  :root:not(.is-reduced) .jd-services .svc-open-act + .svc-act { position: relative; z-index: 2; margin-top: -44svh; }
+}
 .svc-open-title {
   position: absolute; left: var(--page-x); top: clamp(120px, 17svh, 170px); z-index: 1;
   font-size: clamp(64px, min(7.8vw, 13svh), 124px); line-height: 0.92; max-width: 10ch; color: var(--ink);
@@ -61,7 +63,7 @@
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: 24px;
   row-gap: clamp(40px, 5vw, 72px);
-  padding: var(--gap-section) var(--page-x);
+  padding: clamp(80px, 8vw, 128px) var(--page-x);
 }
 .svc-act-head { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; border-bottom: 1px solid var(--rule); padding-bottom: 28px; }
 .svc-act-head h2 { font-size: var(--text-display); line-height: 0.92; }
@@ -73,11 +75,11 @@
 .svc-act--right .svc-act-pic { grid-column: 8 / 13; }
 .svc-act-pic .jd-framed { aspect-ratio: 4 / 5; }
 .svc-act-pic .jd-pic { position: absolute; inset: 0; overflow: hidden; }
-.svc-act-pic .jd-pic img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.05); }
+.svc-act-pic .jd-pic img { width: 100%; height: 100%; object-fit: cover; } /* colour: monochrome is for a page's first and last sections only */
 
 .svc-act-body { grid-column: 7 / 13; grid-row: 2; display: grid; gap: 28px; align-content: start; }
 .svc-act--right .svc-act-body { grid-column: 1 / 7; }
-.svc-act-line { margin: 0; font-size: clamp(30px, 3vw, 46px); line-height: 1.02; color: var(--ink); max-width: 18ch; }
+.svc-act-line { margin: 0; font-size: clamp(26px, 2.4vw, 36px); line-height: 1.12; letter-spacing: -0.015em; color: var(--ink); max-width: 24ch; }
 .svc-act-lede { margin: 0; font-size: 18px; line-height: 1.6; color: var(--ink-2); max-width: 36em; }
 .svc-act-facts { margin: 0; display: flex; flex-wrap: wrap; gap: 12px 40px; padding: 18px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
 .svc-act-facts dt { font-size: 13px; color: var(--ink-2); }
@@ -103,7 +105,7 @@
 @media (max-width: 1024px) {
   .jd-home .act.svc-open-act { height: auto; }
   .jd-home .act > .svc-open { position: relative; height: auto; display: grid; gap: 32px; padding-top: 112px; padding-bottom: 48px; --e: 0; }
-  .svc-open-light, .svc-open-glow { display: none; }
+  .svc-open-glow { display: none; }
   .svc-open-title, .svc-open-jake, .svc-open-start { position: relative; left: auto; right: auto; top: auto; bottom: auto; transform: none; opacity: 1; }
   .svc-open-jake { height: 56svh; justify-self: center; }
   .svc-open-start { flex-direction: column; align-items: flex-start; }

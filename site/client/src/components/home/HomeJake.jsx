@@ -29,7 +29,7 @@ export default function HomeJake() {
       <div className="home-jake-head">
         <h2 id="home-jake-title" className="jd-display">I coach people who want to look and feel different.</h2>
         <div className="home-jake-cols">
-          <p>Some of my clients want a stage. Most want to lose weight, get strong again after an injury, or feel good in their clothes.</p>
+          <p>Some of my clients want a stage. Others want to lose weight, get strong again after an injury, or feel good in their clothes.</p>
           <p>I won Overall Men&rsquo;s Physique at the ICN SA Titles in 2017, so I know what the work asks of you. Whatever you&rsquo;re after, I write your plan, read your check-ins and answer your messages.</p>
           <div className="home-jake-meta">
             <span><b>Jake Dedert</b>, in person at Form First, Thebarton, and online</span>

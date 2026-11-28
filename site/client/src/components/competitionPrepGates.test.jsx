@@ -57,7 +57,7 @@ function renderWithin(children) {
 }
 
 const renderGate = () => renderWithin(<GateHarness />)
-const APPLY = /Apply for Competition Prep/
+const APPLY = /Apply for competition prep/i
 
 describe('Competition Preparation soft gates', () => {
   it('hides page content until the visitor completes or bypasses the access checkpoint', () => {
@@ -66,7 +66,7 @@ describe('Competition Preparation soft gates', () => {
     expect(screen.getByRole('heading', { name: /Find your fit before exploring/ })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Competition Preparation service details' })).not.toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: 'View Competition Preparation anyway' }))
+    fireEvent.click(screen.getByRole('button', { name: 'See competition preparation anyway' }))
     expect(screen.getByRole('heading', { name: 'Competition Preparation service details' })).toBeInTheDocument()
     expect(readFindYourFitSession().competitionPrepPageBypass).toBe(true)
 

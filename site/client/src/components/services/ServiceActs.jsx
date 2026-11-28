@@ -3,6 +3,7 @@ import Framed from '../home/Framed'
 import FindYourFitLink from '../FindYourFitLink'
 import { framedImageStyle, useMedia } from '../../hooks/useAssets'
 import { isApplicationService, resolveServiceAction } from '../../utils/bookingLinks'
+import { serviceTitle } from '../../utils/serviceName'
 
 const R2 = (import.meta.env.VITE_R2_ASSET_BASE_URL || 'https://jake-site-assets.akhileshboda.com').replace(/\/+$/, '')
 
@@ -43,14 +44,13 @@ function Act({ service, step, index, spot, last }) {
       aria-labelledby={`svc-${service.slug}`}
     >
       <header className="svc-act-head">
-        <h2 id={`svc-${service.slug}`} className="jd-display">{service.name}.</h2>
+        <h2 id={`svc-${service.slug}`} className="jd-display">{serviceTitle(service.name)}.</h2>
       </header>
       <figure className="svc-act-pic" data-cms-section={photo.slotId}>
         <Framed src={photo.src} alt={photo.alt} style={framedImageStyle(photo) || (step.pos ? { objectPosition: step.pos } : undefined)} />
       </figure>
       <div className="svc-act-body" data-reveal>
-        {service.expectation_title ? <p className="svc-act-line jd-display">{service.expectation_title}</p> : null}
-        {service.expectation_lede ? <p className="svc-act-lede">{service.expectation_lede}</p> : null}
+        {service.short_description ? <p className="svc-act-line jd-display">{service.short_description}</p> : null}
         {facts.length ? (
           <dl className="svc-act-facts">
             {facts.map((f) => (

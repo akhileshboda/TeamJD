@@ -1,6 +1,7 @@
 import Framed from '../home/Framed'
 import { framedImageStyle, useMedia } from '../../hooks/useAssets'
 import { usePhone } from '../../hooks/usePhone'
+import { serviceTitle } from '../../utils/serviceName'
 
 const R2 = (import.meta.env.VITE_R2_ASSET_BASE_URL || 'https://jake-site-assets.akhileshboda.com').replace(/\/+$/, '')
 
@@ -63,7 +64,7 @@ export default function ResultsOpening({ counts, filters, active, onFilter, noti
               aria-pressed={active === item.id}
               onClick={() => onFilter(item.id)}
             >
-              {item.name} <span>{item.count}</span>
+              {serviceTitle(item.name)} <span>{item.count}</span>
             </button>
           ))}
         </div>

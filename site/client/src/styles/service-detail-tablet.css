@@ -17,7 +17,6 @@
     row-gap: 32px;
     padding: 92px var(--page-x) 32px;
   }
-  .svd-open-rise { display: none; }
   .svd-path, .svd-open-copy, .svd-open-pic, .svd-open-name { position: relative; inset: auto; transform: none; opacity: 1; }
   .svd-path { grid-row: 1; }
   .svd-open-copy { grid-row: 2; width: auto; max-width: 34rem; gap: 22px; }

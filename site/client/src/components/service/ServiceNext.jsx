@@ -22,7 +22,7 @@ export default function ServiceNext({ service, services }) {
   return (
     <section className={`svd-next ${roomOf(next.tone)}`} data-tone={toneOf(next.tone)} style={{ '--act-bg': next.tone }} aria-label={next.lead}>
       <Link to={next.to} className="svd-next-link">
-        <span>{next.lead}</span>
+        <span className="sr-only">{next.lead}: </span>
         <b className="jd-display">
           {words.length ? `${words.join(' ')} ` : ''}
           <span className="svd-next-last">{last}<i aria-hidden="true" /></span>
