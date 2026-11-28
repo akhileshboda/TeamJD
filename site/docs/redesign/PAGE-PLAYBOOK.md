@@ -1,6 +1,6 @@
 # Page playbook: how the next page gets built
 
-Written after About (2026-11-27). Read this, `SITE-DIRECTION.md` and the page's section of it before touching a new page. It works alongside agent-skills `START.md` (repo mode). Where they differ on this site, this file wins.
+Written after About (2026-11-27). Read this, `CORRECTIONS.md` (every correction Akhil has given, as checks), `SITE-DIRECTION.md` and the page's section of it before touching a new page. The general version of this workflow, for the next client, now lives in agent-skills `skills/design/web-kit/references/site-run.md`. It works alongside agent-skills `START.md` (repo mode). Where they differ on this site, this file wins.
 
 ## Why About took so many rounds
 
@@ -27,7 +27,7 @@ Written after About (2026-11-27). Read this, `SITE-DIRECTION.md` and the page's 
   - its photos, by id.
 - **The photo check:** run `node docs/redesign/tools/photos.mjs --sheet <dir>`. Every photo named in the act list must be unused elsewhere, or the reuse is flagged. Show the contact sheet.
 - **Gaps and questions for Jake:** photos, wording and facts we don't have. Send them now, so they can come back while the build runs.
-- **Opening direction frames:** free Nano Banana stills (Flow, `max_credits: 0`), styled from screenshots of the built Home.
+- **The opening:** built from the system (site-wide rule 1). Only where no locked act type fits: two or three comps built in the real fonts, colours and photos. Never generated frames of clients (Services' generated rounds were both rejected).
 
 **Approval A:** Akhil locks the act list and the opening frame together. Nothing past act 1 gets designed until this lock exists.
 
@@ -46,7 +46,8 @@ Written after About (2026-11-27). Read this, `SITE-DIRECTION.md` and the page's 
 3. The verifier, from the kit's tools folder: `cd ~/.cache/web-kit-tools && node ~/Github/agent-skills/skills/design/web-kit/scripts/verify.mjs --config <site>/verify.<page>.config.json --url http://localhost:3110 --full`. Run it from there because `site/` has its own Playwright without browsers.
 4. `node docs/redesign/tools/navcheck.mjs`: every page opens from Home instantly and at the top, with no loader.
 5. `node docs/redesign/tools/photos.mjs --page <Page>`: no repeats, unless Akhil approved one.
-6. A changelog entry, then a recording sent to Akhil.
+6. The fresh-eyes check: a subagent that hasn't seen the build scores the 1440, 820 and 390 captures against `CORRECTIONS.md`, line by line. Fix every fail.
+7. A changelog entry, then a recording sent to Akhil.
 
 **Approval C: ship.** Commit, deploy or publish only on Akhil's yes.
 
@@ -80,7 +81,6 @@ These replace per-page direction rounds. A page is built straight from the syste
 - **Wired from the start.** Lists come from CMS collections, and every photo is a photo spot in `server/services/mediaSlots.js` with the default shown until Jake replaces it. Headlines stay in code, as on Home. If a spot is added or removed, the slot tests change with it.
 - **No photo repeats across pages** without Akhil's yes. Results pages may reuse result photos, and that's their job.
 - **No invented facts.** Result lines come from the CMS, and stats or claims come from existing copy or Jake.
-- **Tablet and phone** stay stacked until the page's breakpoint pass (the `breakpoint-pass` skill). A pinned act gets no scroll beats there.
 
 ## Asset QC: generated or cut-out images, before showing them
 

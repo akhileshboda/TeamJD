@@ -99,7 +99,7 @@ Order and skeletons, with no two adjacent alike and tones alternating:
 
 1. **Everyday results:** scattered collage at varied sizes (Lando), light tone. Real, CMS `featured` results filtered to everyday categories, with one quote. `data-cms-section="results"`.
 2. **What working with Jake looks like:** steps (Find Your Fit → consult → your plan → weekly check-ins), word-spread type, light tone.
-3. **Services:** index list, huge thin type rows with each service's CMS hero photo revealed on hover or focus, price where the CMS mode is fixed. `data-cms-section="services"`.
+3. **Services:** index list, huge thin type rows with each service's CMS hero photo revealed on hover or focus, no price on Home (prices go last, on each service's own page). `data-cms-section="services"`.
 4. **The stage (lights down):** full-bleed B&W stage photography, dark tone, the comp-prep path and the posing link.
 5. **Jake:** split with a framed portrait (the shoot replaces the interim with-client crop) and a stacked statement in his voice.
 6. **Questions:** FAQ as a designed composition (question index plus answer pane on desktop, native `details` on phones), CMS-driven. `data-cms-section="faqs"`.

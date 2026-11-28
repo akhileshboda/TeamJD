@@ -14,7 +14,7 @@ Settled with Akhil in an interview on 2026-11-26, after the About options drifte
   - the colour roles and the no-AI-tells list from the breakpoint-pass skill.
 - **Order:** About, then Services, then Results, then Contact. Desktop first for each, then tablet and phone through the breakpoint-pass skill.
 
-- **Each page gets its own brief before any layout** (added after About failed three rounds): the visitor's question, the claim, two benchmarks with named moves, the material world, one signature with its removal test, and two or three concepts for Approval 1. Then direction frames for Approval 2, then the build. `ABOUT-BRIEF.md` is the pattern.
+- **Each page gets its own brief before any layout** (added after About failed three rounds): the visitor's question, the claim, two benchmarks with named moves, the material world, one signature with its removal test, and two or three concepts for Approval 1. Then the opening for Approval 2 (built from the system, per `PAGE-PLAYBOOK.md` site-wide rule 1), then the build. `ABOUT-BRIEF.md` is the pattern.
 - **How to make the options** (what got About's split hero approved on the first look, 2026-11-26):
   - Options are free Flow stills, never builds. A build per idea costs an hour and tests one idea.
   - Feed screenshots of the built Home in as the style reference, so every option already has Home's nav, type, colours and frames. Options made from words alone came back as a generic site.
@@ -41,7 +41,7 @@ Settled with Akhil in an interview on 2026-11-26, after the About options drifte
 - Jake's solo photos from 2019 to 2022 are allowed. Show no dates on the page.
 - Real photos only for Jake and clients. AI only for places and textures, and disclosed.
 - **One exception (Akhil, 2026-11-27):** About's opening may use a realistic AI portrait of Jake, generated from his real photos, but only after Jake has seen it and approved it. Until he has, it stays off any deploy. Clients are never generated.
-- One photo in one place across a page. No near-duplicates.
+- One photo in one place across the whole site, not just the page. No near-duplicates.
 
 ## About: "People who never thought they'd compete"
 
