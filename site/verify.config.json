@@ -1,5 +1,5 @@
 {
-  "_doc": "web-kit verifier config for the Home redesign (site/docs/redesign/BRIEF.md). Serve the built site first (tools/ui-audit/serve.sh on UI_AUDIT_PORT=3110), then: node ~/Github/agent-skills/skills/design/web-kit/scripts/verify.mjs --config verify.config.json",
+  "_doc": "web-kit verifier config for the Home redesign (site/docs/redesign/BRIEF.md). Serve the built site first (tools/ui-audit/serve.sh on UI_AUDIT_PORT=3110), then: node ~/Github/agent-skills-legacy/skills/design/web-kit/scripts/verify.mjs --config verify.config.json",
   "serve": { "url": "http://localhost:3110" },
   "path": "/",
   "beats": {

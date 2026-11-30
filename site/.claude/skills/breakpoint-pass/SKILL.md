@@ -15,7 +15,7 @@ stop after each. Desktop must not change unless the owner asks.
 - `~/Github/agent-skills/FRONTEND.md` and web-kit `references/craft/quality-bar.md` (AI-tell list).
 - Records of how this was learned: the Notion page "Workflow notes: giving Home its own tablet and
   phone design" (https://app.notion.com/p/4245192f0b2181c196d7f6892ecc74b8) and the agent-skills
-  example `skills/design/web-kit/references/examples/teamjd-home.md` (with screenshots).
+  example `~/Github/agent-skills-legacy/skills/design/web-kit/references/examples/teamjd-home.md` (with screenshots).
 - Home as the worked example: `client/src/styles/home-tablet.css`, `home-phone.css`,
   `components/home/*`, `hooks/useTablet.js`, `hooks/usePhone.js`.
 

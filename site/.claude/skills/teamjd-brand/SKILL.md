@@ -126,7 +126,7 @@ Build, serve, then run the brand check against the live preview and the config n
 
 ```bash
 cd site && npm run build
-node ~/Github/agent-skills/skills/design/web-kit/scripts/brand-check.mjs --brand site/.claude/skills/teamjd-brand/brand.json --url http://localhost:3110/
+node ~/Github/agent-skills-legacy/skills/design/web-kit/scripts/brand-check.mjs --brand site/.claude/skills/teamjd-brand/brand.json --url http://localhost:3110/
 ```
 
 `brand.json` lists the allowed fonts and colours, the colour tolerance, the radii in use, the accent and its maximum share, and banned fonts. `minDisplaySize` is left out because Home's h1 is visually hidden. Home scored 7/7 on 26 November 2026 (frosted and liquid nav). A failure names the element and the rule. Then run the kit verifier with `site/verify.config.json` and look at the screenshots it saves.

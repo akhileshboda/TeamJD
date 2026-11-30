@@ -138,7 +138,7 @@ Section padding is set per section on purpose (no two sections the same height):
 
 ## 5. Geometry
 
-- **Radius:** `0` everywhere, `999px` for pills and circles (CTA pill, nav CTA, results arrows, the liquid nav capsule, the liquid CTA's arrow ring). The open liquid menu uses 26px and the liquid dropdown 22px to sit inside the capsule. Nothing else is rounded.
+- **Radius (soft corners, Akhil 2026-11-29):** fields and inputs `12px` (`--radius-field`), panels, menus and dialogs `20px` (`--radius-panel`: the Services menu, Find Your Fit, the results viewer, the booking checkpoint), `999px` for pills and circles (CTA pill, nav CTA, arrows, the nav capsule). Framed photos with corner marks, and full-bleed sections, stay square.
 - **Hairlines:** 1px `--rule`. They divide lists (service rows, FAQ index, stage paths, Jake meta), never box content.
 - **Corner marks:** four 1px L-shaped corners, 14px long at an inset of -14px on the hero frame, 12px at -12px on every other photo. Sky on dark, cyan-700 on the room.
 - **Frame ratios:** 4:5 for people (hero, results, finale, most collage tiles), 3:4 and 5:4 for collage variety, 16:9 for the steps frame.
@@ -307,7 +307,7 @@ cd site && npm run build
 Then, with the sandbox server on http://localhost:3110 and Playwright from `~/.cache/web-kit-tools`:
 
 ```bash
-node ~/Github/agent-skills/skills/design/web-kit/scripts/brand-check.mjs --brand site/.claude/skills/teamjd-brand/brand.json --url http://localhost:3110/
+node ~/Github/agent-skills-legacy/skills/design/web-kit/scripts/brand-check.mjs --brand site/.claude/skills/teamjd-brand/brand.json --url http://localhost:3110/
 ```
 
 Home scored 7/7 on 26 November 2026 with both nav treatments.

@@ -1,5 +1,5 @@
 {
-  "_doc": "web-kit verifier config for the About page (docs/redesign/ABOUT-BRIEF.md). Same as verify.config.json with path /about. Serve the built site (preview teamjd-sandbox, :3110), then: node ~/Github/agent-skills/skills/design/web-kit/scripts/verify.mjs --config verify.about.config.json",
+  "_doc": "web-kit verifier config for the About page (docs/redesign/ABOUT-BRIEF.md). Same as verify.config.json with path /about. Serve the built site (preview teamjd-sandbox, :3110), then: node ~/Github/agent-skills-legacy/skills/design/web-kit/scripts/verify.mjs --config verify.about.config.json",
   "serve": {
     "url": "http://localhost:3110"
   },

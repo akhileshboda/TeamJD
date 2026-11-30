@@ -1,5 +1,5 @@
 {
-  "_doc": "web-kit verifier config for the competition-preparation service page (docs/redesign/SERVICE-DETAIL-BRIEF.md). Serve the built site, then from ~/.cache/web-kit-tools: node ~/Github/agent-skills/skills/design/web-kit/scripts/verify.mjs --config <site>/verify.competition-preparation.config.json --url http://localhost:3110 --full. ?cmsPreview passes the Find Your Fit checkpoint, as the dashboard preview does.",
+  "_doc": "web-kit verifier config for the competition-preparation service page (docs/redesign/SERVICE-DETAIL-BRIEF.md). Serve the built site, then from ~/.cache/web-kit-tools: node ~/Github/agent-skills-legacy/skills/design/web-kit/scripts/verify.mjs --config <site>/verify.competition-preparation.config.json --url http://localhost:3110 --full. ?cmsPreview passes the Find Your Fit checkpoint, as the dashboard preview does.",
   "serve": {
     "url": "http://localhost:3110"
   },
