@@ -1,5 +1,7 @@
 # Site direction: the pages after Home
 
+See the [design source map](../design-system/SOURCES.md) for current authority, exceptions and historical conflicts before using these details.
+
 Settled with Akhil in an interview on 2026-11-26, after the About options drifted from Home. Home's decisions stay in `BRIEF.md`. This file covers About, Services, Results and Contact. Read both before designing any page.
 
 ## What every page is

@@ -1,7 +1,8 @@
-# CLAUDE.md
+# Team JD
 
-See [AGENTS.md](./AGENTS.md) for the canonical guidance for agents working in
-this repo.
+Read [the project route](AGENTS.md) before searching.
+
+@AGENTS.md
 
 **Changelog rule:** every user-facing change must add an entry to the dashboard
 changelog, `server/content/changelog.json`. See "Dashboard changelog" in

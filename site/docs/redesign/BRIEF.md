@@ -1,6 +1,8 @@
 # BRIEF: Team JD, physique and body-composition coaching with Jake Dedert, Adelaide and online
 
-Lock-in mode (real client launch). Built inside the existing React app (`site/client`), not the kit starter. Copy in this file ships verbatim once the concept is approved. Status: concept 2 "In your corner" approved 2026-11-26. Hero still locked with Funnel Display 2026-11-26. Motion proof approved 2026-11-26. **Next: body sections (Explore round per section), then the lock-in verify.**
+See the [design source map](../design-system/SOURCES.md) for current authority, exceptions and historical conflicts before using these details.
+
+Historical kickoff and status (real client launch). Built inside the existing React app (`site/client`), not the kit starter. Copy in this file ships verbatim once the concept is approved. Status: concept 2 "In your corner" approved 2026-11-26. Hero still locked with Funnel Display 2026-11-26. Motion proof approved 2026-11-26. The body plan below is historical. Check the current Home route and live delivery task before assuming any section is missing.
 
 ## 1. Business and the one action
 

@@ -1,5 +1,7 @@
 # Page playbook: how the next page gets built
 
+
+See the [design source map](../design-system/SOURCES.md) for current authority, exceptions and historical conflicts before using these details.
 Written after About (2026-11-27). Read this, `CORRECTIONS.md` (every correction Akhil has given, as checks), `SITE-DIRECTION.md` and the page's section of it before touching a new page. The general version of this workflow, for the next client, now lives in agent-skills `skills/design/web-kit/references/site-run.md`. It works alongside agent-skills `START.md` (repo mode). Where they differ on this site, this file wins.
 
 ## Why About took so many rounds
@@ -60,7 +62,7 @@ These replace per-page direction rounds. A page is built straight from the syste
    - the tone ladder (ice `#dbeaf3`, dim ice `#b8cbd6`, graphite `#20262a`, `#0c0e10`);
    - Home's type, frames and pill buttons;
    - the motion vocabulary: kit acts with `--p`, the seam slide, lights rising from the floor, reveals.
-2. **Never repeat a photo** across pages. When no fresh real photo exists, go type-only.
+2. **Never repeat a photo** across pages. For an existing layout, preserve the slot and flag missing live verification. Type-only was a historical option for new concepts.
    - **Exception:** CMS result photos may appear on Results and as proof on their own service page. That's what the results collection is for.
    - **Allocation:** each parallel page has its own list of unused photos (in its brief), so concurrent sessions never collide.
    - Run `photos.mjs --page <Page>` at the gate.
@@ -71,8 +73,8 @@ These replace per-page direction rounds. A page is built straight from the syste
 7. **A session that runs unattended never waits on Akhil.**
    - It never calls `preview_start` or opens the Browser pane: both can wait on an approval only Akhil can answer.
    - On 2026-11-27 that froze all three parallel page sessions overnight, about 15 minutes after they started.
-   - It starts its sandbox with Bash in the background (`SKIP_BUILD=1 UI_AUDIT_PORT=<port> bash tools/ui-audit/serve.sh`) and checks only headlessly (`verify.mjs`, the tools below).
-   - Each parallel session gets its own port in its brief, from 3141 up. All three picked 3140 on their own.
+   - Use the [project preview instructions](../../AGENTS.md#one-review-loop) with a fresh build and headless review.
+   - Only concurrent sessions need separate ports in their briefs, from 3141 up. All three picked 3140 on their own.
    - Anything that needs Akhil goes in the final report, and the run carries on.
 
 ## Rules learned on About

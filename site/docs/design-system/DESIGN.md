@@ -1,5 +1,7 @@
 # Team JD design system
 
+See the [design source map](SOURCES.md) for current authority, exceptions and historical conflicts before using these details.
+
 The written system for the Team JD site (Jake Dedert, physique and body-composition coaching, Adelaide and online). Read this before building any new page or section.
 
 - **Derived from shipped code, 26 November 2026.** The values below are copied from `client/src/styles/home.css` (the `.jd-home` primitives and semantics), `client/src/styles/nav-glass.css` and `client/src/components/home/*.jsx` on branch `feature/landing-redesign`. The landing page is still changing. **When this file and `home.css` disagree, `home.css` wins.** Update this file, `site/.claude/skills/teamjd-brand/brand.json` and the visual reference together.
@@ -288,7 +290,7 @@ Replaces the footer on Home. Top row: the JD logo (44px tall), one lead line at 
 - Salmon or cyan at brand value as text on the room.
 - Cards, icon tiles, feature grids, bordered boxes, rounded corners other than pills.
 - Gradients, glows or shadows on content.
-- A full-bleed photo of a person, colour photos, or a second grade.
+- A full-bleed photo of a person. See the source map for photo treatment.
 - Dissolves or morphs between photos in a frame.
 - Italic emphasis, bold display type, condensed all-caps on black (the local competitors' look).
 - Eyebrow labels, numbered markers, a headline-paragraph-button stack repeated in every section.
@@ -304,10 +306,11 @@ Replaces the footer on Home. Top row: the JD logo (44px tall), one lead line at 
 cd site && npm run build
 ```
 
-Then, with the sandbox server on http://localhost:3110 and Playwright from `~/.cache/web-kit-tools`:
+Then, from site/ with the verified sandbox server running and Playwright from `~/.cache/web-kit-tools`:
 
 ```bash
-node ~/Github/agent-skills-legacy/skills/design/web-kit/scripts/brand-check.mjs --brand site/.claude/skills/teamjd-brand/brand.json --url http://localhost:3110/
+# From site/ with PREVIEW_URL set to the verified running build
+node ~/Github/agent-skills-legacy/skills/design/web-kit/scripts/brand-check.mjs --brand .claude/skills/teamjd-brand/brand.json --url "$PREVIEW_URL"
 ```
 
 Home scored 7/7 on 26 November 2026 with both nav treatments.

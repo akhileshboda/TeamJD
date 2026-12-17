@@ -42,6 +42,8 @@ Seeded on 2026-11-28 from every message in the redesign sessions (26–28 Nov). 
 - [ ] **Twice:** tablet (820, both orientations) and phone (390, 320) are each designed for their size. Never a squeezed desktop. Scroll-linked media must make sense on a phone (11-26)
 - [ ] The phone opening scrolls the same way as the tablet's (11-26)
 
+- [ ] On phone Results, select a result and open its actions. Tap Cancel at 375 × 812, confirm the sheet closes and one result stays selected, then reopen Actions and confirm the sheet covers the bottom capsule. [Pilot 3](https://app.notion.com/p/4285192f0b21811e9ad2d5c2b474d8c0) owns acceptance. Before proposing any fix, open [the dashboard design sources](../design-system/SOURCES.md#dashboard), [package scripts](../../package.json) and [scenarios](../../tools/ui-audit/scenarios.mjs). If `review:cms`, `admin-results-phone-actions` or the ListToolbar component is missing, stop here. This is a different build. Locate the ticket candidate via [the repo route](../../AGENTS.md#start-here-for-a-page-or-feature). Do not branch from main or reconstruct the feature from these notes.
+
 ## Page shape
 - [ ] Each page is its own chapter of Home, with its own idea, not a copy of Home's layout (11-26)
 - [ ] At most four acts per page, each about the page's subject. About is about Jake and his results (11-27)

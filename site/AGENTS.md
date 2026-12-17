@@ -2,6 +2,33 @@
 
 Guidance for coding agents working in this repo.
 
+For public Home and dashboard Results, follow the [root preflight](../AGENTS.md) before any other action. When working inside site/ use node ../teamjd.mjs with home or results. A STOP overrides all fallback instructions. On success, read the route below and the affected section of [design sources](docs/design-system/SOURCES.md). Even for read-only work, report the ticket or access gap, checkout mismatch, applicable design and token source, skill if any and first observable check. A mention in docs does not prove a command exists. Confirm package scripts and named scenarios in this checkout before recommending them.
+
+## Start here for a page or feature
+
+Open the [Team JD project](https://app.notion.com/p/3895192f0b2181cc82bcc6cd3b830d12) → [delivery review](https://app.notion.com/p/4285192f0b21810dbec8e0fb1e31ab99) → matching change if one exists. Use a named ticket directly after checking its project. Notion owns scope, status, acceptance and review. The review covers the signed-out phone path (stop before submission) and three existing CMS fixes. It grants no general build approval. Check the three linked pilot items before assuming a reported issue is still open. Never infer scope from an old “next” note or a branch name.
+
+Before editing, state one line using existing facts: **ticket + outcome / checkout + branch + SHA + local changes / first observable pass / exclusions**. Confirm the plan below once. If Notion is stale or contradictory, compare the current request, parent and child item, then retain the last explicit acceptance criteria until the owner resolves a material discrepancy. Use a fresh, pinned Notion handoff for read-only review if provided. Without current ticket authority, report the gap and keep investigation read-only. Never use an old brief as the current backlog. If the target or criteria are unclear, inspect read-only and ask only for the missing decision.
+
+The delivery review last named local `feature/landing-redesign` (verify live, never assume HEAD includes local inputs). From the repo root run `git worktree list --porcelain`, `git status -sb`, `git branch --show-current` and `git rev-parse HEAD`. Compare with the ticket. Locate the intended checkout before writing. Preserve dirty work including untracked references. Isolate changes from a verified base. A clean worktree omits local edits, so check required files and scripts there first. If they differ, use the intended source read-only and prepare a patch or resolve the baseline before building. Never reset or silently substitute a branch.
+
+### Choose one entry
+
+Use paths below from `site/`. The repo supplies implementation and commands. For any UI change consult the affected section of the [design source map](docs/design-system/SOURCES.md) first. It resolves patterns, tokens, imagery, breakpoints and historical conflicts.
+
+- **Public page** — [page playbook](docs/redesign/PAGE-PLAYBOOK.md), [site direction](docs/redesign/SITE-DIRECTION.md), [Home brief](docs/redesign/BRIEF.md) or matching brief under `docs/redesign/` and route in `client/src/pages/`. Use [teamjd-brand](.claude/skills/teamjd-brand/SKILL.md) for visual or copy work. Use [breakpoint-pass](.claude/skills/breakpoint-pass/SKILL.md) only for responsive page work. Start with the affected section and its action.
+- **Dashboard** — [CMS spec](docs/redesign/CMS-SPEC.md), [approved index](docs/redesign/approved/README.md) and affected `client/src/admin/` control. Respect approval labels and later decisions. Exercise the actual state and a nearby regression with scratch data.
+- **Behavior or backend** — trace the relevant component, route or service and nearest test. Start with a failing case. No design skill for a behavior fix.
+- For a new screen or new design direction only, consult `~/Github/agent-skills/START.md` and the applicable web-studio build stage if available. If absent, use the project references above. No generic skill overrides approved decisions. Missing required approval blocks only that choice.
+
+### One review loop
+
+Build the smallest slice → verify against acceptance → repair a measured failure and recheck once. If still failing, report the repro and cause before changing approach. Keep release gates intact. Resolve the repo dev → staging → main versus workspace develop → main conflict before promotion only.
+
+- Local built preview from `site/` with synthetic scratch data and a free port: `UI_AUDIT_PORT=3100 bash tools/ui-audit/serve.sh`. For CMS layout, in a second shell from the same directory run `npm run review:cms -- --base http://localhost:3100` (rebuilds and checks served assets). The root launcher uses 3110 and skips rebuilding. Build first and match both ports if using it. Verify listener cwd, fresh build and served scripts/styles. Restart your own server after server edits. Unknown listener, stale report or mismatch means discard the evidence and start fresh on a free port. Never stop someone else's process.
+- Staging only when in scope: use [deployment runbook](docs/deployment.md), confirm the deployed revision from the release record, staging host, `/healthz`, sign-in gate and affected path. Health alone cannot identify a build. Keep local, staging and live evidence separate.
+- Return exact source (including dirty diff identity and untracked inputs), URL, environment, command, viewport/state, result, evidence link and remaining decision to the same item. Link it from delivery for review. Record design decisions once in the ledger. The timing pilot applies to the three linked changes there. Record time to first evidence and acceptance, review rounds and repeat reports on those items. Never infer acceptance from a passing check.
+
 ## Notion ticket workflow
 
 Notion tickets are the authoritative record of planned work, implementation
@@ -103,7 +130,7 @@ Host-specific deploy commands live in the untracked local `deploy.md`.
 
 ## Commands
 
-Run from repo root unless noted.
+Run from `site/` unless noted. Check this checkout’s package scripts first.
 
 - `npm run dev` — Express (3000) + Vite dev server (5173) concurrently.
 - `npm test` — backend only: `node --test` over `server/**/*.test.js`
