@@ -37,7 +37,7 @@ const STATIC_SLOTS = [
   // Services page (SERVICES-BRIEF.md): the gym where the path starts, then one photo per service act,
   // all real and none of them the stock photos the service detail pages still default to.
   ...[
-    ['Personal training photo', 'site-assets/misc/form-first-thebarton-machine-floor.webp'],
+    ['Personal training photo', 'site-assets/gallery/gallery-social-facebook-training-detail-2019.webp'],
     ['Online coaching photo', 'cms/production/instagram-everyday-client-wins-09-v2.webp'],
     ['Posing photo', 'cms/production/instagram-client-sezthebezt-2026-10-16-02.webp'],
     ['Competition preparation photo', 'cms/production/instagram-competitor-maxine-state-2025-v2.webp'],
@@ -60,8 +60,8 @@ const STATIC_SLOTS = [
 // Match the client fallbacks verified on the live site. Result proof may recur within its service.
 const SERVICE_PAGE_PHOTOS = {
   'personal-training': {
-    banner: 'site-assets/misc/form-first-thebarton-strength-space.webp',
-    body: 'site-assets/misc/form-first-thebarton-strength-space.webp',
+    banner: 'site-assets/gallery/gallery-social-facebook-training-detail-2019.webp',
+    body: 'site-assets/gallery/gallery-social-facebook-training-detail-2019.webp',
   },
   'online-coaching': {
     banner: 'cms/production/instagram-everyday-brooke-5-weeks.webp',

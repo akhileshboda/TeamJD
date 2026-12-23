@@ -654,11 +654,6 @@
 }
 
 
-/* Three distinct collage photos: one row on desktop, a lead and pair on phones. */
-.home-jake-tile.j3 { grid-column: 10 / 13; }
-@media (max-width: 760px) {
-  .home-jake-tile.j3 { grid-column: auto; margin-top: 0; }
-}
 @media (max-width: 1024px) {
   .jd-home .hero-act .hero-pic.hero-pic--group { object-fit: contain; object-position: 50% 0% !important; }
 }

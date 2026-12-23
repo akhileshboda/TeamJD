@@ -179,8 +179,8 @@
   .home-jake-tile .jd-framed,
   .home-jake-tile.j5 .jd-framed { aspect-ratio: 4 / 5; }
   .home-jake-tile.j1 .jd-framed { aspect-ratio: 3 / 4; }
-  .home-jake-tile.j2, .home-jake-tile.j6 { width: 84%; justify-self: start; top: 40px; }
-  .home-jake-tile.j3 { width: 84%; justify-self: end; top: 24px; }
+  .home-jake-tile.j1 { grid-column: 1 / -1; }
+  .home-jake-tile.j2, .home-jake-tile.j3 { width: 100%; top: 0; }
 
   /* ---------------------------------------------------------------- services: the same rhythm as
      before, tighter: a wider photo and an even gap, so two services share a screen */

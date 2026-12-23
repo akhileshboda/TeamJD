@@ -107,7 +107,7 @@ describe('Contact page', () => {
     expect(headings).toEqual(['Train with me in person.', 'Ask me directly.', 'Book straight in.'])
   })
 
-  it('shows the Form First address from the CMS beside the studio photo and Google\'s map', () => {
+  it('shows the Form First address from the CMS beside Google\'s map', () => {
     renderContact()
 
     expect(screen.getByText('6/22 Ware Street, Thebarton SA 5031')).toBeInTheDocument()
@@ -115,7 +115,7 @@ describe('Contact page', () => {
       'href',
       'https://www.google.com/maps/search/?api=1&query=Form%20First',
     )
-    expect(screen.getByRole('img', { name: /Strength equipment and mirrors at Form First Studio/ })).toBeInTheDocument()
+    expect(document.querySelector('#contact-visit img')).toBeNull()
     const map = screen.getByTitle('Map of Form First Studio, 6/22 Ware Street, Thebarton SA 5031')
     expect(map.getAttribute('src')).toMatch(/^https:\/\/www\.google\.com\/maps\?q=Form%20First%20Studio/)
   })

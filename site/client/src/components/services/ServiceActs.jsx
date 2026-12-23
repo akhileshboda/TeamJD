@@ -14,7 +14,7 @@ const R2 = (import.meta.env.VITE_R2_ASSET_BASE_URL || 'https://jake-site-assets.
 // link, and its own clients' results as proof, so Jake can change all of it. The detail
 // lives on each service page. Photos are dashboard spots (services-page.act-1…4); none is stock.
 const PATH = [
-  { id: 'personal-training', tone: 'light', bg: '#dbeaf3', photo: '/api/assets/form-first-thebarton-machine-floor', alt: 'The machine floor at Form First in Thebarton' },
+  { id: 'personal-training', tone: 'light', bg: '#dbeaf3', photo: `${R2}/site-assets/gallery/gallery-social-facebook-training-detail-2019.webp`, alt: 'Side profile of Jake in a gym', fit: 'contain' },
   { id: 'online-coaching', tone: 'light', bg: '#b8cbd6', photo: `${R2}/cms/production/instagram-everyday-client-wins-09-v2.webp`, alt: 'An online client’s check-in photo in her mirror: four kilos down and more muscle', pos: '50% 30%', proofIsPicture: true },
   { id: 'posing-only', tone: 'dark', bg: '#20262a', photo: `${R2}/cms/production/instagram-client-sezthebezt-2026-10-16-02.webp`, alt: 'Sarah posing on stage in a blue one-piece', pos: '50% 30%' },
   { id: 'competition-prep', tone: 'dark', bg: '#0c0e10', photo: `${R2}/cms/production/instagram-competitor-maxine-state-2025-v2.webp`, alt: 'Maxine on stage with her title', pos: '50% 35%' },
@@ -96,7 +96,7 @@ function Act({ service, step, index, spot, results }) {
       {/* online coaching shows its clients' check-ins instead of one photo, unless Jake sets his own */}
       {step.proofIsPicture && proof.length > 1 && !photo.replaced ? null : (
         <figure className="svc-act-pic" data-cms-section={photo.slotId}>
-          <Framed src={photo.src} alt={photo.alt} style={framedImageStyle(photo) || (step.pos ? { objectPosition: step.pos } : undefined)} />
+          <Framed src={photo.src} alt={photo.alt} style={photo.replaced ? framedImageStyle(photo) : { objectPosition: step.pos, objectFit: step.fit }} />
         </figure>
       )}
       <div className="svc-act-body" data-reveal>

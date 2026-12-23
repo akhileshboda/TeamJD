@@ -5,7 +5,7 @@ const R2 = (import.meta.env.VITE_R2_ASSET_BASE_URL || 'https://jake-site-assets.
 
 // Exact real photos visibly displayed on live public pages, verified 18 December 2026.
 // Result proof may recur on the corresponding service page; venue photos do not claim to show clients.
-const pt = { src: `${R2}/site-assets/misc/form-first-thebarton-strength-space.webp`, alt: 'Strength equipment and mirrors at Form First Studio', pos: '50% 50%' }
+const pt = { src: `${R2}/site-assets/gallery/gallery-social-facebook-training-detail-2019.webp`, alt: 'Side profile of Jake in a gym', pos: '50% 50%', fit: 'contain' }
 const online = { src: `${R2}/cms/production/instagram-everyday-brooke-5-weeks.webp`, alt: 'Brooke at the beach and in the gym, captioned five weeks down', pos: '50% 50%', fit: 'contain' }
 const posing = { src: `${R2}/cms/production/instagram-client-sezthebezt-2026-10-16-02.webp`, alt: 'Sarah posing on stage in a blue one-piece', pos: '50% 30%' }
 const comp = { src: `${R2}/cms/production/instagram-competitor-maxine-state-2025-v2.webp`, alt: 'Maxine on stage with her title', pos: '50% 30%' }
