@@ -8,6 +8,12 @@ The ignored private file `.cache/teamjd-source.json` records only worktree ident
 
 Only the review lead in a separate maintenance task can establish or replace the pin. Never auto-refresh on failure.
 
+### Authorized image-placement follow-up · 23 December 2026
+
+Akhil explicitly instructed: “Resolve the source-gate mismatch properly, preserve the local fixes, then finish the checks and deploy to staging only. No production changes.” The active follow-up is `/private/tmp/teamjd-image-placement-fix` on `feature/public-image-placement`, based on the previously verified staging revision `b888347d0a555d297502c21c831cb8a39060a6f3`. The original `feature/landing-redesign` checkout and all its dirty inputs remain preserved. Live project/delivery/Results IDs and statuses were fetched again before this maintenance; delivery still names the original source, so this later owner instruction supplies the specific follow-up mapping. The earlier denied Notion append is not retried.
+
+The gate recognizes these two named review branches only. Each checkout needs an independently reviewed private pin matching its real path, branch, HEAD and selected inputs. No branch alias, arbitrary override, automatic repin, relaxed file checks or source substitution is allowed. Reconcile the follow-up pin again after committing. Release still proceeds feature → dev → staging under existing permissions; this mapping authorizes no production work.
+
 1. Fetch the live records above. Verify the named checkout against Git worktrees, branch, full SHA and local changes. Compare the previous pin and inspect differences, including untracked design references and package scripts. Resolve any discrepancy before proceeding.
 2. From the candidate root run `node teamjd.mjs inspect`. This read-only command prints both proposed records without granting PASS. Compare them to the verified checkout. Save the reviewed JSON in the ignored path above (private directory, mode 0600 file). Preserve the prior pin for rollback. Never stage a pin.
 3. Run `node --test teamjd.test.mjs` and both standalone root commands. A commit changes HEAD even if file bytes stayed identical. Reconcile after committing. Use fresh build and interaction evidence per [site/AGENTS.md](../site/AGENTS.md) before handback.

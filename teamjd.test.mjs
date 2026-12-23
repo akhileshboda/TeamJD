@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { checkFiles, inspect, verify, validateScope } from './teamjd.mjs'
+import { checkFiles, inspect, verify, validateScope, verifyCandidateBranch } from './teamjd.mjs'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
@@ -14,6 +14,15 @@ for (const key of Object.keys(sample)) {
   })
 }
 test('missing pin cannot pass', () => assert.throws(()=>verify(sample,null)))
+test('only the two explicitly named review branches are candidates', () => {
+  for (const ref of ['feature/landing-redesign','feature/public-image-placement']) verifyCandidateBranch(ref)
+  for (const ref of ['main','dev','staging','feature/unapproved','']) {
+    assert.throws(()=>verifyCandidateBranch(ref),/not a named review candidate/)
+  }
+})
+test('the other approved branch cannot substitute for an exact source pin', () => {
+  assert.throws(()=>verify({...sample,ref:'feature/public-image-placement'},sample),/candidate drift: ref/)
+})
 test('unknown route cannot pass', () => assert.throws(()=>inspect(root,'unknown'),/choose/))
 for (const route of ['home','results']) {
   test('pilot overlay '+route, {skip: !source}, () => {

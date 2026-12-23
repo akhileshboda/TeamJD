@@ -7,6 +7,12 @@ import { fileURLToPath } from 'node:url'
 
 const here = fileURLToPath(new URL('.', import.meta.url))
 const branch = 'feature/landing-redesign'
+// The image-placement follow-up was explicitly authorized on 23 December. Both candidates still
+// require their own exact private source pin; accepting a branch name never substitutes for it.
+const candidateBranches = new Set([branch, 'feature/public-image-placement'])
+export function verifyCandidateBranch(ref) {
+  check(candidateBranches.has(ref), 'not a named review candidate branch: '+(ref || 'detached'))
+}
 const git = (cwd, ...args) => execFileSync('git', ['--no-optional-locks', '-C', cwd, ...args],
   { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
 function check(ok, why) { if (!ok) throw Error(why) }
@@ -38,10 +44,10 @@ export function inspect(root, route) {
   const ref = git(root,'branch','--show-current')
   const head = git(root,'rev-parse','HEAD')
   const label = root+' '+(ref || 'detached')+' '+head
-  check(ref === branch && git(root,'rev-parse','--show-toplevel') === root,
-    label+' is not the named '+branch+' worktree')
+  verifyCandidateBranch(ref)
+  check(git(root,'rev-parse','--show-toplevel') === root, label+' is not its worktree root')
   check(git(here,'worktree','list','--porcelain').split('\n\n').some(record =>
-    record.startsWith('worktree '+root+'\nHEAD '+head+'\nbranch refs/heads/'+branch)), 'unregistered candidate '+label)
+    record.startsWith('worktree '+root+'\nHEAD '+head+'\nbranch refs/heads/'+ref)), 'unregistered candidate '+label)
   const changes = git(root,'status','--porcelain=v1','--untracked-files=normal').split('\n').filter(Boolean)
   const untracked = changes.filter(line=>line.startsWith('??')).length
   return {root,ref,head,inputs:checkFiles(root,route), trackedChanges:changes.length-untracked, untrackedEntries:untracked}
