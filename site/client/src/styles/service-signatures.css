@@ -102,3 +102,20 @@
   .svs-session--split .svs-session-includes { grid-column: 2; grid-template-columns: 1fr 1fr; padding: 40px var(--page-x) var(--gap-section) clamp(40px, 4vw, 72px); align-content: start; }
   .svs-session--split .svs-session-pic h2 { font-size: clamp(48px, 5.2vw, 92px); }
 }
+
+/* A session without a contextual photo starts with its headline, without an empty media frame. */
+.jd-svd .svs-session--type {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--composition-gap);
+  padding: var(--gap-section) var(--page-x);
+}
+.svs-session--type .svs-session-heading { margin: 0; }
+.svs-session--type .svs-session-body { display: block; padding: 0; }
+.svs-session--type .svs-session-feds { margin-top: 28px; }
+.svs-session--type .svs-session-includes { grid-column: 1 / -1; padding-right: 0; padding-left: 0; }
+@media (max-width: 1024px) {
+  .jd-svd .svs-session--type { grid-template-columns: minmax(0, 1fr); row-gap: 32px; }
+  .svs-session--type .svs-session-includes { padding-top: 0; }
+}
+.svs-session-heading { margin: 0 var(--page-x); font-size: var(--text-h2); line-height: .95; max-width: 14ch; color: var(--ink); }
+.svs-session-heading em { font-style: normal; color: var(--accent-soft); }
+.svs-session--type[data-tone='light'] .svs-session-heading em { color: var(--accent-deep); }

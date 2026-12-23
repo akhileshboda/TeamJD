@@ -26,7 +26,9 @@ function nameLines(name) {
 // and the name lifts away as act 2 slides up over it (service-detail.css).
 export default function ServiceOpening({ service, services, step, tones, startId }) {
   const media = useMedia()
-  const photo = spotPhoto(media, service, 'banner')
+  const chosen = spotPhoto(media, service, 'banner')
+  // Online and prep outcomes belong in their proof wall, once. A chosen CMS photo still works.
+  const photo = chosen?.replaced || !['online-coaching', 'competition-prep'].includes(service.id) ? chosen : null
   const lines = nameLines(service.name)
   // On phones the path is a row you swipe: start it with this room in view, not off the right edge.
   const pathRef = useRef(null)

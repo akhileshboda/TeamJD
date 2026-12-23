@@ -21,8 +21,8 @@ const PATH = [
 ]
 
 // This service's own clients, from the results Jake publishes: featured first, at most three.
-function proofFor(results, service) {
-  const mine = results.filter((r) => r.location === service.name && r.src && r.caption)
+function proofFor(results, service, excludedSrc, resolveAsset) {
+  const mine = results.filter((r) => r.location === service.name && r.src && r.caption && resolveAsset(r.src).split('?')[0] !== excludedSrc?.split('?')[0])
   return [...mine.filter((r) => r.featured), ...mine.filter((r) => !r.featured)].slice(0, 3)
 }
 
@@ -74,12 +74,13 @@ function Proof({ results, maxHeight = 300 }) {
 
 function Act({ service, step, index, spot, results }) {
   const media = useMedia()
+  const resolveAsset = useAssets()
   const photo = media(`services-page.act-${spot}`, step.photo, step.alt)
   const action = resolveServiceAction(service)
   // A gated service (competition prep) never shows a booking link here: its button goes to its own
   // page, where the application gate lives (utils/bookingLinks.js).
   const gated = isApplicationService(service)
-  const proof = proofFor(results, service)
+  const proof = proofFor(results, service, step.proofIsPicture && !photo.replaced ? null : photo.src, resolveAsset)
   const name = serviceTitle(service.name)
   return (
     <section

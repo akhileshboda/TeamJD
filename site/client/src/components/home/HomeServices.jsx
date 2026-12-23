@@ -10,9 +10,9 @@ const R2 = (import.meta.env.VITE_R2_ASSET_BASE_URL || 'https://jake-site-assets.
 // until Jake sets each service's photo in the dashboard (services.<slug>.hero).
 const ORDER = ['online-coaching', 'personal-training', 'posing-only', 'competition-prep']
 const EXTRA = {
-  'online-coaching': { line: 'Your plan in our app, messages straight to Jake, and a live video call every fortnight.', note: 'Anywhere', tags: ['Online fitness coach', 'Fat loss', 'Body recomposition', 'Nutrition coaching'], img: `${R2}/cms/production/instagram-everyday-brooke-5-weeks.webp`, pos: '50% 28%', caption: 'Brooke, five weeks into online coaching.' },
+  'online-coaching': { line: 'Your plan in our app, messages straight to Jake, and a live video call every fortnight.', note: 'Anywhere', tags: ['Online fitness coach', 'Fat loss', 'Body recomposition', 'Nutrition coaching'], img: `${R2}/cms/production/instagram-everyday-brooke-5-weeks.webp`, pos: '50% 50%', fit: 'contain', caption: 'Brooke, five weeks into online coaching.' },
   'personal-training': { line: 'One on one at Form First in Thebarton, or bring a training partner.', note: 'In person, Thebarton', tags: ['Personal trainer Adelaide', 'Thebarton gym', 'Strength training', 'Partner sessions'], img: `${R2}/site-assets/services/form-first-thebarton-training-floor.webp`, pos: '50% 55%', caption: 'Form First Studio, Thebarton.' },
-  'posing-only': { line: 'One on one work on your poses, your walk and your stage presence.', note: 'One session or a series', tags: ['Posing coach Adelaide', 'Bodybuilding posing', 'Mandatory poses', 'Stage presence'], img: `${R2}/site-assets/about/jake-posing.webp`, pos: '50% 30%', caption: 'Jake demonstrating a pose.' },
+  'posing-only': { line: 'One on one work on your poses, your walk and your stage presence.', note: 'One session or a series', tags: ['Posing coach Adelaide', 'Bodybuilding posing', 'Mandatory poses', 'Stage presence'], img: `${R2}/cms/production/instagram-client-sezthebezt-2026-10-16-02.webp`, pos: '50% 0%', caption: 'Sarah posing on stage.' },
   'competition-prep': { line: 'Every week from your first prep check-in to stage day, planned with you.', note: 'By application', tags: ['Natural bodybuilding prep', 'ICN competition prep', 'Peak week', 'Contest prep Adelaide'], img: `${R2}/cms/production/instagram-client-gabidollarfit-2026-10-07-07.webp`, pos: '50% 22%', caption: 'Gabi, Ms Swimsuit overall 2026.' },
 }
 
@@ -31,7 +31,7 @@ export default function HomeServices({ services = [] }) {
       service,
       extra,
       photo,
-      style: photo.replaced ? framedImageStyle(photo) : { objectPosition: extra.pos },
+      style: photo.replaced ? framedImageStyle(photo) : { objectPosition: extra.pos, objectFit: extra.fit },
       tags: extra.tags || (service.facts || []).map((f) => f.value).filter(Boolean).slice(0, 3),
     }
   })
@@ -41,7 +41,7 @@ export default function HomeServices({ services = [] }) {
     <>
       <span className="svc-photo">
         <img src={photo.src} alt="" style={style} loading={loading} decoding="async" />
-        {!photo.replaced && extra.caption ? <span className="cap">{extra.caption}</span> : null}
+        {!photo.replaced && extra.caption && extra.fit !== 'contain' ? <span className="cap">{extra.caption}</span> : null}
       </span>
       <span className="svc-copy">
         <span className="line">{extra.line || service.tagline}</span>

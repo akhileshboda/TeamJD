@@ -14,7 +14,7 @@ export const CORNER = [
   { from: 0, path: `${R2}/cms/development/instagram-jake-with-rachelaccadia-2025-12-20-01.webp`, alt: 'Jake and a client smiling together at a competition', caption: 'Jake with a client at a competition.', focus: '50% 4%', zoom: 1.8 },
   { from: 0.2, path: `${R2}/cms/development/instagram-jake-with-ethan-lifts-2026-10-10-02.webp`, alt: 'Jake going over posing with a client backstage', caption: 'Going over posing backstage.', focus: '40% 0%', zoom: 1.15 },
   { from: 0.34, path: `${R2}/cms/development/instagram-jake-with-gabidollarfit-2026-10-07-02.webp`, alt: 'Jake and a client taking a photo together on stage', caption: 'A photo together on stage.', focus: '45% 20%', zoom: 1.35 },
-  { from: 0.46, path: `${R2}/site-assets/misc/whatsapp-image-2026-06-16-at-12-41-28-1.webp`, alt: 'Jake backstage with two clients', caption: 'Backstage with two clients.', focus: '50% 18%', zoom: 1.3 },
+  { from: 0.46, path: `${R2}/site-assets/misc/whatsapp-image-2026-06-16-at-12-41-28-1.webp`, alt: 'Jake backstage with two clients', caption: 'Backstage with two clients.', focus: '50% 0%', zoom: 1, wholeGroup: true },
 ]
 
 export default function HomeHero() {
@@ -77,7 +77,7 @@ export default function HomeHero() {
             {photos.map((photo, index) => (
               <img
                 key={`corner-${index}`}
-                className="hero-pic"
+                className={`hero-pic${photo.wholeGroup && !photo.slot.replaced ? ' hero-pic--group' : ''}`}
                 src={photo.slot.src}
                 alt={index === 0 ? photo.slot.alt : ''}
                 aria-hidden={index === 0 ? undefined : 'true'}

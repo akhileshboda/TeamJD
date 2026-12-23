@@ -1,21 +1,16 @@
 import { Link } from 'react-router-dom'
 import Framed from '../home/Framed'
 import FindYourFitLink from '../FindYourFitLink'
-import { framedImageStyle, useAssets, useMedia } from '../../hooks/useAssets'
-const jakeCoaching = 'https://jake-site-assets.akhileshboda.com/site-assets/about/jake-stage.webp'
-const jakeListening = 'https://jake-site-assets.akhileshboda.com/site-assets/home/jake-hero.webp'
+import { framedImageStyle, useMedia } from '../../hooks/useAssets'
+const jakePortrait = 'https://jake-site-assets.akhileshboda.com/site-assets/home/jake-hero.webp'
+const jakeCompeting = 'https://jake-site-assets.akhileshboda.com/site-assets/gallery/gallery-social-facebook-stage-2022.webp'
 
-// About's acts 2 to 4, centred on Jake (Akhil, 2026-11-29): Jake at work, Jake's own stage, then the close. Photos are
-// dashboard spots (server/services/mediaSlots.js, about.*) and the results come from the CMS, so Jake
-// can change both. None of the photos appear on Home. Headlines are code, as on Home.
-
-// Act 2: Jake at work. His own words from the current site, tightened, beside a large photo of him
-// coaching at Form First (real photo verified on the live About page, 18 December 2026).
+// Each real photo has one job: biography, competing, then supporting an athlete.
 export function AboutJake() {
   return (
     <section className="about-jake" data-tone="light" aria-labelledby="about-jake-title">
       <figure className="about-jake-pic">
-        <Framed src={jakeCoaching} alt="Jake celebrating on stage beside an athlete" />
+        <Framed src={jakePortrait} alt="Jake posing in a gym" />
       </figure>
       <div className="about-jake-body" data-reveal>
         <h2 id="about-jake-title" className="jd-display">Every plan is mine.</h2>
@@ -35,12 +30,11 @@ export function AboutJake() {
 // the confirmed ones (SITE-DIRECTION.md). Photos of Jake carry no captions with names or years.
 export function AboutStage() {
   const media = useMedia()
-  const resolveAsset = useAssets()
   const beside = media('about.jake-1', '/api/assets/jake-stage', 'Jake and an athlete celebrating on stage, both with an arm raised')
   return (
     <section className="about-stage" data-tone="dark" aria-labelledby="about-stage-title">
       <figure className="about-stage-me">
-        <Framed src={resolveAsset('/api/assets/jake-hero')} alt="Jake posing shirtless in a gym, wearing training pants" style={{ objectPosition: '50% 20%' }} />
+        <Framed src={jakeCompeting} alt="Jake and another competitor posing on stage" style={{ objectPosition: '50% 0%' }} />
       </figure>
       <div className="about-stage-copy" data-reveal>
         <h2 id="about-stage-title" className="jd-display">I&rsquo;ve stood <em>on that stage.</em></h2>
@@ -59,13 +53,10 @@ export function AboutStage() {
   )
 }
 
-// Act 4 retains its layout with Jake’s real live-site portrait.
+// The closing invitation needs no second copy of Jake’s portrait.
 export function AboutClose() {
   return (
     <section className="about-close" data-tone="light" aria-labelledby="about-close-title">
-      <figure className="about-close-pic">
-        <Framed src={jakeListening} alt="Jake posing in a gym" />
-      </figure>
       <h2 id="about-close-title" className="jd-display">Tell me where you want to be.</h2>
       <div className="about-close-act">
         <p>Find Your Fit is a few questions. Then we talk it through on a free 15&#8209;minute call.</p>

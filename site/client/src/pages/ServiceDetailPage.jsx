@@ -6,7 +6,6 @@ import ServiceOpening from '../components/service/ServiceOpening'
 import { ServiceWall, serviceResults } from '../components/service/ServiceActs2'
 import ServiceSession from '../components/service/ServiceSignatures'
 import ServiceQuestions from '../components/service/ServiceQuestions'
-import { startStill } from '../components/service/photos'
 import ServiceStart from '../components/service/ServiceStart'
 import ServiceNext from '../components/service/ServiceNext'
 import { DARKEST, DIM_ICE, GRAPHITE, ICE, stepFor } from '../components/service/path'
@@ -113,7 +112,7 @@ function ServiceChapter({ service, services, results }) {
     <div className={`jd-home jd-svd jd-svd--${service.id}`} ref={rootRef}>
       <ServiceOpening service={service} services={services} step={step} tones={open} startId={startId} />
       {acts}
-      <ServiceStart id={startId} service={service} services={services} step={step} tone={startTone} photo={startStill(service)} />
+      <ServiceStart id={startId} service={service} services={services} step={step} tone={startTone} />
       <ServiceNext service={service} services={services} />
     </div>
   )

@@ -4,7 +4,7 @@ import FindYourFitLink from '../FindYourFitLink'
 import ContactEnquiry from './ContactEnquiry'
 import Framed from '../home/Framed'
 // Real image displayed in the live Contact gallery, verified 18 December 2026.
-const jakeFormFirst = 'https://jake-site-assets.akhileshboda.com/site-assets/gallery/gallery-social-facebook-editorial-2022.webp'
+const jakeFormFirst = 'https://jake-site-assets.akhileshboda.com/site-assets/misc/form-first-thebarton-strength-space.webp'
 import { framedImageStyle, useMedia } from '../../hooks/useAssets'
 import { isApplicationService, resolveServiceAction } from '../../utils/bookingLinks'
 import { serviceTitle } from '../../utils/serviceName'
@@ -89,7 +89,7 @@ export function ContactVisit({ services = [] }) {
   return (
     <section className="ct-visit" id="contact-visit" data-tone="light" data-cms-section="services" aria-labelledby="ct-visit-title">
       <figure className="ct-visit-jake">
-        <Framed src={jakeFormFirst} alt="Jake posing during an industrial-location fitness photoshoot" />
+        <Framed src={jakeFormFirst} alt="Strength equipment and mirrors at Form First Studio in Thebarton" />
       </figure>
       <div className="ct-visit-copy" data-reveal>
         <h2 id="ct-visit-title" className="jd-display">Train with me in person.</h2>

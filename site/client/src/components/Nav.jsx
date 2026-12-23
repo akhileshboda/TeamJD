@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react'
-import { useAssets, useMedia } from '../hooks/useAssets'
+import { framedImageStyle, useAssets, useMedia } from '../hooks/useAssets'
 import { useContent } from '../hooks/useContent'
 import FindYourFitLink from './FindYourFitLink'
 import { PATH } from './service/path'
@@ -182,7 +182,7 @@ export default function Nav() {
                       const pic = spotPhoto(media, service, 'banner')
                       return (
                         <span key={service.id} className={`nav-stage-pic${stage?.id === service.id ? ' is-on' : ''}`} aria-hidden="true">
-                          {pic ? <img src={pic.src} alt="" loading="lazy" decoding="async" /> : null}
+                          {pic ? <img src={pic.src} alt="" loading="lazy" decoding="async" style={pic.replaced ? framedImageStyle(pic) : { objectFit: pic.fit, objectPosition: service.id === 'competition-prep' ? '50% 0%' : pic.pos }} /> : null}
                         </span>
                       )
                     })}

@@ -1,4 +1,4 @@
-import { useMedia } from '../../hooks/useAssets'
+import { framedImageStyle, useMedia } from '../../hooks/useAssets'
 import { spotPhoto } from './photos'
 import { roomOf, toneOf } from './path'
 
@@ -19,22 +19,26 @@ const LINES = {
 const sentence = (text) => (/[.!?]$/.test(String(text).trim()) ? String(text).trim() : `${String(text).trim()}.`)
 
 export default function ServiceSession({ id, service, tone, split = false }) {
-  const photo = spotPhoto(useMedia(), service, 'body')
+  const chosen = spotPhoto(useMedia(), service, 'body')
+  // The opening or proof wall already shows the default. Only an explicit CMS choice adds a photo here.
+  const photo = chosen?.replaced ? chosen : null
   const includes = (service.includes || []).filter((i) => i.title)
   const venue = service.id === 'personal-training' ? service.venue : null
   const mapsUrl = (service.facts || []).find((f) => f.url)?.url
   return (
     <section
-      className={`svs-session${split ? ' svs-session--split' : ''} ${roomOf(tone)}`}
+      className={`svs-session${split && photo ? ' svs-session--split' : ''}${photo ? '' : ' svs-session--type'} ${roomOf(tone)}`}
       data-tone={toneOf(tone)}
       style={{ '--act-bg': tone }}
       aria-labelledby={`${id}-title`}
       data-cms-section="included"
     >
-      <figure className={`svs-session-pic${photo?.fit === 'contain' ? ' is-whole-photo' : ''}`} data-cms-section={photo?.slotId}>
-        {photo ? <img src={photo.src} alt={photo.alt} style={{ objectPosition: photo.pos, objectFit: photo.fit }} loading="lazy" decoding="async" /> : null}
-        <h2 id={`${id}-title`} className="jd-display">{LINES[service.id] || service.name}</h2>
-      </figure>
+      {photo ? (
+        <figure className="svs-session-pic" data-cms-section={photo.slotId}>
+          <img src={photo.src} alt={photo.alt} style={framedImageStyle(photo)} loading="lazy" decoding="async" />
+          <h2 id={`${id}-title`} className="jd-display">{LINES[service.id] || service.name}</h2>
+        </figure>
+      ) : <h2 id={`${id}-title`} className="jd-display svs-session-heading">{LINES[service.id] || service.name}</h2>}
       <div className="svs-session-body">
         <div className="svs-session-lede">
           <p>{service.description}</p>

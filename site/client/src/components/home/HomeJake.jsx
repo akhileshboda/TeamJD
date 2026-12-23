@@ -12,12 +12,9 @@ const R2 = (import.meta.env.VITE_R2_ASSET_BASE_URL || 'https://jake-site-assets.
 // little while on screen; hover lifts and magnifies one, and a click opens it full size. The lead coach photo
 // is the "Meet Jake" spot, which Jake can replace from the dashboard. Copy is a draft for Jake.
 const SHOTS = [
-  { caption: 'Jake demonstrating a pose.', asset: 'jake-posing', pos: '50% 20%', alt: 'Jake demonstrating a pose' },
+  { caption: 'Jake posing on stage.', asset: 'jake-posing', pos: '50% 20%', alt: 'Jake posing on stage' },
   { caption: 'Jake in the gym.', slot: true, src: `${R2}/site-assets/gallery/gallery-social-facebook-gym-2019.webp`, pos: '50% 18%', alt: 'Jake in the gym' },
-  { caption: 'Jake training.', asset: 'gallery-social-facebook-gym-2019', pos: '50% 30%', alt: 'Jake in the gym' },
   { caption: 'Jake’s studio portrait.', src: `${R2}/site-assets/gallery/gallery-social-facebook-studio-portrait-2019.webp`, pos: '50% 20%', alt: 'Studio portrait of Jake' },
-  { caption: 'Jake demonstrating a pose.', src: `${R2}/site-assets/about/jake-posing.webp`, pos: '50% 20%', alt: 'Jake demonstrating a pose' },
-  { caption: 'Jake Dedert.', asset: 'gallery-social-facebook-studio-portrait-2019', pos: '50% 25%', alt: 'Studio portrait of Jake Dedert' },
 ]
 
 export default function HomeJake() {

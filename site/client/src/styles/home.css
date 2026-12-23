@@ -274,8 +274,8 @@
 .home-how-shot { position: absolute; inset: 0; opacity: 0; transition: opacity 260ms var(--ease); }
 .home-how-shot.is-on { opacity: 1; }
 .home-how-shot:not(.is-on) .jd-marks { display: none; }
-.home-how-flow { --prog: 0; position: relative; list-style: none; padding: 140px 0 40px 56px; display: flex; flex-direction: column; gap: 120px; }
-.home-how-flow::before, .home-how-flow::after { content: ''; position: absolute; left: 7px; top: 140px; bottom: 40px; width: 2px; }
+.home-how-flow { --prog: 0; position: relative; list-style: none; padding: 20px 0 20px 56px; display: flex; flex-direction: column; gap: 64px; }
+.home-how-flow::before, .home-how-flow::after { content: ''; position: absolute; left: 7px; top: 20px; bottom: 20px; width: 2px; }
 .home-how-flow::before { background: var(--rule); }
 .home-how-flow::after { background: var(--accent-soft); transform: scaleY(var(--prog)); transform-origin: top; }
 .home-how-flow li { position: relative; max-width: 34ch; }
@@ -653,3 +653,12 @@
   .home-fin-foot { grid-template-columns: 1fr; }
 }
 
+
+/* Three distinct collage photos: one row on desktop, a lead and pair on phones. */
+.home-jake-tile.j3 { grid-column: 10 / 13; }
+@media (max-width: 760px) {
+  .home-jake-tile.j3 { grid-column: auto; margin-top: 0; }
+}
+@media (max-width: 1024px) {
+  .jd-home .hero-act .hero-pic.hero-pic--group { object-fit: contain; object-position: 50% 0% !important; }
+}

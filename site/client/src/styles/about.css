@@ -101,11 +101,11 @@
   display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 48px; align-items: center;
   padding: var(--gap-section) var(--page-x);
 }
-.about-jake-pic { grid-column: 1 / 8; margin: 0; }
-.about-jake-pic .jd-framed { aspect-ratio: 4 / 3; }
+.about-jake-pic { grid-column: 1 / 7; max-width: 560px; width: 100%; margin: 0; }
+.about-jake-pic .jd-framed { aspect-ratio: 4 / 5; }
 .about-jake-pic .jd-pic { position: absolute; inset: 0; overflow: hidden; }
-.about-jake-pic .jd-pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; filter: none; } /* colour mid-page (CORRECTIONS.md) */
-.about-jake-body { grid-column: 9 / 13; display: grid; gap: 24px; color: var(--ink-2); font-size: 18px; line-height: 1.6; }
+.about-jake-pic .jd-pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%; filter: none; } /* colour mid-page (CORRECTIONS.md) */
+.about-jake-body { grid-column: 7 / 13; display: grid; gap: 24px; color: var(--ink-2); font-size: 18px; line-height: 1.6; }
 .about-jake-body h2 { font-size: var(--text-h2); max-width: 9ch; color: var(--ink); margin-bottom: 8px; }
 .about-jake-body p { margin: 0; max-width: 34em; }
 .about-jake-body .about-jake-lead { color: var(--ink); font-family: var(--face-display); font-size: clamp(22px, 1.9vw, 28px); line-height: 1.25; letter-spacing: -0.01em; }
@@ -120,7 +120,7 @@
 .about-stage-me { grid-column: 1 / 6; margin: 0; }
 .about-stage-me .jd-framed { height: 100%; min-height: min(86svh, 820px); }
 .about-stage-me .jd-pic { position: absolute; inset: 0; overflow: hidden; }
-.about-stage-me .jd-pic img { width: 100%; height: 100%; object-fit: cover; filter: none; }
+.about-stage-me .jd-pic img { width: 100%; height: 100%; object-fit: contain; filter: none; }
 .about-stage-copy { grid-column: 7 / 13; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 28px; color: var(--ink-2); font-size: 18px; line-height: 1.6; }
 .about-stage-copy h2 { font-size: var(--text-display); line-height: 0.92; max-width: 10ch; color: var(--ink); }
 .about-stage-copy h2 em { font-style: normal; color: var(--accent-soft); }
@@ -178,3 +178,15 @@
   .about-close-pic { width: min(100%, 420px); }
 }
 
+
+/* The closing invitation has no duplicate portrait or reserved image column. */
+.about-close { grid-template-rows: auto; align-items: end; row-gap: 32px; }
+.about-close h2 { grid-column: 1 / 8; grid-row: auto; max-width: 11ch; }
+.about-close-act { grid-column: 9 / 13; grid-row: auto; }
+@media (max-width: 1024px) {
+  .about-close h2 { grid-column: 1 / 8; }
+  .about-close-act { grid-column: 8 / 13; }
+}
+@media (max-width: 760px) {
+  .about-close h2, .about-close-act { grid-column: 1 / -1; }
+}

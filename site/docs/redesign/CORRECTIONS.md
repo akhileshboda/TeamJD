@@ -4,6 +4,10 @@ Record Akhil's accepted and rejected choices with the date, affected screen or s
 
 Seeded on 2026-11-28 from every message in the redesign sessions (26–28 Nov). Lines marked **twice** were given twice.
 
+## Public photo placement repair · 23 December 2026
+
+Akhil requested an assessment of every public staging image after spotting repeated About photos, then approved: “go ahead fix it and then put it up again on staging.” The [placement assessment](../../data/ui-audit/runs/2026-12-23-public-image-review/README.md) is the acceptance baseline: remove About’s repeated portrait/celebration and Home’s collage/process repeats; place an actual venue interior beside Contact’s studio details; keep service outcomes once in their proof context; preserve full comparison text and faces in previews. Retain the restored Home sequence and approved About AI portrait, the existing CMS and chosen replacement slots. No production or CMS record visibility changes are implied. Validate on the running build at desktop, tablet, phone and intermediate widths, then promote through dev → staging. The previously denied Notion append remains excluded.
+
 ## Home and About openings restored · 23 December 2026
 
 Akhil confirmed the original Home “In your corner” client-photo sequence and About’s smiling Jake portrait in the black Team JD shirt, then explicitly instructed: “bring both back on staging. the About portrait can be an exception to the live-photo-only rule. no production changes.” Restore only these existing opening assets and their framing. Retain the unique Home slot keys and CMS replacements. Keep the backstage photo top-aligned so the athlete’s head stays in frame, and cap About’s portrait by viewport width near the desktop boundary so it stays clear of the copy. Home captions describe the visible scenes without reintroducing unverified achievements or client identities. The About alt text identifies the AI portrait accurately. This approval does not authorize other generated images, production changes, or changes to the two unrelated staging Results still awaiting disposition.
