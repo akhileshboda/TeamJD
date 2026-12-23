@@ -1,0 +1,140 @@
+/* Work screens share a quiet type scale and the same control shapes. */
+.jd-admin .jd-admin-main {
+  --jd-work-radius: 16px;
+}
+
+.jd-admin :is(.jd-page-title, .jd-hub .jd-hub-title, .jd-editor-title-row .jd-page-title) {
+  font-family: var(--jd-face-text);
+  font-size: clamp(25px, 2.8vw, 32px);
+  font-weight: 600;
+  line-height: 1.13;
+  letter-spacing: var(--jd-track-display);
+  overflow-wrap: anywhere;
+}
+
+.jd-admin :is(.jd-hub-h3, .jd-hub-svc-name, .jd-offer h2, .jd-results-group-title, .jd-page-row-body strong) {
+  font-family: var(--jd-face-text);
+  font-size: clamp(17px, 1.7vw, 21px);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.018em;
+}
+.jd-admin .jd-hub .jd-hub-big,
+.jd-admin .jd-hub .jd-hub-n { font-weight: 600; }
+.jd-admin .jd-hub .jd-hub-n { letter-spacing: -0.04em; }
+.jd-admin .jd-hub-say { font-size: 14px; }
+.jd-admin .jd-hub-th a { text-align: center; padding-inline: 5px; }
+
+.jd-admin :is(.jd-form-section, .jd-preview:not(.is-expanded), .jd-settings-panel, .jd-settings-menu ul,
+  .jd-scoreboard, .jd-panel, .jd-offer, .jd-photo-cards .jd-page-row, .jd-simple-list) {
+  border-radius: var(--jd-work-radius);
+}
+.jd-admin :is(.jd-admin-button, .jd-hub .jd-hub-btn, .jd-editor-actions .jd-admin-button) {
+  border-radius: 10px;
+}
+.jd-admin .jd-editor-form .jd-input { border-radius: 9px; }
+.jd-admin :is(.jd-field-label, .jd-form-section-head h2) { font-weight: 600; }
+.jd-admin .jd-admin-button--primary:disabled {
+  background: var(--jd-hover);
+  color: var(--jd-subtle);
+  opacity: 1;
+}
+
+/* Account for the optional pending-changes row in both workspaces. */
+@media (min-width: 761px) {
+  .jd-admin-shell .jd-admin-frame:has(.jd-hub) { min-height: calc(100dvh - 2 * var(--jd-shell-pad)); }
+  .jd-admin-shell .jd-admin-main:has(.jd-hub) { display: flex; flex-direction: column; }
+  .jd-admin .jd-admin-main > .jd-hub { flex: 1; min-height: 0; }
+}
+
+@media (min-width: 1000px) and (min-height: 600px) {
+  .jd-admin-shell .jd-admin-frame:has(.jd-editor) { height: calc(100dvh - 2 * var(--jd-shell-pad)); }
+  .jd-admin-shell .jd-admin-main:has(.jd-editor) { flex: 1; height: auto; }
+}
+.jd-admin .jd-editor .jd-preview-stage { min-width: 0; }
+
+/* Give actions a fixed home rather than placing them over work. */
+.jd-mbar-actions { display: flex; gap: 6px; }
+.jd-mbar-logo { position: absolute; left: 50%; transform: translateX(-50%); }
+.jd-mbar-logo img { max-width: 82px; object-fit: contain; }
+.is-menu-open .jd-mbar-logo, .is-menu-open .jd-mbar-actions { visibility: hidden; }
+
+.jd-admin .jd-media-page .jd-list-head { margin-bottom: 10px; }
+.jd-admin .jd-media-page .jd-uploader { display: grid; justify-items: start; }
+.jd-admin .jd-media-page .jd-uploader > button { width: auto; }
+.jd-admin .jd-media-grid { column-gap: clamp(10px, 1.2vw, 16px); }
+.jd-admin .jd-media-tile-name { line-height: 1.35; }
+
+.jd-admin .jd-home-page { gap: 12px; }
+.jd-admin .jd-home-page > .jd-page-title { padding-bottom: 0; }
+.jd-admin .jd-home-page .jd-home-head { padding-inline: 6px; }
+.jd-site-period { color: var(--jd-muted); font-size: 14px; }
+.jd-admin .jd-site-stats, .jd-admin .jd-home-body { gap: 14px; }
+.jd-admin .jd-scoreboard-figures { gap: 12px 24px; margin-bottom: 16px; }
+.jd-admin .jd-scoreboard-value { font-size: clamp(38px, 6.6vw, 66px); font-weight: 600; }
+.jd-admin .jd-scoreboard-side { flex-wrap: wrap; gap: 8px 24px; margin: 0; }
+.jd-admin .jd-scoreboard-side dd { margin: 0; font-size: 22px; font-weight: 600; }
+.jd-admin .jd-scoreboard .jd-change { color: var(--jd-muted); }
+.jd-visits-now { fill: var(--jd-live); }
+.jd-visits-before { fill: var(--ice-300); }
+.jd-admin .jd-chart-legend span::before {
+  width: 10px;
+  height: 10px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--jd-live);
+}
+.jd-admin .jd-chart-legend .jd-legend-previous::before { background: var(--ice-300); }
+
+.jd-update { min-width: 0; }
+.jd-update summary {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+}
+.jd-update summary::-webkit-details-marker { display: none; }
+.jd-update-toggle { flex: none; color: var(--jd-live); font-size: 13px; font-weight: 600; }
+.jd-update[open] .jd-update-toggle { visibility: hidden; }
+.jd-update[open] summary > span:first-child { font-weight: 600; }
+.jd-update .jd-changelog-text { margin-top: 8px; }
+.jd-update-toggle::after { content: ' +'; }
+
+@media (max-width: 760px) {
+  .jd-admin :is(.jd-editor-form, .jd-settings-panel, .jd-pending-panel) :is(input, textarea, select),
+  .jd-admin .jd-tb-search input { font-size: 16px; }
+  .jd-admin .jd-tb-search input::placeholder { font-size: 14px; }
+  .jd-admin .jd-list-head { gap: 8px; }
+  .jd-admin .jd-collection-list .jd-list-head-actions > button { white-space: nowrap; }
+  .jd-admin .jd-tb--browse .jd-tb-search { padding-left: 8px; }
+  .jd-admin .jd-tb--browse .jd-tb-select { padding-inline: 8px; }
+  .jd-update summary { min-height: 44px; }
+}
+
+/* In the preview tab, the frame budgets for chrome before sizing the iframe. */
+@media (max-width: 999px) {
+  .jd-admin-shell .jd-admin-frame:has(.jd-editor-body.is-showing-preview) {
+    height: calc(100dvh - 2 * var(--jd-shell-pad));
+  }
+  .jd-admin-shell .jd-admin-main:has(.jd-editor-body.is-showing-preview) {
+    flex: 1;
+    height: auto;
+    padding: 0;
+  }
+  .jd-admin .jd-editor-body.is-showing-preview .jd-editor-preview { min-height: 0; }
+}
+@media (max-width: 760px) {
+  .jd-admin-shell.is-phone:has(.jd-editor-body.is-showing-preview) {
+    --jd-preview-bottom: max(96px, calc(84px + env(safe-area-inset-bottom)));
+    padding-bottom: var(--jd-preview-bottom);
+  }
+  .jd-admin-shell.is-phone .jd-admin-frame:has(.jd-editor-body.is-showing-preview) {
+    height: calc(100dvh - 10px - var(--jd-preview-bottom));
+  }
+}
+.jd-admin :is(.jd-site-stats .jd-segmented, .jd-media-filter) button[aria-pressed="true"] {
+  background: var(--jd-ink);
+  color: #fff;
+}
+.jd-offer-top { display: grid; gap: 4px; }

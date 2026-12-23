@@ -44,44 +44,26 @@
 
 /* ---------------------------------------------------------------- act 2: where Form First is */
 .ct-visit {
-  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 56px; align-items: center;
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 56px; align-items: stretch;
   padding: var(--gap-section) var(--page-x);
 }
-.ct-visit-copy { grid-column: 1 / 6; display: flex; flex-direction: column; align-items: flex-start; gap: 28px; }
-.ct-visit-copy h2 { font-size: var(--text-h2); max-width: 9ch; color: var(--ink); }
+/* three columns of one height: Jake on the floor, where it is, and the map */
+.ct-visit-jake { grid-column: 1 / 5; margin: 0; }
+.ct-visit-jake .jd-framed { height: 100%; min-height: 520px; }
+.ct-visit-jake .jd-pic { position: absolute; inset: 0; overflow: hidden; }
+.ct-visit-jake .jd-pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; filter: none; }
+.ct-visit-copy { grid-column: 5 / 9; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 24px; }
+.ct-visit-copy h2 { font-size: clamp(44px, 4.4vw, 72px); max-width: 9ch; color: var(--ink); }
 .ct-visit-address { font-style: normal; display: grid; gap: 6px; padding-top: 24px; border-top: 1px solid var(--rule); align-self: stretch; }
 .ct-visit-address b { font-family: var(--face-display); font-weight: 400; font-size: var(--text-h3); letter-spacing: -0.01em; color: var(--ink); }
 .ct-visit-address span { font-size: 18px; color: var(--ink-2); }
 .ct-visit-note { font-size: 16px; line-height: 1.55; color: var(--ink-2); max-width: 34ch; }
 .ct-visit-copy .jd-link { font-size: 15px; color: var(--ink); }
 
-/* the map: a type-led poster until it's asked for, then Google's map in the same frame */
-.ct-map { grid-column: 7 / 13; position: relative; aspect-ratio: 4 / 3; }
+/* the map: Google's own, in the same frame as the photo */
+.ct-map { grid-column: 9 / 13; position: relative; min-height: 520px; }
 .ct-map-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #20262a; }
 .ct-map-frame:focus-visible { outline: 2px solid var(--accent-deep); outline-offset: 6px; }
-.ct-map-poster {
-  position: absolute; inset: 0; overflow: hidden; background: #20262a; color: var(--mist-100);
-  display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 20px;
-  padding: clamp(24px, 3vw, 44px);
-}
-/* streets, drawn as a quiet grid with two through roads: a mood, not a map */
-.ct-map-grid {
-  position: absolute; inset: -20%; pointer-events: none;
-  background:
-    linear-gradient(90deg, transparent calc(50% - 7px), rgba(219, 234, 243, 0.1) calc(50% - 7px), rgba(219, 234, 243, 0.1) calc(50% + 7px), transparent calc(50% + 7px)),
-    linear-gradient(0deg, transparent calc(42% - 5px), rgba(219, 234, 243, 0.08) calc(42% - 5px), rgba(219, 234, 243, 0.08) calc(42% + 5px), transparent calc(42% + 5px)),
-    repeating-linear-gradient(90deg, rgba(219, 234, 243, 0.06) 0 1px, transparent 1px 72px),
-    repeating-linear-gradient(0deg, rgba(219, 234, 243, 0.06) 0 1px, transparent 1px 56px);
-  transform: rotate(-12deg);
-}
-.ct-map-pin { position: absolute; left: 56%; top: 34%; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 6px rgba(250, 128, 114, 0.18); }
-.ct-map-pin::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 1px solid var(--accent); animation: ct-pin 2.8s var(--ease) infinite; }
-@keyframes ct-pin { from { transform: scale(1); opacity: 0.8; } to { transform: scale(3.2); opacity: 0; } }
-.is-reduced .ct-map-pin::after { animation: none; display: none; }
-.ct-map-place { position: relative; font-size: clamp(48px, 5.4vw, 88px); line-height: 0.9; color: var(--mist-100); }
-.ct-map-poster .jd-cta { position: relative; }
-.ct-map-poster .jd-cta:focus-visible { outline-color: var(--accent); }
-.ct-map-note { position: relative; margin: -8px 0 0; font-size: 13px; color: var(--mist-500); }
 
 /* ---------------------------------------------------------------- act 3: how to reach Jake */
 .jd-home .ct-write[data-tone] {
@@ -111,7 +93,7 @@
 .jd-contact .form-input, .jd-contact .form-textarea {
   width: 100%; box-sizing: border-box; min-height: 52px; padding: 14px 16px;
   background: var(--ice-100); color: var(--room-ink);
-  border: 1px solid #5d717b; border-radius: 2px; box-shadow: none;
+  border: 1px solid var(--ink-2); border-radius: var(--radius-field, 12px); box-shadow: none;
   font: 500 16px/1.4 var(--face-text);
   transition: border-color 300ms var(--ease), box-shadow 300ms var(--ease);
 }
@@ -124,8 +106,8 @@
 }
 .jd-contact .form-input::placeholder, .jd-contact .form-textarea::placeholder { color: #52646d; }
 .jd-contact .form-input:hover, .jd-contact .form-textarea:hover { border-color: var(--room-ink); }
-.jd-contact .form-input:focus, .jd-contact .form-textarea:focus { outline: none; border-color: var(--accent-2-deep); box-shadow: 0 0 0 3px rgba(8, 113, 126, 0.28); }
-.jd-contact .form-input:focus-visible, .jd-contact .form-textarea:focus-visible { outline: 2px solid var(--accent-2-deep); outline-offset: 2px; }
+.jd-contact .form-input:focus, .jd-contact .form-textarea:focus { outline: none; border-color: var(--ink); box-shadow: none; }
+.jd-contact .form-input:focus-visible, .jd-contact .form-textarea:focus-visible { outline: 2px solid var(--accent-deep); outline-offset: 2px; }
 .jd-contact .contact-form-actions { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 16px 28px; margin-top: 6px; }
 .jd-contact .contact-form-actions > p { margin: 0; max-width: none; font-size: 15px; line-height: 1.5; text-align: left; color: var(--ink-2); }
 .jd-contact .contact-form-actions .jd-link { color: var(--ink); font-weight: 600; }
@@ -142,17 +124,14 @@
 .jd-contact .contact-form-disclosure { margin: 0; font-size: 13px; line-height: 1.55; color: var(--ink-2); max-width: 52ch; }
 .jd-contact .contact-form-disclosure a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
-/* ---------------------------------------------------------------- act 4: book, prices last */
+/* ---------------------------------------------------------------- act 4: book (no prices on Contact) */
 .jd-home .ct-book[data-tone] { background: #20262a; --rule: #3a4349; padding: var(--gap-section) var(--page-x); display: grid; gap: clamp(48px, 5vw, 72px); }
 .ct-book h2 { font-size: var(--text-display); line-height: 0.92; color: var(--ink); max-width: 12ch; }
 .ct-book-list { list-style: none; padding: 0; margin: 0; border-bottom: 1px solid var(--rule); }
-.ct-book-row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 4fr); align-items: center; column-gap: 24px; row-gap: 16px; padding: 28px 0; border-top: 1px solid var(--rule); }
+.ct-book-row { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; column-gap: 24px; row-gap: 16px; padding: 28px 0; border-top: 1px solid var(--rule); }
 .ct-book-name { display: grid; gap: 8px; }
 .ct-book-name h3 { font-size: clamp(30px, 2.8vw, 44px); line-height: 1; color: var(--ink); }
 .ct-book-name p { font-size: 14px; color: var(--ink-2); }
-.ct-book-price { margin: 0; display: grid; gap: 4px; }
-.ct-book-price b { font-family: var(--face-display); font-weight: 400; font-size: clamp(22px, 1.8vw, 28px); letter-spacing: -0.01em; color: var(--ink); }
-.ct-book-price span { font-size: 13px; color: var(--ink-2); }
 .ct-book-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 14px; }
 .ct-book-actions .jd-link { font-size: 14px; color: var(--ink); }
 .ct-book-close { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
@@ -164,16 +143,17 @@
   .ct-open-head h1 { grid-column: 1 / -1; }
   .ct-open-act { grid-column: 1 / -1; margin-top: 40px; }
   .ct-open-act p { max-width: 40ch; }
-  .ct-visit-copy, .ct-map { grid-column: 1 / -1; }
+  .ct-visit-jake { grid-column: 1 / 6; }
+  .ct-visit-jake .jd-framed { min-height: 0; aspect-ratio: 3 / 4; height: auto; }
+  .ct-visit-copy { grid-column: 7 / -1; }
+  .ct-map { grid-column: 1 / -1; min-height: 0; aspect-ratio: 16 / 10; }
   .ct-visit-copy h2, .ct-write-copy h2 { max-width: 14ch; }
-  .ct-map { aspect-ratio: 16 / 10; }
   .ct-write-copy, .ct-write-form { grid-column: 1 / -1; }
   .ct-write-copy { position: static; }
   .ct-write-form { max-width: 680px; }
   .ct-book-row { grid-template-columns: minmax(0, 1fr) auto; }
   .ct-book-row { align-items: start; }
-  .ct-book-price { text-align: right; padding-top: 4px; }
-  .ct-book-actions { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+    .ct-book-actions { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
 }
 
 /* the reel keeps Jake's 21:7 crop wherever it plays (the embed is sized for it); below 640px only its
@@ -196,13 +176,13 @@
   .jd-contact .contact-media-reel figcaption { left: 14px; right: 14px; bottom: 10px; }
   .ct-visit, .jd-home .ct-write[data-tone] { row-gap: 40px; padding-top: 96px; padding-bottom: 96px; }
   .ct-visit-copy h2, .ct-write-copy h2, .ct-book h2 { font-size: clamp(40px, 12vw, 56px); }
+  .ct-visit-jake, .ct-visit-copy { grid-column: 1 / -1; }
   .ct-map { aspect-ratio: 4 / 5; }
   .ct-ways a { grid-template-columns: 1fr; gap: 2px; }
   .jd-contact .form-name-grid { grid-template-columns: 1fr; }
   .jd-home .ct-book[data-tone] { padding-top: 96px; padding-bottom: 96px; }
   .ct-book-row { grid-template-columns: 1fr; padding: 24px 0; }
-  .ct-book-price { text-align: left; padding-top: 0; }
-  .ct-ways a > b { font-size: 16px; }
+    .ct-ways a > b { font-size: 16px; }
   .ct-book-close { flex-direction: column; align-items: flex-start; }
   .ct-book-close p { font-size: clamp(44px, 13vw, 64px); }
 }

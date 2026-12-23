@@ -1,22 +1,28 @@
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import JourneyIcon from '../../components/JourneyIcon'
+import JourneyIcon from '../components/AdminIcon'
 
 // Form fields for the dashboard editors. Each takes the field's value, an
 // onChange(value) callback and an optional error from the server's validation.
 
-// Shown beside anything that must be filled in before it can go live. Inputs
-// also carry aria-required, so screen readers hear it once.
+// Required fields carry no mark (CMS-SPEC.md, Detail screens): only optional text
+// fields say "optional", and Publish names whatever is missing. Inputs still carry
+// aria-required, so screen readers hear which are needed.
 export function RequiredTag() {
-  return <span className="jd-required-tag" aria-hidden="true">Required</span>
+  return null
 }
 
-function Field({ label, hint, error, required, grow = false, children, id }) {
+function Field({ label, hint, error, optional = false, grow = false, children, id }) {
   return (
     <div className={`jd-field${grow ? ' jd-field--grow' : ''}`}>
-      <label className="jd-field-label" htmlFor={id}>
-        {label}
-        {required && <RequiredTag />}
-      </label>
+      {optional ? (
+        <div className="jd-field-head">
+          <label className="jd-field-label" htmlFor={id}>{label}</label>
+          {/* Screen readers already hear which fields are required (aria-required). */}
+          <span className="jd-field-optional" aria-hidden="true">optional</span>
+        </div>
+      ) : (
+        <label className="jd-field-label" htmlFor={id}>{label}</label>
+      )}
       {hint && <p className="jd-field-hint" id={`${id}-hint`}>{hint}</p>}
       {children}
       {error && <p className="jd-field-error" id={`${id}-error`}>{error}</p>}
@@ -50,13 +56,13 @@ function describedBy(id, hint, error) {
 
 // `grow` makes a multiline field fill the height of its row, so side-by-side
 // fields (a title beside its description) stay the same height.
-export function TextField({ label, hint, error, required, value, onChange, maxLength, multiline = false, rows = 4, grow = false, ...rest }) {
+export function TextField({ label, hint, error, required, optional = !required, value, onChange, maxLength, multiline = false, rows = 4, grow = false, ...rest }) {
   const id = useId()
   const inputRef = useRef(null)
   useAutosize(inputRef, value, multiline)
   const Input = multiline ? 'textarea' : 'input'
   return (
-    <Field label={label} hint={hint} error={error} required={required} grow={grow} id={id}>
+    <Field label={label} hint={hint} error={error} optional={optional} grow={grow} id={id}>
       <Input
         ref={inputRef}
         id={id}
@@ -79,12 +85,9 @@ export function TextField({ label, hint, error, required, value, onChange, maxLe
 
 // One line at the top of a form whose fields can be Required, said the same way
 // in every editor. `children` finishes the sentence ("before it can go live").
-export function RequiredNote({ children = 'before it can go live' }) {
-  return (
-    <p className="jd-form-note">
-      Fields marked <RequiredTag /> must be filled in {children}.
-    </p>
-  )
+// Retired with the Required pills: Publish names what is missing instead.
+export function RequiredNote() {
+  return null
 }
 
 export function SelectField({ label, hint, error, value, onChange, options }) {
@@ -187,7 +190,7 @@ export function FormSection({ title, description, summary, section, required = f
   const reveal = section && showSection ? () => showSection(section) : undefined
   const heading = (
     <>
-      <h2>{title}{required && <RequiredTag />}</h2>
+      <h2>{title}</h2>
       {description && <p>{description}</p>}
     </>
   )
@@ -205,7 +208,7 @@ export function FormSection({ title, description, summary, section, required = f
       onToggle={(event) => event.currentTarget.open && reveal?.()}>
       <summary className="jd-form-section-head">
         <span className="jd-form-section-heading">
-          <h2>{title}{required && <RequiredTag />}</h2>
+          <h2>{title}</h2>
           {summary && <span className="jd-form-section-summary">{summary}</span>}
         </span>
         <JourneyIcon name="chevronDown" size={18} className="jd-form-section-chevron" />

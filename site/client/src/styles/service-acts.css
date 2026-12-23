@@ -1,0 +1,54 @@
+/*
+ * The service pages' acts (components/service/ServiceActs2.jsx), redesigned 2026-11-29 with agent-skills
+ * page-design: a sequence, a wall of real results, an index beside stage photos. Each page uses its own.
+ */
+
+/* ------------------------------------------------ the sequence: parts of the service at display scale */
+/* with a photo, the pin keeps heading and photo; the intro leads the list instead */
+/* over time: a path drawn down the parts as they are read */
+
+/* ------------------------------------------------ the wall: their results, whole, in even rows */
+.jd-home .svd-wall { padding: var(--gap-section) var(--page-x); display: grid; gap: clamp(40px, 5vw, 64px); }
+.svd-wall-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+.svd-wall-head h2 { font-size: var(--text-display); line-height: 0.9; }
+.svd-wall-head .jd-link { color: var(--ink); white-space: nowrap; }
+.svd-wall-grid { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 48px 32px; }
+.svd-wall-grid li { min-width: 0; flex: 0 0 auto; }
+.svd-wall-tile { display: grid; gap: 12px; color: var(--ink); text-decoration: none; }
+.svd-wall-pic { display: block; width: 100%; overflow: hidden; background: #050607; }
+.svd-wall-pic img { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform 800ms var(--ease); }
+.svd-wall-cap { font-size: 15px; line-height: 1.4; color: var(--ink-2); padding-top: 10px; border-top: 1px solid var(--rule); overflow-wrap: anywhere; transition: color 300ms var(--ease); }
+.svd-wall-tile:hover .svd-wall-pic img { transform: scale(1.04); }
+.svd-wall-tile:hover .svd-wall-cap { color: var(--ink); }
+.svd-wall-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 8px; }
+.jd-svd [data-tone='light'] .svd-wall-tile:focus-visible { outline-color: var(--accent-deep); }
+
+/* ------------------------------------------------ the index: what a session works on, beside the stage */
+/* this stage photo has the photographer's web address across its foot: crop it off */
+
+/* ------------------------------------------------ the booking act's words */
+.svd-start-copy { display: grid; gap: 20px; max-width: 46rem; }
+.svd-start-who-line { font-family: var(--face-display); font-size: clamp(24px, 2.2vw, 34px); line-height: 1.2; letter-spacing: -0.015em; color: var(--ink); }
+.svd-start-deal { font-size: clamp(20px, 1.6vw, 24px); color: var(--ink); margin-top: 12px; }
+
+/* one framing device per page: the corner marks stay on the posing stage only */
+/* desktop: the pinned column never outgrows the screen; its photo takes the height that is left */
+@media (min-width: 1025px) {
+}
+
+/* the booking act's still: beside the title and words, the booking row full width beneath */
+.jd-home .svd-start.has-photo { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--composition-gap); }
+.svd-start.has-photo > .svd-start-title, .svd-start.has-photo > .svd-start-copy { grid-column: 1; }
+.svd-start.has-photo > .svd-start-qa { grid-column: 1 / -1; }
+.svd-start-pic { grid-column: 2; grid-row: 1 / span 2; margin: 0; align-self: stretch; min-height: 0; }
+.svd-start-pic .jd-framed { height: 100%; min-height: 420px; max-height: 76svh; }
+.svd-start-pic .jd-pic { position: absolute; inset: 0; }
+
+/* ------------------------------------------------ tablet and phone: one column, photos inline */
+@media (max-width: 1024px) {
+  .svd-wall-head { flex-direction: column; align-items: flex-start; }
+  .svd-wall-grid { gap: 36px 16px; }
+  .jd-home .svd-start.has-photo { grid-template-columns: minmax(0, 1fr); }
+  .svd-start-pic { grid-column: 1; grid-row: auto; }
+  .svd-start-pic .jd-framed { min-height: 0; aspect-ratio: 4 / 3; height: auto; }
+}

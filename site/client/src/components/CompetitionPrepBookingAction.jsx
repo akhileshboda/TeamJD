@@ -15,7 +15,7 @@ const FOCUSABLE = [
 export default function CompetitionPrepBookingAction({
   service,
   services = [],
-  className = 'btn btn-primary',
+  className = 'jd-cta',
   children,
   ...rest
 }) {
@@ -154,20 +154,19 @@ export default function CompetitionPrepBookingAction({
                   <div className="booking-checkpoint-icon" aria-hidden="true">
                     <JourneyIcon name="compass" size={28} />
                   </div>
-                  <span className="eyebrow">Before you apply</span>
                   <h2 id="booking-checkpoint-title">{title}</h2>
                   <p id="booking-checkpoint-copy">{copy}</p>
                   <div className="booking-checkpoint-actions">
                     <FindYourFitLink
-                      className="btn btn-primary btn-lg"
+                      className="jd-cta"
                       onClick={() => setIsOpen(false)}
                     >
                       {completed ? 'Review Find Your Fit' : 'Start Find Your Fit'}
-                      <JourneyIcon name="arrowRight" size={18} />
+                      <span aria-hidden="true" className="jd-arrow" />
                     </FindYourFitLink>
                     <a
                       href={action.href}
-                      className="btn btn-secondary btn-lg"
+                      className="jd-link"
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => setIsOpen(false)}

@@ -5,57 +5,11 @@
   align-items: flex-start;
 }
 
-.result-story--presentation {
-  width: 100%;
-  padding: 3.25rem clamp(var(--space-5), 2.6vw, var(--space-8)) var(--space-4);
-}
-
-.result-story-badge {
-  display: inline-block;
-  margin-bottom: 0.85rem;
-  padding: 0.34rem 0.9rem;
-  border: 1px solid rgba(22, 201, 221, 0.72);
-  border-radius: 999px;
-  background: var(--color-accent-glow);
-  color: var(--color-accent);
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.result-story-badge[data-category="competition"] {
-  border-color: rgba(255, 125, 110, 0.72);
-  background: var(--color-hover-accent-glow);
-  color: var(--color-hover-accent);
-}
-
 .result-story-title {
   margin-bottom: 0.55rem;
   color: var(--color-white);
   font-size: clamp(1.45rem, 2.4vw, 2rem);
   line-height: 1.08;
-}
-
-.result-story-location {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  margin-bottom: var(--space-3);
-  color: var(--color-text-muted);
-  font-size: 0.84rem;
-}
-
-.result-story-location svg {
-  width: 14px;
-  height: 14px;
-  color: var(--color-accent);
-}
-
-.result-story-meta-sep::before {
-  content: '·';
-  margin-right: 0.4rem;
-  color: var(--color-text-subtle);
 }
 
 .result-story-summary {
@@ -91,18 +45,6 @@
   border-left-color: var(--color-hover-accent);
 }
 
-.result-story-quote-mark {
-  position: absolute;
-  top: -0.55rem;
-  left: 0.3rem;
-  color: var(--color-accent);
-  font-family: serif;
-  font-size: 2.8rem;
-  font-weight: 800;
-  line-height: 1;
-  opacity: 0.3;
-}
-
 .result-story-testimonial blockquote {
   margin: 0 0 0.85rem;
   color: var(--color-text);
@@ -120,20 +62,8 @@
   color: var(--color-hover-accent);
 }
 
-.result-presentation--bounded-story .result-story--presentation {
-  min-height: 100%;
-  padding:
-    0.65rem
-    var(--result-story-inline-padding)
-    var(--space-6);
-}
-
 .result-presentation--bounded-story .result-story-title {
   margin-bottom: 0.9rem;
-}
-
-.result-presentation--bounded-story .result-story-location {
-  margin-bottom: 1.05rem;
 }
 
 .result-presentation--bounded-story .result-story-summary {
@@ -145,9 +75,6 @@
 }
 
 @media (max-width: 480px) {
-  .result-story--presentation {
-    padding: 3rem var(--space-4) var(--space-3);
-  }
 
   .result-story-title {
     font-size: 1.5rem;
@@ -159,24 +86,83 @@
   }
 }
 
-@media (max-width: 1024px) {
-  .result-story--presentation {
-    padding: clamp(var(--space-5), 5vw, var(--space-8));
-  }
-
-  .result-presentation--bounded-story .result-story--presentation {
-    padding:
-      0.65rem
-      var(--result-story-inline-padding)
-      var(--space-6);
-  }
+/* The story view's words (variant "plain"): the title in the display face, then the service as
+   an underlined link with the place and time beside it, the summary, and the client's own words.
+   No pill, no icon, no tracked caps. Colours come from the Home tokens (.jd-home). */
+.result-story.result-story--plain {
+  width: 100%;
 }
 
-@media (max-width: 480px) {
-  .result-presentation--bounded-story .result-story--presentation {
-    padding:
-      0.65rem
-      var(--result-story-inline-padding)
-      var(--space-5);
-  }
+.result-story--plain .result-story-title {
+  margin: 0;
+  max-width: 14ch;
+  color: var(--ink);
+  font-family: var(--face-display);
+  font-size: clamp(36px, 3.6vw, 56px);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  text-transform: none;
+  text-wrap: balance;
+}
+
+.result-story--plain .result-story-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  row-gap: 6px;
+  margin: 22px 0 0;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.result-story--plain .result-story-meta > span + span::before,
+.result-story--plain .result-story-meta > a + span::before {
+  content: '\00b7';
+  margin: 0 10px;
+}
+
+.result-story--plain .story-sheet-service.jd-link { color: var(--ink); }
+.result-story--plain .story-sheet-service.jd-link:hover { color: var(--accent-2); }
+
+.result-story--plain .result-story-summary {
+  margin: 28px 0 0;
+  max-width: 40ch;
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.result-story--plain .result-story-testimonial {
+  margin: 36px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.result-story--plain .result-story-testimonial blockquote {
+  margin: 0;
+  max-width: 30ch;
+  color: var(--ink);
+  font-family: var(--face-display);
+  font-size: clamp(20px, 1.7vw, 24px);
+  font-style: normal;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.result-story--plain .result-story-testimonial blockquote p:first-child::before { content: '\201c'; }
+.result-story--plain .result-story-testimonial blockquote p:last-child::after { content: '\201d'; }
+
+.result-story--plain .result-story-testimonial figcaption {
+  margin-top: 14px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.result-story--plain .result-story-testimonial strong {
+  color: var(--ink);
+  font-weight: 600;
 }

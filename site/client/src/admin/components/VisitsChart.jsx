@@ -9,35 +9,21 @@ const longDate = new Intl.DateTimeFormat('en-AU', { weekday: 'short', day: 'nume
 const number = new Intl.NumberFormat('en-AU')
 const asDate = (day) => new Date(`${day}T00:00:00Z`)
 
-function linePath(points) {
-  return points.map(([x, y], index) => `${index ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
-}
-
-// Daily visits for the chosen period, with the period before as a faint dashed
-// line underneath for comparison.
+// Each day has a bar for this period and a quieter one for the period before.
 export default function VisitsChart({ daily }) {
   const [active, setActive] = useState(null)
 
   const geometry = useMemo(() => {
     const max = Math.max(1, ...daily.map((day) => Math.max(day.visits, day.previousVisits)))
-    const top = max * 1.18
-    const step = daily.length > 1 ? WIDTH / (daily.length - 1) : WIDTH
-    const y = (value) => HEIGHT - (value / top) * HEIGHT
-    const current = daily.map((day, index) => [index * step, y(day.visits)])
-    const previous = daily.map((day, index) => [index * step, y(day.previousVisits)])
-    return {
-      step,
-      current,
-      currentLine: linePath(current),
-      area: `${linePath(current)} L${WIDTH},${HEIGHT} L0,${HEIGHT} Z`,
-      previousLine: linePath(previous),
-    }
+    const step = WIDTH / Math.max(1, daily.length)
+    const height = (value) => value / max * HEIGHT * 0.86
+    return { step, height }
   }, [daily])
 
   const onPointer = (event) => {
     const box = event.currentTarget.getBoundingClientRect()
     const fraction = (event.clientX - box.left) / box.width
-    setActive(Math.max(0, Math.min(daily.length - 1, Math.round(fraction * (daily.length - 1)))))
+    setActive(Math.max(0, Math.min(daily.length - 1, Math.floor(fraction * daily.length))))
   }
 
   // Arrow keys walk the days for keyboard users; Escape hides the readout.
@@ -51,7 +37,8 @@ export default function VisitsChart({ daily }) {
   }
 
   const activeDay = active === null ? null : daily[active]
-  const ticks = [0, Math.floor((daily.length - 1) / 2), daily.length - 1]
+  const ticks = [...new Set([0, Math.floor((daily.length - 1) / 2), daily.length - 1])]
+  if (!daily.length) return null
 
   return (
     <figure className="jd-chart">
@@ -69,27 +56,30 @@ export default function VisitsChart({ daily }) {
         onPointerLeave={() => setActive(null)}
       >
         <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" role="img" aria-labelledby="jd-chart-caption">
-          <defs>
-            <linearGradient id="jd-chart-fill" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0%" stopColor="var(--jd-live)" stopOpacity="0.32" />
-              <stop offset="100%" stopColor="var(--jd-live)" stopOpacity="0" />
-            </linearGradient>
-          </defs>
           {[0.25, 0.5, 0.75].map((fraction) => (
             <line key={fraction} className="jd-chart-grid" x1="0" x2={WIDTH} y1={HEIGHT * fraction} y2={HEIGHT * fraction} />
           ))}
-          <path className="jd-chart-previous" d={geometry.previousLine} />
-          <path className="jd-chart-area" d={geometry.area} fill="url(#jd-chart-fill)" />
-          <path className="jd-chart-line" d={geometry.currentLine} />
+          {daily.map((day, index) => {
+            const { step, height } = geometry
+            const x = index * step
+            return (
+              <g key={day.date}>
+                <rect className="jd-visits-before" x={x + step * 0.1} y={HEIGHT - height(day.previousVisits)}
+                  width={step * 0.4} height={height(day.previousVisits)} />
+                <rect className="jd-visits-now" x={x + step * 0.52} y={HEIGHT - height(day.visits)}
+                  width={step * 0.4} height={height(day.visits)} />
+              </g>
+            )
+          })}
           {activeDay && (
-            <line className="jd-chart-cursor" x1={geometry.current[active][0]} x2={geometry.current[active][0]} y1="0" y2={HEIGHT} />
+            <line className="jd-chart-cursor" x1={(active + 0.5) * geometry.step} x2={(active + 0.5) * geometry.step} y1="0" y2={HEIGHT} />
           )}
         </svg>
         {activeDay && (
           <div
             role="status"
             className="jd-chart-tooltip"
-            style={{ left: `${(active / Math.max(1, daily.length - 1)) * 100}%` }}
+            style={{ left: `${((active + 0.5) / daily.length) * 100}%` }}
             data-edge={active < daily.length * 0.2 ? 'start' : active > daily.length * 0.8 ? 'end' : undefined}
           >
             <strong>{number.format(activeDay.visits)} {activeDay.visits === 1 ? 'visit' : 'visits'}</strong>

@@ -29,6 +29,33 @@ Build the smallest slice → verify against acceptance → repair a measured fai
 - Staging only when in scope: use [deployment runbook](docs/deployment.md), confirm the deployed revision from the release record, staging host, `/healthz`, sign-in gate and affected path. Health alone cannot identify a build. Keep local, staging and live evidence separate.
 - Return exact source (including dirty diff identity and untracked inputs), URL, environment, command, viewport/state, result, evidence link and remaining decision to the same item. Link it from delivery for review. Record design decisions once in the ledger. The timing pilot applies to the three linked changes there. Record time to first evidence and acceptance, review rounds and repeat reports on those items. Never infer acceptance from a passing check.
 
+## Move at founder pace
+
+Get the earliest real evidence, make the next decision, and keep moving. State the
+likely reading in one line. Use one checkout and one preview for the active batch.
+Start with the smallest useful slice that reproduces the defect, runs the main
+path, or renders the idea. Batch independent checks.
+
+- Make reversible decisions within the approved direction. Fix measurable defects
+  directly. If a material choice needs Akhil, show one small rendered comparison
+  early, lead with a recommendation, and record the decision once.
+- Record accepted and rejected choices in the redesign references and
+  [corrections ledger](docs/redesign/CORRECTIONS.md). Make measurable feedback a
+  check at the reported viewport and state. If feedback repeats, repair the
+  check or the reference that let it through.
+- Run the smallest check that can change the next decision. If one fails, report
+  the cause and change something relevant before retrying. Hand over one working
+  preview and consolidated evidence. Use the full gate for release or when Akhil
+  asks to go deeper, lock it in, or polish it.
+- For interactive UI, exercise the affected control on the running build. Open
+  the menu, sheet or dialog with the data and viewport that matter, then use the
+  intended action and verify the outcome. Stop at confirmation or use a sandbox
+  fixture for destructive actions. When a defect points to a shared component
+  or layer, probe a nearby state that can fail the same way. Keep a focused
+  regression in the existing gate for the failure that was found.
+- Get Akhil's explicit yes before publishing, posting, sending, deploying,
+  merging, or spending credits. Follow the existing release and Git rules.
+
 ## Notion ticket workflow
 
 Notion tickets are the authoritative record of planned work, implementation
@@ -39,6 +66,10 @@ in Notion.
 
 Only edit a ticket or change its status when authorized to do so in that Notion
 workspace.
+
+Keep planning, execution, and evidence in the same active item. Use short
+bullets for small changes. Link to the exact current repo references and build
+evidence when they already cover the detail.
 
 ### Planning record — required before implementation
 

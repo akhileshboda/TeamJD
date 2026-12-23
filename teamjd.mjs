@@ -2,7 +2,6 @@
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { readFileSync, realpathSync } from 'node:fs'
-import { homedir } from 'node:os'
 import { resolve, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -18,10 +17,11 @@ function bytes(root, file) {
   check(data.length, 'empty ' + file)
   return data
 }
-const shared = ['AGENTS.md','site/AGENTS.md','site/package.json','site/client/package.json',
+const shared = ['teamjd.mjs','CLAUDE.md','site/CLAUDE.md','docs/TEAMJD-REVIEW.md','site/docs/design-system/SOURCES.md',
+  '.claude/skills/layout-audit/SKILL.md','AGENTS.md','site/AGENTS.md','site/package.json','site/client/package.json',
   'site/tools/ui-audit/serve.sh','site/docs/redesign/CORRECTIONS.md','site/docs/redesign/tools/build.sh']
 const routes = {
-  home: ['docs/redesign/BRIEF.md','docs/redesign/SITE-DIRECTION.md','docs/redesign/PAGE-PLAYBOOK.md',
+  home: ['.claude/skills/breakpoint-pass/SKILL.md','docs/redesign/BRIEF.md','docs/redesign/SITE-DIRECTION.md','docs/redesign/PAGE-PLAYBOOK.md',
     '.claude/skills/teamjd-brand/SKILL.md','client/src/pages/Home.jsx','client/src/components/home/HomeHero.jsx',
     'client/src/styles/globals.css','client/src/styles/nav-glass.css','client/src/components/home/Framed.jsx',
     'client/src/styles/home.css','client/src/styles/home-tablet.css','client/src/styles/home-phone.css'],
@@ -92,12 +92,17 @@ function run(route) {
   bytes(here,'site/docs/design-system/SOURCES.md')
   const found = inspect(overlay || here,route)
 
-  const receipt = process.env.TEAMJD_HANDOFF || (!overlay && resolve(homedir(),'Library/Caches/TeamJD/review-landing-redesign.json'))
-  check(receipt, 'missing review handoff. Refresh Notion and pin this candidate before review')
-  const handoff = JSON.parse(readFileSync(receipt,'utf8'))
-  verify(found,handoff[route])
-  if (overlay || process.env.TEAMJD_HANDOFF) validateScope(handoff,route)
-  else check(Date.now()>=handoff.time && Date.now()-handoff.time<3600000, 'refresh expired source pin')
+  const receipt = process.env.TEAMJD_HANDOFF
+  if (receipt) {
+    const handoff = JSON.parse(readFileSync(receipt,'utf8'))
+    verify(found,handoff[route])
+    validateScope(handoff,route)
+  } else {
+    check(!overlay, 'missing review handoff')
+    // Source identity persists only while every pinned field matches. Never cache scope.
+    const pin = JSON.parse(bytes(found.root,'.cache/teamjd-source.json'))
+    verify(found,pin[route])
+  }
   console.log('Local source only. Read the project, delivery and matching change directly in Notion via site/AGENTS.md. Stop on missing access or conflict. Cite live page IDs, statuses and a current acceptance detail.')
   console.log('Review only. No edits, approval, browser proof or deployment implied.')
   console.log('Product candidate (including required local inputs):',JSON.stringify(found))
@@ -127,7 +132,12 @@ function run(route) {
     'Include tap sequence and adjacent regression. Verify before assuming an outstanding defect.')
 }
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  try { run(process.argv[2]) } catch (err) {
+  try {
+    if (process.argv[2] === 'inspect') {
+      // Lead-only comparison output. No mutation and no PASS.
+      console.log(JSON.stringify({home:inspect(here,'home'),results:inspect(here,'results')},null,2))
+    } else run(process.argv[2])
+  } catch (err) {
     console.error('STOP: '+err.message+'. No switching, editing, guessed commands or fallback to main. Report the missing authority.')
     process.exitCode = 2
   }

@@ -15,30 +15,36 @@
   background: var(--graphite-950);
   padding: 0 var(--page-x);
 }
-.svc-open-glow {
-  position: absolute; right: 8%; bottom: -10%; width: min(56vw, 820px); aspect-ratio: 0.85;
-  background: radial-gradient(closest-side, rgba(134, 205, 238, 0.17), transparent 78%);
-  opacity: calc(1 - var(--e));
-  pointer-events: none;
-}
 /* the lights coming up: personal training, the first act, rises from the floor over the stage with its
    heading on it, rather than an empty ice panel (desktop, motion on) */
 @media (min-width: 1025px) {
   :root:not(.is-reduced) .jd-services .svc-open-act + .svc-act { position: relative; z-index: 2; margin-top: -44svh; }
 }
-.svc-open-title {
+.svc-open-head {
   position: absolute; left: var(--page-x); top: clamp(120px, 17svh, 170px); z-index: 1;
-  font-size: clamp(64px, min(7.8vw, 13svh), 124px); line-height: 0.92; max-width: 10ch; color: var(--ink);
   opacity: calc(1 - var(--e) * 1.4);
   transform: translateY(calc(var(--e) * -48px));
 }
-.svc-open-jake {
-  position: absolute; bottom: 0; right: calc(var(--page-x) + 12vw); z-index: 1;
-  height: min(94svh, 900px); width: auto;
-  filter: grayscale(1) contrast(1.1) brightness(1.04);
-  transform: translateY(calc(var(--e) * -6%)) scale(calc(1 - var(--e) * 0.05));
-  transform-origin: 50% 100%;
-  pointer-events: none; user-select: none;
+.svc-open-title { font-size: clamp(64px, min(7.8vw, 13svh), 124px); line-height: 0.92; max-width: 10ch; color: var(--ink); }
+.svc-open-head .svc-open-sub { margin: 0; padding-top: clamp(24px, 3.5svh, 40px); max-width: 34ch; font-size: clamp(18px, 1.45vw, 22px); line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
+.svc-open-pics {
+  /* the path's two ends stand the full height of the screen on the right: the first session above, show
+     day below, so the headline reads straight across into them */
+  position: absolute; top: 68px; right: 0; bottom: 0; width: 46%;
+  display: grid; grid-template-rows: 1fr 1fr; gap: 6px;
+  opacity: calc(1 - var(--e) * 0.6);
+}
+.svc-open-pic { position: relative; margin: 0; overflow: hidden; }
+.svc-open-pic img {
+  display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%;
+  filter: grayscale(1) contrast(1.06) brightness(0.92);
+  transform: none;
+}
+.svc-open-pic:first-child img { object-position: 50% 0; }
+.svc-open-pic + .svc-open-pic img { object-position: 85% 0; }
+.svc-open-pics::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, var(--graphite-950), rgba(12, 14, 16, 0) 26%);
 }
 .svc-open-start {
   position: absolute; left: var(--page-x); bottom: clamp(48px, 9svh, 100px); z-index: 1;
@@ -67,9 +73,6 @@
 }
 .svc-act-head { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; border-bottom: 1px solid var(--rule); padding-bottom: 28px; }
 .svc-act-head h2 { font-size: var(--text-display); line-height: 0.92; }
-.svc-act-price { margin: 8px 0 -8px; display: grid; gap: 6px; }
-.svc-act-price b { font-family: var(--face-display); font-weight: 400; font-size: clamp(24px, 2.2vw, 34px); letter-spacing: -0.01em; color: var(--ink); }
-.svc-act-price span { font-size: 14px; color: var(--ink-2); }
 
 .svc-act-pic { margin: 0; grid-column: 1 / 6; grid-row: 2; align-self: start; }
 .svc-act--right .svc-act-pic { grid-column: 8 / 13; }
@@ -77,20 +80,23 @@
 .svc-act-pic .jd-pic { position: absolute; inset: 0; overflow: hidden; }
 .svc-act-pic .jd-pic img { width: 100%; height: 100%; object-fit: cover; } /* colour: monochrome is for a page's first and last sections only */
 
-.svc-act-body { grid-column: 7 / 13; grid-row: 2; display: grid; gap: 28px; align-content: start; }
+.svc-act-body { grid-column: 7 / 13; grid-row: 2; display: flex; flex-direction: column; justify-content: flex-start; gap: clamp(32px, 4vw, 56px); align-self: center; }
+/* with proof, the body spans the photo's height: the line at the top, the results, the action at the foot */
+.svc-act-body:has(.svc-act-proof) { justify-content: space-between; align-self: stretch; }
 .svc-act--right .svc-act-body { grid-column: 1 / 7; }
-.svc-act-line { margin: 0; font-size: clamp(26px, 2.4vw, 36px); line-height: 1.12; letter-spacing: -0.015em; color: var(--ink); max-width: 24ch; }
-.svc-act-lede { margin: 0; font-size: 18px; line-height: 1.6; color: var(--ink-2); max-width: 36em; }
-.svc-act-facts { margin: 0; display: flex; flex-wrap: wrap; gap: 12px 40px; padding: 18px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
-.svc-act-facts dt { font-size: 13px; color: var(--ink-2); }
-.svc-act-facts dd { margin: 4px 0 0; font-size: 16px; font-weight: 600; color: var(--ink); }
-.svc-act-lists { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
-.svc-act-lists h3 { margin: 0 0 12px; font-size: 15px; font-weight: 600; color: var(--ink); }
-.svc-act-lists ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
-.svc-act-lists li { font-size: 15px; line-height: 1.5; color: var(--ink-2); padding-left: 18px; position: relative; }
-.svc-act-lists li::before { content: ''; position: absolute; left: 0; top: 0.7em; width: 8px; height: 1px; background: var(--accent-2-deep); }
-.svc-act[data-tone='dark'] .svc-act-lists li::before { background: var(--accent-soft); }
-.svc-act-actions { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; margin-top: 8px; }
+.svc-act-line { margin: 0; font-size: clamp(28px, 2.8vw, 44px); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); max-width: 20ch; text-wrap: pretty; }
+/* proof: this service's own clients, whole photos in one row, each opening its story */
+.svc-proof { list-style: none; margin: 0; padding: 0; display: flex; gap: 16px; align-items: flex-start; }
+.svc-proof li { flex: 0 0 auto; min-width: 0; }
+.svc-proof-tile { display: grid; gap: 10px; color: var(--ink); text-decoration: none; }
+.svc-proof-pic { display: block; height: clamp(160px, 16vw, 260px); overflow: hidden; background: rgba(12, 14, 16, 0.08); }
+.svc-proof-pic img { display: block; height: 100%; width: 100%; object-fit: contain; transition: transform 700ms var(--ease); }
+.svc-proof-cap { font-size: 14px; line-height: 1.4; color: var(--ink-2); overflow-wrap: anywhere; transition: color 300ms var(--ease); }
+.svc-proof-tile:hover .svc-proof-pic img { transform: scale(1.04); }
+.svc-proof-tile:hover .svc-proof-cap { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.svc-proof-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
+.svc-act[data-tone='light'] .svc-proof-tile:focus-visible { outline-color: var(--accent-deep); }
+.svc-act-actions { display: flex; align-items: center; gap: 16px 24px; flex-wrap: wrap; }
 .svc-act-actions .jd-link { color: var(--ink); }
 .svc-act[data-tone='light'] .jd-cta:focus-visible { outline-color: var(--accent-deep); }
 
@@ -98,21 +104,24 @@
 .jd-home .svc-act--online-coaching[data-tone] { --ink-2: #33444c; --rule: #9fb4c0; }
 
 /* the end of the path: one line for anyone still unsure */
-.svc-act-close { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 32px; margin-top: clamp(40px, 6vw, 96px); padding-top: 40px; border-top: 1px solid var(--rule); }
-.svc-act-close p { margin: 0; font-size: var(--text-h2); line-height: 0.95; color: var(--ink); }
+.jd-home .svc-close[data-tone] { background: var(--graphite-950); display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; padding: clamp(80px, 8vw, 120px) var(--page-x); }
+.svc-close p { margin: 0; color: var(--ink); }
 
 /* ---------------------------------------------------------------- until the tablet and phone pass: stacked */
 @media (max-width: 1024px) {
   .jd-home .act.svc-open-act { height: auto; }
   .jd-home .act > .svc-open { position: relative; height: auto; display: grid; gap: 32px; padding-top: 112px; padding-bottom: 48px; --e: 0; }
-  .svc-open-glow { display: none; }
-  .svc-open-title, .svc-open-jake, .svc-open-start { position: relative; left: auto; right: auto; top: auto; bottom: auto; transform: none; opacity: 1; }
-  .svc-open-jake { height: 56svh; justify-self: center; }
+  .svc-act-line { max-width: 30ch; }
+  .svc-act--competition-prep .svc-act-pic .jd-pic img { opacity: 1; }
+  .svc-open-head, .svc-open-pics, .svc-open-start { position: relative; left: auto; right: auto; top: auto; bottom: auto; transform: none; opacity: 1; }
+  .svc-open-pics { width: auto; margin: 0 calc(var(--page-x) * -1); opacity: 1; grid-template-rows: none; }
+  .svc-open-pic { aspect-ratio: 16 / 10; }
+  .svc-open-pic img { transform: none; }
+  .svc-open-pics::after { display: none; }
   .svc-open-start { flex-direction: column; align-items: flex-start; }
   .svc-act-head { flex-direction: column; align-items: flex-start; }
   .svc-act-pic, .svc-act--right .svc-act-pic, .svc-act-body, .svc-act--right .svc-act-body { grid-column: 1 / -1; grid-row: auto; }
-  .svc-act-lists { grid-template-columns: 1fr; }
-  .svc-act-close { flex-direction: column; align-items: flex-start; }
+  .jd-home .svc-close[data-tone] { flex-direction: column; align-items: flex-start; }
 }
 
 /* ---------------------------------------------------------------- the stage gets more theatrical as the lights go down */
@@ -125,18 +134,28 @@
   .svc-act--posing-only .svc-act-body, .svc-act--posing-only.svc-act--right .svc-act-body { grid-column: 1 / -1; grid-row: 2; }
   .svc-act--posing-only .svc-act-head h2 { font-size: clamp(64px, 7vw, 112px); }
 
-  /* Competition preparation: show day, full bleed. The podium fills the act behind a dark scrim. */
-  .jd-home .svc-act--competition-prep[data-tone] { position: relative; isolation: isolate; min-height: 100svh; }
-  .svc-act--competition-prep .svc-act-pic, .svc-act--competition-prep.svc-act--right .svc-act-pic { position: absolute; inset: 0; z-index: -1; grid-area: auto; align-self: stretch; justify-self: stretch; }
+  /* Competition preparation: show day, a full-height split mirrored from posing: the stage photo edge to
+     edge on the right, in colour, the act and its clients' results on the left. */
+  .jd-home .svc-act--competition-prep[data-tone] { position: relative; padding-right: calc(44% + var(--composition-gap)); grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .svc-act--competition-prep .svc-act-pic, .svc-act--competition-prep.svc-act--right .svc-act-pic { position: absolute; inset: 0 0 0 auto; width: 44%; grid-area: auto; align-self: stretch; }
   .svc-act--competition-prep .svc-act-pic .jd-framed { aspect-ratio: auto; height: 100%; }
   .svc-act--competition-prep .svc-act-pic .jd-marks { display: none; }
-  .svc-act--competition-prep .svc-act-pic .jd-pic img { opacity: 0.42; object-position: 70% 35%; }
-  .svc-act--competition-prep .svc-act-pic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--graphite-950) 30%, rgba(12, 14, 16, 0.55) 70%, rgba(12, 14, 16, 0.2)); }
-  .svc-act--competition-prep .svc-act-body, .svc-act--competition-prep.svc-act--right .svc-act-body { grid-column: 1 / 8; }
+  .svc-act--competition-prep .svc-act-pic .jd-pic img { object-position: 50% 35%; }
+  .svc-act--competition-prep .svc-act-body, .svc-act--competition-prep.svc-act--right .svc-act-body { grid-column: 1 / -1; grid-row: 2; }
+  .svc-act--competition-prep .svc-act-head h2 { font-size: clamp(64px, 6.4vw, 108px); }
+
+  /* Online coaching: no single photo. Its clients' results are the act's picture, large, across the
+     full width under the line, because the check-ins are what online coaching looks like. */
+  .svc-act--online-coaching .svc-act-body, .svc-act--online-coaching.svc-act--right .svc-act-body { grid-column: 1 / -1; grid-row: 2; }
 }
 /* the end of the path at image scale */
-.svc-act-close p { font-size: var(--text-display); line-height: 0.92; max-width: 13ch; }
+.svc-close p { font-size: var(--text-display); line-height: 0.92; max-width: 13ch; }
+.svc-close .jd-cta { flex: none; }
 @media (max-width: 1024px) {
   .svc-act-head h2 { font-size: clamp(40px, 11vw, 96px); overflow-wrap: anywhere; }
-  .svc-act-close p { font-size: clamp(40px, 11vw, 96px); }
+  .svc-close p { font-size: clamp(40px, 11vw, 96px); }
+}
+@media (max-width: 760px) {
+  .svc-act-actions { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .svc-act-more { margin-left: 0; }
 }

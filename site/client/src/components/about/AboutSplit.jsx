@@ -1,9 +1,6 @@
 import FindYourFitLink from '../FindYourFitLink'
-// AI portrait of Jake, generated in Flow from three of his real photos, hairline corrected to match
-// them (scene-09-v2; Akhil, 2026-11-27). Log: docs/redesign/explore/about-direction/ledger.md.
-// It may ship only once Jake has approved it (SITE-DIRECTION.md, Photos). If he doesn't, swap back to
-// the real cut-out, ../../assets/about/jake-cutout.webp (800×1035, face at 64% across).
-import jakePortrait from '../../assets/about/jake-portrait-ai.webp'
+// Real photo visibly displayed in the live About biography (18 December 2026).
+const jakePortrait = 'https://jake-site-assets.akhileshboda.com/site-assets/home/jake-hero.webp'
 
 // About's opening (ABOUT-BRIEF.md §5b, locked 2026-11-27): the screen split in two registers.
 // Dark on the left is the stage, light on the right is everyday coaching, and Jake stands on the
@@ -23,7 +20,7 @@ export default function AboutSplit() {
         <img
           className="about-split-jake"
           src={jakePortrait}
-          alt="Jake Dedert, smiling, in a Team JD tee"
+          alt="Jake Dedert posing in a gym"
           width="1217"
           height="1600"
           fetchpriority="high"

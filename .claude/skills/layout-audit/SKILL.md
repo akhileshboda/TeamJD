@@ -7,15 +7,15 @@ argument-hint: "[admin|public|all] [scenario ids] [viewports]"
 # Layout audit
 
 A deterministic DOM-geometry sweep plus screenshots, for the Team JD site in `site/`.
-Use it as the first pass of any UI QA, then confirm each finding by looking at the
-screenshot before reporting it.
+Use only for layout measurements. Start with the [project route](../../../site/AGENTS.md)
+and its verified scratch preview. The matching interaction and an adjacent regression
+still need real browser actions. Confirm each finding visually against the
+[design sources](../../../site/docs/design-system/SOURCES.md).
 
 ## 1. Start the sandbox (never the real data)
 
-```bash
-cd site && bash tools/ui-audit/serve.sh            # builds the client, serves on :3100
-SKIP_BUILD=1 bash tools/ui-audit/serve.sh          # reuse the last build
-```
+Follow the project route for the server command. Use the same free port for the
+audit with `--base http://localhost:3100` (replace 3100 if needed).
 
 `serve.sh` runs the built app with sign-in bypassed, asset sync off, blank R2/Dropbox/Resend
 credentials, and scratch data in `site/data/ui-audit/` (gitignored). It seeds ~120 days of fake
@@ -23,17 +23,19 @@ visits on first run (`node tools/ui-audit/seed-analytics.js` re-seeds). Do not p
 `npm run dev` with a real `.env`: that `.env` can reach real storage (R2 and Dropbox).
 Rebuild (`serve.sh` without `SKIP_BUILD`) after any CSS/JSX change you want to measure.
 
-Public photos and videos come from R2/Dropbox, so they are missing in the sandbox. Judge
-media frames by their reserved boxes, not by the image.
+The sandbox enables `ASSET_REDIRECT_FROM_MANIFEST`. Built-in photos can load
+from public copies. Record broken assets separately from geometry findings.
+Only photos verified directly on Jake’s live site qualify for selection. Follow
+the design sources above for evidence and permissions.
 
 ## 2. Run the sweep
 
 ```bash
 cd site
-node tools/ui-audit/layout-audit.mjs --set admin                       # whole dashboard
-node tools/ui-audit/layout-audit.mjs --only admin-home,admin-faqs --viewports phone,wide
-node tools/ui-audit/layout-audit.mjs --set public
-node tools/ui-audit/report.mjs data/ui-audit/runs/<stamp>              # merge + dedupe → findings.md
+node tools/ui-audit/layout-audit.mjs --base http://localhost:3100 --expect-build dist/index.html --set admin                       # whole dashboard
+node tools/ui-audit/layout-audit.mjs --base http://localhost:3100 --expect-build dist/index.html --only admin-home,admin-faqs --viewports phone,wide
+node tools/ui-audit/layout-audit.mjs --base http://localhost:3100 --expect-build dist/index.html --set public
+node tools/ui-audit/report.mjs data/ui-audit/runs/REPLACE_WITH_RUN_ID              # merge + dedupe → findings.md
 ```
 
 Scenarios live in `site/tools/ui-audit/scenarios.mjs`: routes, mocked empty/loading/error
@@ -79,7 +81,7 @@ positives. Things the geometry can't see (stats floating mid-card, text blocks c
 their panel, hierarchy, icon/label baselines) come from a visual pass with the Playwright MCP
 browser or the screenshots.
 
-Follow-up passes: `/impeccable audit <target>` / `/impeccable polish` (design quality; never
+Optional only on request: `/impeccable audit <target>` / `/impeccable polish` (design quality; never
 `live` or `generate`) and `/web-design-guidelines <files>` (code review against Vercel's rules).
 
 ## 5. Lock fixes in

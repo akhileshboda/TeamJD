@@ -1,57 +1,38 @@
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
-import FindYourFitLink from '../components/FindYourFitLink'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { useNavTone } from '../hooks/useNavTone'
 import { useSettings } from '../hooks/useSettings'
+import '../styles/home.css'
+import '../styles/legal.css'
 
+// A link that leads nowhere, in the site's darkest register: the line at display scale, the way home and
+// the site's main paths as rows (the nav carries the one button). The server answers unknown addresses with public/404.html, the same
+// page without the app; this one shows when a visitor moves to a missing page inside the site.
 export default function NotFound() {
+  usePageMeta({ title: 'Page not found', noindex: true })
+  const rootRef = useRef(null)
   const { contact } = useSettings()
-  usePageMeta({ title: 'Page Not Found', noindex: true })
+  useNavTone(rootRef)
   return (
-    <section className="not-found-page" aria-labelledby="not-found-heading">
-      <div className="not-found-bg" aria-hidden="true" />
-      <div className="container not-found-inner">
-        <div className="not-found-copy">
-          <img
-            className="not-found-logo"
-            src="/assets/branding/team-jd-logo.png"
-            alt="Team JD Jake Dedert"
-            decoding="async"
-          />
-          <p className="eyebrow">404 / Page Not Found</p>
-          <h1 id="not-found-heading">This Page Missed Its Set.</h1>
-          <p className="not-found-lede">
-            The link may have moved, or the page you were looking for no longer exists.
-            Head back to Team JD and we&apos;ll get you on the right track.
-          </p>
-          <div className="not-found-actions" aria-label="Recovery links">
-            <Link to="/" className="btn btn-primary">
-              Back Home
-            </Link>
-            <Link to="/services" className="btn btn-secondary">
-              View Services
-            </Link>
-          </div>
-        </div>
-
-        <div className="not-found-panel" aria-label="Quick links">
-          <p className="not-found-panel-kicker">Still looking?</p>
-          <ul className="not-found-links" role="list">
-            <li>
-              <Link to="/contact">Book or send Jake a message</Link>
-            </li>
-            <li>
-              <FindYourFitLink>Find the right coaching path</FindYourFitLink>
-            </li>
-            {contact.instagramUrl && (
-              <li>
-                <a href={contact.instagramUrl} target="_blank" rel="noopener noreferrer">
-                  Check Team JD on Instagram
-                </a>
-              </li>
-            )}
+    <div className="jd-home" ref={rootRef}>
+      <section className="lost" data-tone="dark" aria-labelledby="not-found-heading">
+        <h1 id="not-found-heading" className="jd-display">This page missed <em>its set.</em></h1>
+        <div className="lost-act">
+          <p>The link may be old, or the address has a typo. Start again from the <Link className="jd-link" to="/">home page</Link>.</p>
+          <ul className="lost-paths" aria-label="Main pages">
+            <li><Link to="/services">Services<span aria-hidden="true" className="jd-arrow" /></Link></li>
+            <li><Link to="/results">Results<span aria-hidden="true" className="jd-arrow" /></Link></li>
+            <li><Link to="/contact">Contact Jake<span aria-hidden="true" className="jd-arrow" /></Link></li>
+            {contact.instagramUrl ? (
+              <li><a href={contact.instagramUrl} target="_blank" rel="noopener noreferrer">Instagram<span aria-hidden="true" className="jd-arrow" /></a></li>
+            ) : null}
+            {contact.facebookUrl ? (
+              <li><a href={contact.facebookUrl} target="_blank" rel="noopener noreferrer">Facebook<span aria-hidden="true" className="jd-arrow" /></a></li>
+            ) : null}
           </ul>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   )
 }

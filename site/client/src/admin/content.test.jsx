@@ -1,15 +1,17 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import CollectionList from './components/CollectionList'
 import RecordEditor from './components/RecordEditor'
 import { TextField } from './components/fields'
 import { ToastProvider } from './components/Toasts'
+import * as phoneViewport from '../hooks/usePhone'
 
 const json = (body, status = 200) => Promise.resolve(new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } }))
 
 afterEach(() => {
   cleanup()
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
 
@@ -45,12 +47,11 @@ describe('collection list', () => {
     expect(await screen.findByRole('link', { name: 'Alpha' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Bravo' })).not.toBeInTheDocument()
 
-    const status = screen.getByLabelText('Status')
-    expect([...status.options].map((option) => option.text)).toEqual(['Any status', 'Live', 'Offline', 'Unpublished changes'])
-    fireEvent.change(status, { target: { value: 'changes' } })
+    expect(screen.getByRole('button', { name: /Off the site/ })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Unpublished changes/ }))
     expect(screen.queryByRole('link', { name: 'Alpha' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Charlie' })).toBeInTheDocument()
-    fireEvent.change(status, { target: { value: 'live' } })
+    fireEvent.click(screen.getByRole('button', { name: /^Live/ }))
     expect(screen.getByRole('link', { name: 'Alpha' })).toBeInTheDocument()
 
     fireEvent.change(screen.getByLabelText('Search things'), { target: { value: 'zzz' } })
@@ -60,14 +61,15 @@ describe('collection list', () => {
   it('offers only the bulk actions that apply, each named the same as everywhere else', async () => {
     vi.stubGlobal('fetch', vi.fn(() => json({ items: rows })))
     renderList()
-    const bar = () => within(screen.getByRole('region', { name: 'Selected items' }))
+    const bar = () => within(screen.getByRole('region', { name: 'Selected things' }))
     const labels = () => bar().getAllByRole('button').map((button) => button.textContent)
-    fireEvent.click(await screen.findByLabelText('Select Bravo'))
-    expect(labels()).toEqual(['Go live', 'Delete', 'Clear'])
-    fireEvent.click(screen.getByLabelText('Select Charlie'))
-    expect(labels()).toEqual(['Go live (1)', 'Publish changes (1)', 'Take offline (1)', 'Delete', 'Clear'])
+    fireEvent.click(await screen.findByRole('button', { name: 'Select' }))
     fireEvent.click(screen.getByLabelText('Select Bravo'))
-    expect(labels()).toEqual(['Publish changes', 'Take offline', 'Delete', 'Clear'])
+    expect(labels()).toEqual(['Select all 3', 'Go live', 'Delete', 'Done'])
+    fireEvent.click(screen.getByLabelText('Select Charlie'))
+    expect(labels()).toEqual(['Select all 3', 'Go live (1)', 'Publish changes (1)', 'Take offline (1)', 'Delete', 'Done'])
+    fireEvent.click(screen.getByLabelText('Select Bravo'))
+    expect(labels()).toEqual(['Select all 3', 'Publish changes', 'Take offline', 'Delete', 'Done'])
   })
 
   it('sends each bulk action only the rows it applies to, and reports what could not change', async () => {
@@ -80,8 +82,9 @@ describe('collection list', () => {
       return json({ items: rows })
     }))
     renderList()
-    fireEvent.click(await screen.findByRole('checkbox', { name: 'Select all' }))
-    fireEvent.click(within(screen.getByRole('region', { name: 'Selected items' })).getByRole('button', { name: 'Go live (1)' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Select' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Select all 3' }))
+    fireEvent.click(within(screen.getByRole('region', { name: 'Selected things' })).getByRole('button', { name: 'Go live (1)' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('1 could not change: Bravo (Add a caption.)')
     expect(bulk).toEqual([{ action: 'publish', ids: ['b'] }])
   })
@@ -89,7 +92,8 @@ describe('collection list', () => {
   it('asks before taking items offline or deleting them', async () => {
     vi.stubGlobal('fetch', vi.fn(() => json({ items: rows })))
     renderList()
-    fireEvent.click(await screen.findByLabelText('Select Alpha'))
+    fireEvent.click(await screen.findByRole('button', { name: 'Select' }))
+    fireEvent.click(screen.getByLabelText('Select Alpha'))
     fireEvent.click(screen.getByLabelText('Select Charlie'))
     fireEvent.click(screen.getByRole('button', { name: 'Take offline' }))
     expect(screen.getByRole('alertdialog', { name: 'Take 2 things offline?' })).toBeInTheDocument()
@@ -98,15 +102,15 @@ describe('collection list', () => {
     expect(screen.getByRole('alertdialog', { name: 'Delete 2 things?' })).toBeInTheDocument()
   })
 
-  it('labels every column, and selects all from the header', async () => {
+  it('shows a plain list and exposes selection only after Select', async () => {
     vi.stubGlobal('fetch', vi.fn(() => json({ items: rows })))
     renderList()
-    const table = await screen.findByRole('table', { name: 'Things' })
-    const headers = within(table).getAllByRole('columnheader').map((cell) => cell.textContent)
-    expect(headers).toEqual(['', 'Thing', 'Live', 'Changes', 'Updated'])
-    fireEvent.click(within(table).getByRole('checkbox', { name: 'Select all' }))
-    expect(within(screen.getByRole('region', { name: 'Selected items' })).getByText('3')).toBeInTheDocument()
-    const charlie = within(table).getByRole('link', { name: 'Charlie' }).closest('[role="row"]')
+    const list = await screen.findByRole('list', { name: 'Things' })
+    expect(within(list).queryByRole('checkbox')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Select' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Select all 3' }))
+    expect(within(list).getAllByRole('checkbox', { checked: true })).toHaveLength(3)
+    const charlie = within(list).getByRole('link', { name: 'Charlie' }).closest('li')
     expect(within(charlie).getByText('Unpublished changes')).toBeInTheDocument()
   })
 
@@ -152,7 +156,7 @@ describe('collection list', () => {
     expect(await screen.findByRole('link', { name: 'Alpha' })).toBeInTheDocument()
     expect(screen.queryByRole('switch')).not.toBeInTheDocument()
     expect(screen.queryByRole('columnheader', { name: 'Live' })).not.toBeInTheDocument()
-    expect([...screen.getByLabelText('Status').options].map((option) => option.text)).toEqual(['Any status', 'Unpublished changes'])
+    expect(screen.getByRole('button', { name: /Unpublished changes/ })).toBeInTheDocument()
   })
 })
 
@@ -180,6 +184,10 @@ function editorServer({ publishFails = false, start = liveRecord } = {}) {
     if (url.endsWith('/unpublish')) {
       rev += 1
       return json({ ...record, rev, status: 'hidden', published: null })
+    }
+    if (url.endsWith('/discard')) {
+      rev += 1
+      return json({ ...record, rev, status: 'published', draft: record.published })
     }
     return json(record)
   })
@@ -211,42 +219,100 @@ function renderEditor({ state } = {}) {
 }
 
 describe('record editor', () => {
+  it('keeps a delayed save from changing the next record’s revision', async () => {
+    const first = { ...liveRecord, id: 'a', rev: 3 }
+    const second = { ...liveRecord, id: 'b', rev: 11, draft: { caption: 'Second caption' } }
+    let finishFirst
+    const saveFirst = new Promise((resolve) => { finishFirst = resolve })
+    const fetchMock = vi.fn((url, { method, body } = {}) => {
+      if (url.endsWith('/preview')) return json({})
+      const record = url.endsWith('/a') ? first : second
+      if (method !== 'PUT') return json(record)
+      if (record === first) return saveFirst
+      return json({ ...second, rev: 12, draft: JSON.parse(body).draft })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const editor = (id) => (
+      <MemoryRouter>
+        <ToastProvider>
+          <RecordEditor collection="things" id={id} backTo="/admin/things" backLabel="Things" noun="thing"
+            titleOf={(draft) => draft.caption}
+            renderFields={({ draft, update }) => (
+              <TextField label="Caption" value={draft.caption} onChange={(caption) => update({ caption })} />
+            )} />
+        </ToastProvider>
+      </MemoryRouter>
+    )
+    const { rerender } = render(editor('a'))
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Caption' }), { target: { value: 'First edit' } })
+    const findSave = (id) => fetchMock.mock.calls.find(([url, options]) => url.endsWith(`/${id}`) && options?.method === 'PUT')
+    await waitFor(() => expect(findSave('a')).toBeDefined(), { timeout: 2500 })
+    rerender(editor('b'))
+    await screen.findByDisplayValue('Second caption')
+    await act(async () => finishFirst(await json({ ...first, rev: 4, draft: { caption: 'First edit' } })))
+    fireEvent.change(screen.getByRole('textbox', { name: 'Caption' }), { target: { value: 'Second edit' } })
+    await waitFor(() => expect(findSave('b')).toBeDefined(), { timeout: 2500 })
+    expect(JSON.parse(findSave('b')[1].body)).toEqual({ draft: { caption: 'Second edit' }, rev: 11 })
+  })
+
+  it('offers one phone discard action outside the desktop publishing controls', async () => {
+    vi.spyOn(phoneViewport, 'usePhone').mockReturnValue(true)
+    const { fetchMock, calls } = editorServer({
+      start: { ...liveRecord, status: 'changed', draft: { caption: 'Saved draft' } },
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    renderEditor()
+    const discard = await screen.findByRole('button', { name: 'Discard changes' })
+    expect(within(screen.getByRole('region', { name: 'Publishing' })).queryByRole('button', { name: 'Discard changes' }))
+      .not.toBeInTheDocument()
+
+    fireEvent.click(discard)
+    const dialog = screen.getByRole('alertdialog', { name: 'Discard your changes?' })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    expect(screen.getByLabelText('Caption')).toHaveValue('Saved draft')
+    expect(calls.some(([, url]) => url.endsWith('/discard'))).toBe(false)
+
+    fireEvent.click(discard)
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Discard changes' }))
+    await waitFor(() => expect(screen.getByLabelText('Caption')).toHaveValue('Live caption'))
+    expect(calls.filter(([, url]) => url.endsWith('/discard'))).toEqual([
+      ['POST', '/api/admin/collections/things/a/discard', { rev: 3 }],
+    ])
+    expect(screen.queryByRole('button', { name: 'Discard changes' })).not.toBeInTheDocument()
+  })
+
   it('autosaves edits as a draft with the current revision, then publishes', async () => {
     const { fetchMock, calls } = editorServer()
     vi.stubGlobal('fetch', fetchMock)
     renderEditor()
     const field = await screen.findByLabelText('Caption')
-    // The switch already says Live, so the status beside it does not repeat the word.
-    expect(screen.getByText('Up to date.')).toBeInTheDocument()
-    expect(screen.getByText('Shows on the Things page and the Home page.')).toBeInTheDocument()
-    // Publish changes is always there, off until something is waiting.
-    expect(screen.getByRole('button', { name: 'Publish changes' })).toBeDisabled()
+    // One status line under the title, and one Publish button, off until something is waiting.
+    expect(screen.getByText('Live on the Things page and the Home page')).toBeInTheDocument()
+    expect(screen.getByText('Everything is published')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
 
     fireEvent.change(field, { target: { value: 'New caption' } })
-    expect(screen.getByText('Has unpublished changes.')).toBeInTheDocument()
-    expect(screen.getByText('Unpublished changes')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Publish changes' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Discard changes' })).toBeInTheDocument()
     await waitFor(() => expect(calls.some(([method]) => method === 'PUT')).toBe(true), { timeout: 3000 })
     const put = calls.find(([method]) => method === 'PUT')
     expect(put[2]).toEqual({ draft: { caption: 'New caption' }, rev: 3 })
-    await screen.findByText(/^Saved/)
+    await screen.findByText('Changes not published yet')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Publish changes' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Publish' }))
     expect(await screen.findByText('Changes published. They are live now.')).toBeInTheDocument()
   })
 
-  it('takes the item offline and back live with the Live switch', async () => {
+  it('takes the item off the site and puts it back with the one button', async () => {
     const { fetchMock, calls } = editorServer()
     vi.stubGlobal('fetch', fetchMock)
     renderEditor()
-    const live = await screen.findByRole('switch', { name: 'Live' })
-    expect(live).toHaveAttribute('aria-checked', 'true')
-    fireEvent.click(live)
+    fireEvent.click(await screen.findByRole('button', { name: 'Take off the site' }))
     expect(await screen.findByText(/^Offline now\. Your edits are kept/)).toBeInTheDocument()
-    expect(live).toHaveAttribute('aria-checked', 'false')
-    expect(screen.getByText('Switch on Live to show it on the Things page and the Home page.')).toBeInTheDocument()
+    expect(screen.getByText('Off the site. Nobody sees it until you put it on.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Take off the site' })).not.toBeInTheDocument()
 
-    fireEvent.click(live)
+    fireEvent.click(screen.getByRole('button', { name: 'Put on the site' }))
     expect(await screen.findByText('Live now.')).toBeInTheDocument()
     expect(calls.filter(([method]) => method === 'POST').map(([, url]) => url.split('/').pop())).toEqual(['unpublish', 'publish'])
   })
@@ -255,12 +321,11 @@ describe('record editor', () => {
     const { fetchMock } = editorServer({ start: draftRecord, publishFails: true })
     vi.stubGlobal('fetch', fetchMock)
     renderEditor()
-    const live = await screen.findByRole('switch', { name: 'Live' })
-    expect(screen.getByText('Offline.')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Publish changes' })).toBeDisabled()
-    fireEvent.click(live)
+    const put = await screen.findByRole('button', { name: 'Put on the site' })
+    expect(screen.getByText('Off the site. Nobody sees it until you put it on.')).toBeInTheDocument()
+    fireEvent.click(put)
     expect(await screen.findByRole('alert')).toHaveTextContent('Some fields need attention')
-    expect(live).toHaveAttribute('aria-checked', 'false')
+    expect(screen.getByRole('button', { name: 'Put on the site' })).toBeInTheDocument()
     await waitFor(() => expect(screen.getByLabelText('Caption')).toHaveFocus())
   })
 
@@ -276,8 +341,16 @@ describe('record editor', () => {
     vi.stubGlobal('fetch', fetchMock)
     renderEditor()
     fireEvent.change(await screen.findByLabelText('Caption'), { target: { value: '' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Publish changes' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Publish' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Some fields need attention')
     expect(screen.getByText('Add a short caption.')).toBeInTheDocument()
+  })
+
+  it('marks only optional fields, never required ones', async () => {
+    vi.stubGlobal('fetch', editorServer().fetchMock)
+    renderEditor()
+    await screen.findByLabelText('Caption')
+    expect(screen.getByText('optional')).toBeInTheDocument()
+    expect(screen.queryByText('Required')).not.toBeInTheDocument()
   })
 })

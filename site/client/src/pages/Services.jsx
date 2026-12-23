@@ -17,10 +17,11 @@ export default function Services() {
   useKit(rootRef)
   useNavTone(rootRef)
   const { data: services } = useContent('services')
+  const { data: results } = useContent('results')
   return (
     <div className="jd-home jd-services" ref={rootRef}>
       <ServicesOpening />
-      <ServiceActs services={services || []} />
+      <ServiceActs services={services || []} results={results || []} />
     </div>
   )
 }

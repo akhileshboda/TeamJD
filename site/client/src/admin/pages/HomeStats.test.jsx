@@ -81,8 +81,8 @@ describe('stat helpers', () => {
   })
 
   it('describes change against the period before', () => {
-    expect(changeLabel(12, 10)).toEqual({ tone: 'up', text: 'Up 20% on the period before' })
-    expect(changeLabel(5, 10)).toEqual({ tone: 'down', text: 'Down 50% on the period before' })
+    expect(changeLabel(12, 10)).toEqual({ tone: 'neutral', text: 'Up 20% on the period before' })
+    expect(changeLabel(5, 10)).toEqual({ tone: 'neutral', text: 'Down 50% on the period before' })
     expect(changeLabel(10, 10).tone).toBe('neutral')
     expect(changeLabel(3, 0).text).toBe('No visits in the period before')
     expect(changeLabel(0, 0)).toBeNull()

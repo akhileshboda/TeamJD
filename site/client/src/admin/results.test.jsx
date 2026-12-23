@@ -56,11 +56,12 @@ afterEach(() => {
 })
 
 describe('result editor', () => {
-  it('marks the fields a result needs before it can go live', async () => {
+  it('marks only the optional fields, and tells screen readers which are needed', async () => {
     vi.stubGlobal('fetch', server().fetchMock)
     renderResult()
-    const photo = (await screen.findByRole('heading', { name: /^Photo/ })).closest('section')
-    expect(within(photo).getAllByText('Required').length).toBeGreaterThan(0)
+    await screen.findByRole('heading', { name: /^Photo/ })
+    expect(screen.queryByText('Required')).not.toBeInTheDocument()
+    expect(screen.getAllByText('optional').length).toBeGreaterThan(0)
     expect(screen.getByLabelText(/^Caption/)).toHaveAttribute('aria-required', 'true')
     expect(screen.getByLabelText(/^Headline/)).not.toHaveAttribute('aria-required')
   })
@@ -85,9 +86,9 @@ describe('result editor', () => {
     const { fetchMock } = server()
     vi.stubGlobal('fetch', fetchMock)
     renderResult()
-    expect(await screen.findByText('Shows on the Results page, the Home page gallery and the About page.')).toBeInTheDocument()
+    expect(await screen.findByText(/^Live on the Results page, the Home page gallery and the About page/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('switch', { name: /Feature on the About page/ }))
-    expect(screen.getByText('Shows on the Results page and the Home page gallery.')).toBeInTheDocument()
+    expect(screen.getByText(/^Live on the Results page and the Home page gallery$/)).toBeInTheDocument()
     expect(screen.queryByRole('radio', { name: /Representative image/ })).not.toBeInTheDocument()
   })
 

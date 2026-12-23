@@ -1,9 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react'
-import { useAssets } from '../hooks/useAssets'
+import { useAssets, useMedia } from '../hooks/useAssets'
 import { useContent } from '../hooks/useContent'
 import FindYourFitLink from './FindYourFitLink'
+import { PATH } from './service/path'
+import { spotPhoto } from './service/photos'
 /* R2 logo-hover reframed to the same canvas/content box as R2 logo (no size jump on swap) */
 import logoHoverNav from '../assets/logo-hover-nav.webp'
 import '../styles/nav-glass.css'
@@ -38,10 +40,23 @@ export default function Nav() {
   const servicesMenuId = useId()
   const servicesItemRef = useRef(null)
   const resolveAsset = useAssets()
+  const media = useMedia()
   const shouldReduce = useReducedMotion()
   const location = useLocation()
   const { data: servicesData } = useContent('services')
-  const services = servicesData || FALLBACK_SERVICES
+  // The four services in the path's order (everyday first, the stage last), named as on each service
+  // page's path bar. A service hidden in the CMS drops out.
+  const services = PATH.map((step) => {
+    const service = (servicesData || FALLBACK_SERVICES).find((s) => s.id === step.id)
+    return service ? { ...service, label: step.short, tone: step.tones[0], where: step.where } : null
+  }).filter(Boolean)
+
+  // The service on the menu's stage: the one pointed at, otherwise the page you're on, otherwise the first.
+  const [stageId, setStageId] = useState(null)
+  const stage = services.find((s) => s.id === stageId)
+    || services.find((s) => location.pathname === `/services/${s.slug}`)
+    || services[0]
+  useEffect(() => { if (!servicesOpen) setStageId(null) }, [servicesOpen])
 
   const isServicesRoute =
     location.pathname === '/services' || location.pathname.startsWith('/services/')
@@ -155,25 +170,47 @@ export default function Nav() {
                   aria-label="Services menu"
                   hidden={!servicesOpen}
                 >
-                  <ul className="nav-dropdown-list" role="list">
-                    {services.map((service) => (
-                      <li key={service.id || service.slug}>
-                        <Link
-                          to={`/services/${service.slug}`}
-                          className={
-                            location.pathname === `/services/${service.slug}`
-                              ? 'is-current'
-                              : undefined
-                          }
-                        >
-                          {service.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                  <Link to="/services" className="nav-dropdown-footer">
-                    View all services <span aria-hidden="true">→</span>
-                  </Link>
+                  {/* a stage (2026-11-29, after four rejected rounds of lists and cards): the whole panel is the
+                      service's photo, its name set large over it, and an index of the four along the foot. Pointing
+                      at a name changes the stage; the stage itself opens that service. */}
+                  <div className="nav-stage" onMouseLeave={() => setStageId(null)}>
+                    <div className="nav-stage-top">
+                      <Link to="/services" className="nav-dropdown-footer">All services <span className="nav-dropdown-go" aria-hidden="true" /></Link>
+                      <FindYourFitLink className="nav-menu-fit">Not sure which? <u>Find Your Fit</u></FindYourFitLink>
+                    </div>
+                    {services.map((service) => {
+                      const pic = spotPhoto(media, service, 'banner')
+                      return (
+                        <span key={service.id} className={`nav-stage-pic${stage?.id === service.id ? ' is-on' : ''}`} aria-hidden="true">
+                          {pic ? <img src={pic.src} alt="" loading="lazy" decoding="async" /> : null}
+                        </span>
+                      )
+                    })}
+                    {stage ? (
+                      <Link key={stage.id} to={`/services/${stage.slug}`} className="nav-stage-title" tabIndex={-1} aria-hidden="true">
+                        <span className="nav-stage-name">{stage.label}</span>
+                        <span className="nav-stage-where">{stage.where} <span className="nav-dropdown-go" /></span>
+                      </Link>
+                    ) : null}
+                    <ul className="nav-stage-index" role="list">
+                      {services.map((service) => {
+                        const current = location.pathname === `/services/${service.slug}`
+                        return (
+                          <li key={service.id}>
+                            <Link
+                              to={`/services/${service.slug}`}
+                              className={`${stage?.id === service.id ? 'is-on' : ''}${current ? ' is-current' : ''}`.trim() || undefined}
+                              aria-current={current ? 'page' : undefined}
+                              onMouseEnter={() => setStageId(service.id)}
+                              onFocus={() => setStageId(service.id)}
+                            >
+                              {service.label}
+                            </Link>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  </div>
                 </div>
               </li>
             )
@@ -253,12 +290,13 @@ export default function Nav() {
                             key={service.id || service.slug}
                             to={`/services/${service.slug}`}
                             onClick={closeMobile}
+                            aria-current={location.pathname === `/services/${service.slug}` ? 'page' : undefined}
                           >
-                            {service.name}
+                            {service.label}
                           </Link>
                         ))}
                         <Link to="/services" onClick={closeMobile}>
-                          View all services
+                          All services
                         </Link>
                       </motion.div>
                     )}

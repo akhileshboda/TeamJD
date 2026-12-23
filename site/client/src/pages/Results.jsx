@@ -6,7 +6,6 @@ import ResultsChapter from '../components/results/ResultsChapter'
 import ResultsStage from '../components/results/ResultsStage'
 import ResultsClose from '../components/results/ResultsClose'
 import {
-  libraryCounts,
   readParams,
   serviceFilters,
   visibleResults,
@@ -25,7 +24,7 @@ const LEGACY_KEYS = ['q', 'audience', 'category', 'sort', 'page', 'type']
 
 // Results (docs/redesign/RESULTS-BRIEF.md): a deeper chapter of Home's results strip, in Home's
 // system. The whole CMS library in two chapters: everyday changes in the light, then the lights go
-// down for the stage. A service filter narrows both; tapping a result opens its story.
+// down for the stage. Tapping a result opens its story.
 export default function Results() {
   usePageMeta({ page: 'results' })
   const rootRef = useRef(null)
@@ -40,8 +39,8 @@ export default function Results() {
   const [selectedId, setSelectedId] = useState(() => searchParams.get('view'))
 
   const filters = useMemo(() => serviceFilters(results, services || []), [results, services])
-  const params = readParams(searchParams, filters)
-  const counts = useMemo(() => libraryCounts(results), [results])
+  // No service filter on the page (Akhil, 2026-11-29): an old ?service= or ?category= link shows everything.
+  const params = { ...readParams(searchParams, filters), service: '' }
   const { everyday, stage } = useMemo(
     () => visibleResults(results, params),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -71,14 +70,6 @@ export default function Results() {
     ? (shown.length ? `Showing ${shown.length} ${shown.length === 1 ? 'result' : 'results'} ${legacy.join(' ')}.` : `Nothing ${legacy.join(' ')} yet.`)
     : ''
 
-  const setService = (id) => {
-    const next = new URLSearchParams(searchParams)
-    next.delete('category')
-    next.delete('page')
-    if (id) next.set('service', id)
-    else next.delete('service')
-    setSearchParams(next, { replace: true, preventScrollReset: true })
-  }
   const clearAll = () => {
     const next = new URLSearchParams(searchParams)
     LEGACY_KEYS.concat('service').forEach((key) => next.delete(key))
@@ -107,10 +98,6 @@ export default function Results() {
   return (
     <div className="jd-home jd-results" ref={rootRef}>
       <ResultsOpening
-        counts={counts}
-        filters={filters}
-        active={params.service}
-        onFilter={setService}
         notice={notice}
         onClear={clearAll}
       />

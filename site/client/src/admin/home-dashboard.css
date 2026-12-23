@@ -1,0 +1,618 @@
+/* Home, the site home, built to the approved comp (docs/redesign/approved/cms-home.html).
+   White modules of different sizes on the ice-grey page, 22px radius, one graphite block,
+   client photos, salmon only on the primary action and on gaps. Funnel Display for titles
+   and key numbers at -0.035em; Manrope 500 for UI text. */
+
+.jd-hub {
+  --ink: #0c0e10;
+  --ink2: #56626b;
+  --ink3: #8a959c;
+  --ice: #dbeaf3;
+  --dim: #b8cbd6;
+  --salmon: #fa8072;
+  --teal: #08717e;
+  --line: rgba(12, 14, 16, 0.08);
+  --hatch: repeating-linear-gradient(135deg, rgba(8, 113, 126, 0.55) 0 2px, transparent 2px 7px);
+  color: var(--ink);
+}
+
+.jd-hub-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 6px 18px;
+}
+.jd-admin .jd-hub-title {
+  font: 400 34px/1 var(--jd-face-display);
+  letter-spacing: -0.035em;
+}
+.jd-hub-title:focus {
+  outline: none;
+}
+
+.jd-hub-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.jd-hub-btn:hover {
+  border-color: rgba(12, 14, 16, 0.25);
+}
+.jd-hub-btn--primary {
+  border-color: transparent;
+  background: var(--salmon);
+  color: var(--ink);
+}
+.jd-hub-btn--primary:hover {
+  border-color: transparent;
+  background: var(--cyan-400);
+}
+
+.jd-hub-link {
+  color: var(--ink2);
+  font: 600 13px/1.4 var(--jd-face-text);
+  letter-spacing: 0;
+}
+.jd-hub-link:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.jd-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 14px;
+}
+.jd-hub-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 22px;
+  border-radius: var(--jd-radius-card);
+  background: #fff;
+}
+.jd-admin .jd-hub-card-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font: 600 15px/1.45 var(--jd-face-text);
+  letter-spacing: 0;
+}
+
+/* ── Lead: the one graphite block ──────────────────────────────────── */
+
+.jd-hub-lead {
+  grid-column: span 5;
+  min-height: 330px;
+  padding-right: 46%;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--ice);
+}
+.jd-hub-lead.is-bare {
+  padding-right: 22px;
+}
+.jd-admin .jd-hub-lead .jd-hub-card-title {
+  color: var(--ice);
+}
+.jd-hub-lead > img {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  bottom: 14px;
+  width: calc(44% - 14px);
+  height: calc(100% - 28px);
+  border-radius: 14px;
+  object-fit: cover;
+  object-position: 50% 15%;
+}
+.jd-hub-big {
+  margin: 22px 0 8px;
+  color: #fff;
+  font: 400 112px/0.9 var(--jd-face-display);
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+.jd-hub-say {
+  color: #fff;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+.jd-hub-sub {
+  margin: 8px 0 auto;
+  color: var(--dim);
+  font-size: 13px;
+}
+.jd-hub-lead .jd-hub-btn {
+  align-self: flex-start;
+  margin-top: 18px;
+}
+.jd-hub-lead .jd-hub-btn:focus-visible {
+  outline-color: var(--salmon);
+}
+
+/* ── Last 30 days ──────────────────────────────────────────────────── */
+
+.jd-hub-nums {
+  grid-column: span 7;
+}
+.jd-hub-seg {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 16px;
+}
+.jd-hub-seg > div {
+  padding: 0 20px;
+  border-left: 1px solid var(--line);
+}
+.jd-hub-seg > div:first-child {
+  padding-left: 0;
+  border: 0;
+}
+.jd-hub-n {
+  display: block;
+  /* 76px, picked from 60, 76 and 88 at 1440: it fills the module without competing
+     with the lead's 112px count (CMS-DONE.md). */
+  font: 400 76px/1 var(--jd-face-display);
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+.jd-hub-seg b {
+  display: block;
+  margin-top: 10px;
+  font-weight: 600;
+}
+.jd-hub-seg em {
+  color: var(--ink2);
+  font-size: 13px;
+  font-style: normal;
+}
+.jd-hub-split {
+  display: flex;
+  gap: 3px;
+  height: 16px;
+  margin-top: 22px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.jd-hub-split u {
+  display: block;
+  min-width: 4px;
+  border-radius: 4px;
+  background: var(--hatch), var(--ice);
+}
+.jd-hub-split u:first-child {
+  background: var(--teal);
+}
+.jd-hub-splitkey {
+  display: flex;
+  gap: 3px;
+  margin-top: 8px;
+  color: var(--ink2);
+  font-size: 12.5px;
+}
+.jd-hub-splitkey span {
+  flex: var(--source-count, 0);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.jd-hub-splitkey b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.jd-hub-quiet {
+  margin-top: 14px;
+  color: var(--ink2);
+}
+
+/* ── Akhil is asking (only when he has asked something) ────────────── */
+
+.jd-hub-asks {
+  grid-column: 1 / -1;
+}
+.jd-hub-asks .jd-needs-list {
+  margin-top: 8px;
+}
+
+/* ── Your service pages ────────────────────────────────────────────── */
+
+.jd-admin .jd-hub-h3 {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 14px 6px 0;
+  font: 400 22px/1.25 var(--jd-face-display);
+  letter-spacing: -0.035em;
+}
+.jd-hub-svc {
+  grid-column: span 3;
+  min-height: 300px;
+}
+.jd-admin .jd-hub-svc-name {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 2.3em;
+  padding-right: 10px;
+  font: 400 23px/1.12 var(--jd-face-display);
+  letter-spacing: -0.035em;
+}
+.jd-hub-svc-name a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.jd-hub-chev,
+.jd-hub-sum {
+  display: none;
+}
+.jd-hub-th {
+  display: flex;
+  gap: 5px;
+  height: 66px;
+  margin: 14px 0;
+}
+.jd-hub-th img {
+  min-width: 0;
+  width: 48px;
+  height: 66px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.jd-hub-th span {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  width: 48px;
+  border-radius: 10px;
+  background: var(--ice);
+  font-size: 13px;
+  font-weight: 600;
+}
+.jd-hub-th a {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1.5px dashed rgba(12, 14, 16, 0.3);
+  border-radius: 12px;
+  color: var(--ink2);
+  font-weight: 600;
+}
+.jd-hub-th a:hover {
+  border-color: var(--salmon);
+  color: var(--ink);
+}
+.jd-hub-svc dl {
+  display: grid;
+  gap: 7px;
+  margin: 0 0 auto;
+  font-size: 13px;
+}
+.jd-hub-svc dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.jd-hub-svc dt {
+  color: var(--ink2);
+}
+.jd-hub-svc dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+.jd-hub-svc dd.is-gap {
+  color: var(--jd-gap-ink);
+}
+.jd-hub-svc > .jd-hub-btn {
+  height: 40px;
+  margin-top: 16px;
+}
+/* A service with no results: the salmon outline. */
+.jd-hub-svc.is-gap {
+  box-shadow: inset 0 0 0 1.5px rgba(250, 128, 114, 0.9);
+}
+
+.jd-hub-empty {
+  grid-column: 1 / -1;
+  align-items: flex-start;
+  gap: 14px;
+  color: var(--ink2);
+}
+
+/* ── Link rows ─────────────────────────────────────────────────────── */
+
+.jd-hub-more {
+  grid-column: span 4;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 22px;
+  font-weight: 600;
+  transition: box-shadow 0.15s;
+}
+.jd-hub-more em {
+  display: block;
+  color: var(--ink2);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 400;
+}
+.jd-hub-more:hover {
+  box-shadow: inset 0 0 0 1px rgba(12, 14, 16, 0.18);
+}
+.jd-hub-more svg {
+  flex: none;
+}
+
+/* ── States ────────────────────────────────────────────────────────── */
+
+.jd-hub-skel {
+  min-height: 300px;
+  background: rgba(255, 255, 255, 0.55);
+  animation: jd-hub-pulse 1.4s ease-in-out infinite;
+}
+.jd-hub-skel.jd-hub-lead {
+  background: rgba(12, 14, 16, 0.12);
+}
+@keyframes jd-hub-pulse {
+  50% {
+    opacity: 0.6;
+  }
+}
+.jd-hub-problem {
+  align-items: flex-start;
+  gap: 14px;
+  box-shadow: inset 0 0 0 1.5px rgba(250, 128, 114, 0.9);
+}
+@media (prefers-reduced-motion: reduce) {
+  .jd-hub-skel {
+    animation: none;
+  }
+}
+
+/* ── Tablet (761 to 1024px): two columns ───────────────────────────── */
+
+@media (max-width: 1024px) {
+  .jd-hub-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .jd-hub-lead,
+  .jd-hub-nums {
+    grid-column: 1 / -1;
+  }
+  .jd-hub-lead {
+    min-height: 300px;
+    padding-right: 50%;
+  }
+  .jd-hub-lead > img {
+    width: calc(48% - 14px);
+    object-position: 50% 0;
+  }
+  .jd-hub-svc {
+    grid-column: span 1;
+    min-height: 0;
+  }
+  .jd-hub-more {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ── Phone (760px and under) ───────────────────────────────────────── */
+
+@media (max-width: 760px) {
+  .jd-hub-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jd-hub-grid > * {
+    grid-column: 1 / -1;
+  }
+  .jd-hub-head {
+    padding: 8px 6px 12px;
+  }
+  .jd-admin .jd-hub-title {
+    font-size: 30px;
+  }
+  .jd-hub-head-add {
+    display: none;
+  }
+  .jd-hub-lead {
+    min-height: 0;
+    padding: 20px 46% 20px 20px;
+  }
+  .jd-hub-lead > img {
+    top: 10px;
+    right: 10px;
+    bottom: 10px;
+    width: calc(44% - 10px);
+    height: calc(100% - 20px);
+  }
+  .jd-hub-big {
+    margin: 12px 0 6px;
+    font-size: 84px;
+  }
+  .jd-hub-say {
+    font-size: 14px;
+  }
+  .jd-hub-sub {
+    display: none;
+  }
+  .jd-hub-lead .jd-hub-btn {
+    height: 44px;
+    margin-top: 14px;
+    padding: 0 16px;
+    font-size: 13px;
+  }
+  .jd-hub-nums {
+    padding: 18px;
+  }
+  .jd-hub-seg {
+    margin-top: 12px;
+  }
+  .jd-hub-seg > div {
+    padding: 0 0 0 12px;
+  }
+  .jd-hub-n {
+    font-size: 38px;
+  }
+  .jd-hub-seg b {
+    margin-top: 6px;
+    font-size: 13px;
+  }
+  .jd-hub-seg em {
+    display: none;
+  }
+  .jd-hub-split {
+    height: 12px;
+    margin-top: 16px;
+  }
+  .jd-hub-splitkey span:nth-child(n + 4) {
+    visibility: hidden;
+  }
+  .jd-admin .jd-hub-h3 {
+    margin: 10px 6px 0;
+    font-size: 19px;
+  }
+  .jd-hub-h3 .jd-hub-link {
+    display: none;
+  }
+  /* A service card is one tap: its name is stretched over the card. */
+  .jd-hub-svc {
+    padding: 16px 18px;
+  }
+  .jd-admin .jd-hub-svc-name {
+    min-height: 0;
+    padding-right: 0;
+    font-size: 19px;
+  }
+  .jd-hub-svc-name a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .jd-hub-chev {
+    display: block;
+    flex: none;
+    align-self: center;
+    color: var(--ink3);
+  }
+  .jd-hub-sum {
+    display: block;
+    margin-top: 3px;
+    color: var(--ink2);
+    font-size: 13px;
+  }
+  .jd-hub-svc.is-gap .jd-hub-sum {
+    color: var(--jd-gap-ink);
+    font-weight: 600;
+  }
+  .jd-hub-svc dl,
+  .jd-hub-svc > .jd-hub-btn {
+    display: none;
+  }
+  .jd-hub-th {
+    height: 52px;
+    margin: 12px 0 0;
+  }
+  .jd-hub-th img,
+  .jd-hub-th span {
+    width: 40px;
+    height: 52px;
+  }
+  .jd-hub-th a {
+    position: relative;
+    z-index: 1;
+    font-size: 13px;
+  }
+  .jd-hub-more {
+    padding: 16px 18px;
+  }
+}
+
+/* Keep the dashboard useful in a short workspace without clipping its content. */
+@media (min-width: 761px) {
+  .jd-admin-main:has(.jd-hub) { padding-bottom: 0; }
+  .jd-hub {
+    --hub-pad: clamp(12px, 1.85dvh, 22px);
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100dvh - 2 * var(--jd-shell-pad));
+  }
+  .jd-hub-head { flex: none; }
+  .jd-hub-grid { flex: 1; }
+  /* The card rows take the spare space. Keep headings and requests at content height. */
+  .jd-hub-grid:has(.jd-hub-h3) {
+    --hub-heading-rows: min-content;
+    grid-template-rows: auto var(--hub-heading-rows) auto auto;
+  }
+  .jd-hub-grid:has(.jd-hub-asks) { --hub-heading-rows: min-content min-content; }
+  .jd-hub-head { padding-block: 4px 12px; }
+  .jd-hub-grid { gap: clamp(8px, 1.4dvh, 14px); }
+  .jd-hub-card { padding: var(--hub-pad); }
+  .jd-hub-lead {
+    min-height: clamp(208px, 33dvh, 315px);
+    padding-right: 43%;
+  }
+  .jd-hub-lead.is-bare { padding-right: var(--hub-pad); }
+  .jd-hub-lead > img { width: calc(42% - 14px); }
+  .jd-hub-big { margin: 12px 0 6px; font-size: clamp(56px, 10dvh, 100px); }
+  .jd-hub-lead .jd-hub-btn { margin-top: 12px; padding-inline: 12px; }
+  .jd-hub-seg { margin-top: 12px; }
+  .jd-hub-seg > div { padding-inline: clamp(5px, 1.1vw, 16px); container-type: inline-size; }
+  .jd-hub-n { font-size: clamp(18px, 28cqi, 68px); white-space: nowrap; }
+  .jd-hub-seg b { margin-top: 5px; }
+  .jd-hub-split { flex: none; margin-top: clamp(8px, 1.5dvh, 16px); height: 12px; }
+  .jd-hub-splitkey { flex-wrap: wrap; gap: 2px 12px; }
+  .jd-hub-splitkey span { flex: 0 0 auto; }
+  .jd-admin .jd-hub-h3 { margin-top: 3px; }
+  .jd-hub-svc { min-height: 0; }
+  .jd-admin .jd-hub-svc-name { font-size: clamp(16px, 1.8vw, 23px); }
+  .jd-hub-svc .jd-hub-th { height: clamp(36px, 6dvh, 58px); margin-block: 8px; }
+  .jd-hub-svc .jd-hub-th img { height: 100%; }
+  .jd-hub-svc dl { gap: 2px; }
+  .jd-hub-svc dd { flex: none; }
+  .jd-hub-svc > .jd-hub-btn { flex: none; min-height: 36px; margin-top: 9px; }
+  .jd-hub-more { padding: 10px var(--hub-pad); }
+}
+
+@media (min-width: 761px) and (max-width: 1024px) {
+  .jd-hub-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .jd-hub-grid:has(.jd-hub-h3):has(.jd-hub-svc + .jd-hub-svc + .jd-hub-svc) {
+    grid-template-rows: auto var(--hub-heading-rows) auto auto auto;
+  }
+  .jd-hub-lead, .jd-hub-nums, .jd-hub-svc { grid-column: span 3; }
+  .jd-hub-more { grid-column: span 2; }
+  .jd-admin .jd-hub-svc-name { min-height: 0; }
+  .jd-hub-sum { display: block; color: var(--ink2); font-size: 13px; }
+  .jd-hub-svc dl { display: none; }
+}
+
+@media (min-width: 761px) and (max-width: 1024px) {
+  .jd-hub-lead { min-height: clamp(195px, 27dvh, 294px); }
+  .jd-hub-lead .jd-hub-btn { display: none; }
+  .jd-hub-svc > .jd-hub-btn { display: none; }
+  .jd-hub-svc .jd-hub-th { height: clamp(36px, 5dvh, 54px); margin-bottom: 0; }
+  .jd-hub-svc-name a:focus-visible { outline-offset: 3px; }
+  .jd-hub-chev { display: block; flex: none; }
+}

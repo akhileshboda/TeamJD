@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import JourneyIcon from '../../components/JourneyIcon'
+import JourneyIcon from '../components/AdminIcon'
 import { PREVIEW_MESSAGE, PREVIEW_READY } from '../../hooks/useContent'
 
 const DEVICES = {
@@ -7,7 +7,6 @@ const DEVICES = {
   desktop: { label: 'Desktop', width: 1280 },
 }
 const DEVICE_KEY = 'jd-admin-preview-device'
-const MIN_PAGE_HEIGHT = 480
 
 function withPreviewFlag(path) {
   return `${path}${path.includes('?') ? '&' : '?'}cmsPreview=1`
@@ -29,7 +28,7 @@ function initialDevice() {
 function fitToStage(device, stage) {
   const { width } = DEVICES[device]
   const scale = Math.min(1, stage.width / width)
-  return { width, height: Math.max(MIN_PAGE_HEIGHT, Math.round(stage.height / scale)), scale }
+  return { width, height: Math.max(1, Math.floor(stage.height / scale)), scale }
 }
 
 // The real public page in an iframe, scaled to fit, with the editor's draft
@@ -52,7 +51,10 @@ export default function PreviewFrame({ path, collections, section, title = 'Prev
   useLayoutEffect(() => {
     const element = stageRef.current
     if (!element) return undefined
-    const measure = () => setStage({ width: element.clientWidth, height: element.clientHeight })
+    const measure = () => {
+      const { clientWidth: width, clientHeight: height } = element
+      if (width > 0 && height > 0) setStage((previous) => previous.width === width && previous.height === height ? previous : { width, height })
+    }
     measure()
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null
     observer?.observe(element)

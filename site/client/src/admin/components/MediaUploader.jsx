@@ -1,5 +1,5 @@
-import { useId, useState } from 'react'
-import JourneyIcon from '../../components/JourneyIcon'
+import { useCallback, useEffect, useId, useState } from 'react'
+import JourneyIcon from '../components/AdminIcon'
 import { ACCEPTED_FILES, uploadToLibrary } from '../api'
 
 const KIND_WORDS = { image: 'photos', video: 'videos' }
@@ -13,7 +13,7 @@ function describeKinds(kinds) {
 
 // Click or drop files to add them to the media library. Files upload one at a
 // time; each reports its own progress and any error in plain words.
-export default function MediaUploader({ kinds = ['image', 'video'], multiple = true, onUploaded, compact = false }) {
+export default function MediaUploader({ kinds = ['image', 'video'], multiple = true, onUploaded, compact = false, pageDrop = false }) {
   const inputId = useId()
   const [queue, setQueue] = useState([])
   const [dragging, setDragging] = useState(false)
@@ -21,7 +21,7 @@ export default function MediaUploader({ kinds = ['image', 'video'], multiple = t
   const setItem = (key, patch) => setQueue((items) => items.map((item) => (item.key === key ? { ...item, ...patch } : item)))
   const removeItem = (key) => setQueue((items) => items.filter((item) => item.key !== key))
 
-  const uploadAll = async (files) => {
+  const uploadAll = useCallback(async (files) => {
     const items = [...files].map((file, index) => ({ key: `${Date.now()}-${index}-${file.name}`, file, name: file.name, state: 'waiting' }))
     setQueue((current) => [...current.filter((item) => item.state === 'uploading'), ...items])
     for (const item of items) {
@@ -39,19 +39,46 @@ export default function MediaUploader({ kinds = ['image', 'video'], multiple = t
         setItem(item.key, { state: 'failed', error: error.message })
       }
     }
-  }
+  }, [onUploaded])
 
   const onDrop = (event) => {
     event.preventDefault()
     setDragging(false)
-    if (event.dataTransfer.files?.length) uploadAll(multiple ? event.dataTransfer.files : [event.dataTransfer.files[0]])
+    if (!busy && event.dataTransfer.files?.length) uploadAll(multiple ? event.dataTransfer.files : [event.dataTransfer.files[0]])
   }
 
   const busy = queue.some((item) => ['waiting', 'uploading', 'processing'].includes(item.state))
 
+  useEffect(() => {
+    if (!pageDrop) return undefined
+    const acceptDrop = (event) => {
+      if (!event.dataTransfer.types.includes('Files')) return
+      event.preventDefault()
+      event.dataTransfer.dropEffect = busy ? 'none' : 'copy'
+    }
+    const receiveDrop = (event) => {
+      if (!event.dataTransfer.files.length) return
+      event.preventDefault()
+      if (!busy) uploadAll(event.dataTransfer.files)
+    }
+    window.addEventListener('dragover', acceptDrop)
+    window.addEventListener('drop', receiveDrop)
+    return () => {
+      window.removeEventListener('dragover', acceptDrop)
+      window.removeEventListener('drop', receiveDrop)
+    }
+  }, [busy, pageDrop, uploadAll])
+
   return (
     <div className={`jd-uploader${compact ? ' jd-uploader--compact' : ''}`}>
+      {pageDrop && (
+        <button type="button" className="jd-admin-button jd-admin-button--primary" disabled={busy}
+          onClick={() => document.getElementById(inputId)?.click()}>
+          <JourneyIcon name="upload" size={16} />{busy ? 'Uploading…' : `Upload ${describeKinds(kinds)}`}
+        </button>
+      )}
       <label
+        hidden={pageDrop}
         htmlFor={inputId}
         className={`jd-dropzone${dragging ? ' is-dragging' : ''}`}
         onDragOver={(event) => {
@@ -76,7 +103,7 @@ export default function MediaUploader({ kinds = ['image', 'video'], multiple = t
           accept={kinds.map((kind) => ACCEPTED_FILES[kind]).join(',')}
           multiple={multiple}
           onChange={(event) => {
-            if (event.target.files?.length) uploadAll(event.target.files)
+            if (!busy && event.target.files?.length) uploadAll(event.target.files)
             event.target.value = ''
           }}
         />

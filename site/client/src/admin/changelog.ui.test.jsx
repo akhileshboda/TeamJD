@@ -65,7 +65,7 @@ describe('Change log page', () => {
     mockState.value = { entries, error: '' }
     renderAt('/admin/changelog')
 
-    expect(screen.getByRole('heading', { name: 'Change log' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'What’s new' })).toBeInTheDocument()
     expect(listedText()).toHaveLength(4)
     expect(listedText()[0]).toContain('27 Oct 2026')
     expect(screen.getByText('4 updates')).toBeInTheDocument()

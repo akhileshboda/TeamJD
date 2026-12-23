@@ -11,6 +11,7 @@ export const DARKEST = '#0c0e10'
 export const PATH = [
   {
     id: 'personal-training',
+    where: 'In person at Form First, Thebarton', // the Services menu's line (from the CMS facts)
     short: 'Personal training',
     tones: [ICE, DIM_ICE],
     proofTone: GRAPHITE,
@@ -20,6 +21,7 @@ export const PATH = [
   },
   {
     id: 'online-coaching',
+    where: 'Anywhere, through our coaching app', // the Services menu's line (from the CMS facts)
     short: 'Online coaching',
     tones: [DIM_ICE, ICE],
     proofTone: GRAPHITE,
@@ -29,6 +31,7 @@ export const PATH = [
   },
   {
     id: 'posing-only',
+    where: 'Your poses, routine and walk', // the Services menu's line (from the CMS facts)
     short: 'Posing',
     tones: [GRAPHITE, DARKEST],
     proofTone: GRAPHITE,
@@ -38,6 +41,7 @@ export const PATH = [
   },
   {
     id: 'competition-prep',
+    where: 'From first check-in to show day', // the Services menu's line (from the CMS facts)
     short: 'Competition prep',
     tones: [DARKEST, GRAPHITE],
     proofTone: DARKEST,

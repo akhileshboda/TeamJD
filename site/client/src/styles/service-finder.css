@@ -1,0 +1,555 @@
+/*
+ * Find Your Fit: the questionnaire sheet, in Home's system (home.css). It renders in a portal
+ * outside .jd-home, so the tokens it needs are restated here. Questions sit on graphite, where
+ * the rest of the brand lives; the result opens into the ice room, the same move the Home hero
+ * makes when its frame opens, so arriving at a match feels like arriving somewhere.
+ */
+.service-finder-modal-overlay {
+  --graphite-950: #0c0e10;
+  --graphite-800: #20262a;
+  --ice-100: #dbeaf3;
+  --ice-300: #b8cbd6;
+  --salmon-400: #fa8072;
+  --salmon-500: #ee8a7e;
+  --salmon-700: #ab4535;
+  --salmon-950: #2b0c07;
+  --cyan-400: #16c9dd;
+  --cyan-700: #08717e;
+  --cyan-950: #04262a;
+  --sky-400: #86cdee;
+
+  --bg: var(--graphite-950);
+  --ink: var(--ice-100);
+  --ink-2: var(--ice-300);
+  --rule: rgba(219, 234, 243, 0.14);
+  --accent: var(--salmon-400);
+  --accent-ink: var(--salmon-950);
+  --accent-soft: var(--salmon-500);
+  --accent-2: var(--cyan-400);
+  --accent-2-ink: var(--cyan-950);
+  --marks: var(--sky-400);
+  --face-display: 'Funnel Display', 'Manrope', system-ui, sans-serif;
+  --face-text: 'Manrope', 'Manrope Fallback', system-ui, sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --pad: clamp(20px, 3vw, 44px);
+
+  position: fixed;
+  z-index: 140;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 32px;
+  background: rgba(6, 8, 10, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* ---------------------------------------------------------------- the sheet */
+.service-finder-modal {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: min(1180px, 100%);
+  height: min(800px, 100%);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 20px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--face-text);
+  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.45);
+}
+.service-finder-modal:focus { outline: none; }
+/* the ice room fades in under the result (opacity only, so the change of tone is calm) */
+.service-finder-modal::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ice-100);
+  opacity: 0;
+  transition: opacity 560ms var(--ease);
+}
+.service-finder-modal[data-tone='light'] {
+  --ink: #0f191e;
+  --ink-2: #4c5c63;
+  --rule: #c3d6de;
+  --marks: var(--cyan-700);
+  border-color: transparent;
+}
+.service-finder-modal[data-tone='light']::before { opacity: 1; }
+.service-finder-modal :where(h2, h3, p, ul, li) { margin: 0; padding: 0; color: inherit; }
+
+.service-finder-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------------------------------------------------------------- header: a quiet line, close, progress */
+.service-finder-modal-context {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 24px;
+  padding: 22px var(--pad) 0;
+}
+.service-finder-title {
+  font-family: var(--face-text);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
+.service-finder-modal .service-finder-title { color: var(--ink-2); }
+.service-finder-modal-close {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-right: -6px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: color 300ms var(--ease), border-color 300ms var(--ease), transform 420ms var(--ease);
+}
+.service-finder-modal-close:hover { color: var(--accent-2); border-color: var(--accent-2); transform: rotate(90deg); }
+.service-finder-modal[data-tone='light'] .service-finder-modal-close:hover { color: var(--cyan-700); border-color: var(--cyan-700); }
+.service-finder-modal-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* a slim line across the whole sheet; no step numbers */
+.service-finder-progress {
+  grid-column: 1 / -1;
+  height: 2px;
+  margin: 20px calc(var(--pad) * -1) 0;
+  background: var(--rule);
+  overflow: hidden;
+}
+.service-finder-progress span {
+  display: block;
+  height: 100%;
+  background: var(--accent-soft);
+  transform-origin: left center;
+  transition: transform 560ms var(--ease);
+}
+
+/* ---------------------------------------------------------------- body and scrolling */
+.service-finder-modal-body { min-height: 0; display: grid; }
+.service-finder-step {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.service-finder-scroll-shell { position: relative; min-height: 0; }
+.service-finder-scroll-region {
+  box-sizing: border-box;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--pad);
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+}
+.service-finder-scroll-region:focus { outline: none; }
+.service-finder-scroll-region:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+.service-finder-scroll-content {
+  box-sizing: border-box;
+  min-height: 100%;
+  display: grid;
+  align-content: center;
+  padding: clamp(32px, 5vh, 64px) 0;
+}
+.service-finder-scroll-cue {
+  position: absolute;
+  inset: auto 0 0;
+  height: 76px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 12px;
+  background: linear-gradient(180deg, transparent, var(--bg) 78%);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
+  pointer-events: none;
+}
+.service-finder-modal[data-tone='light'] .service-finder-scroll-cue { background: linear-gradient(180deg, transparent, var(--ice-100) 78%); }
+
+/* ---------------------------------------------------------------- a question */
+.service-finder-question {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  column-gap: clamp(40px, 5vw, 88px);
+  align-items: start;
+}
+.service-finder-question:focus { outline: none; }
+.service-finder-prompt {
+  font-family: var(--face-display);
+  font-weight: 400;
+  font-size: clamp(40px, 4vw, 62px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  animation: service-finder-rise 520ms var(--ease) both;
+}
+/* the two long questions step down a size so they never tower over their answers */
+.service-finder-prompt[data-long] { font-size: clamp(34px, 3.1vw, 46px); line-height: 1.04; }
+.service-finder-modal .service-finder-prompt { color: var(--ink); }
+.service-finder-options { border-top: 1px solid var(--rule); }
+
+/* each answer is a row, like Contact's ways to start: the radio is real but unseen */
+.service-finder-option {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24px;
+  align-items: center;
+  column-gap: 20px;
+  min-height: 80px;
+  padding: 18px 4px 18px 0;
+  border-bottom: 1px solid var(--rule);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  animation: service-finder-rise 520ms var(--ease) both;
+  animation-delay: calc(80ms + var(--i, 0) * 45ms);
+}
+.service-finder-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.service-finder-option-bar {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 28px;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--accent-soft);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 420ms var(--ease);
+}
+.service-finder-option-text {
+  --shift: 40px;
+  display: grid;
+  gap: 6px;
+  /* room for the chosen row to step in without running into the tick */
+  padding-right: var(--shift);
+  transition: transform 420ms var(--ease);
+}
+.service-finder-option-title {
+  font-family: var(--face-display);
+  font-size: clamp(22px, 1.8vw, 26px);
+  line-height: 1.12;
+  text-wrap: pretty;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+  transition: color 300ms var(--ease);
+}
+.service-finder-option-line { font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.service-finder-option-tick {
+  justify-self: end;
+  width: 8px;
+  height: 15px;
+  margin-right: 6px;
+  margin-top: -4px;
+  border-right: 2px solid var(--accent-soft);
+  border-bottom: 2px solid var(--accent-soft);
+  opacity: 0;
+  transform: rotate(45deg) scale(0.6);
+  transition: opacity 260ms var(--ease), transform 420ms var(--ease);
+}
+
+@media (hover: hover) {
+  .service-finder-option:hover .service-finder-option-title { color: var(--accent-2); }
+  .service-finder-option:hover .service-finder-option-text { transform: translateX(8px); }
+}
+/* once one answer is chosen the others step back, and the chosen one is marked and set in */
+.service-finder-options:has(input:checked) .service-finder-option-title { color: var(--ink-2); }
+.service-finder-option:has(input:checked) .service-finder-option-title { color: var(--ink); }
+.service-finder-option:has(input:checked) .service-finder-option-bar { transform: scaleX(1); }
+.service-finder-option:has(input:checked) .service-finder-option-text { transform: translateX(var(--shift)); }
+.service-finder-option:has(input:checked) .service-finder-option-tick { opacity: 1; transform: rotate(45deg) scale(1); }
+.service-finder-option:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 12px; }
+
+/* ---------------------------------------------------------------- actions, in thumb reach */
+.service-finder-step-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px var(--pad) 24px;
+  border-top: 1px solid var(--rule);
+}
+.service-finder-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font: 600 15px/1 var(--face-text);
+  cursor: pointer;
+  transition: color 300ms var(--ease);
+}
+.service-finder-back:hover { color: var(--accent-2); }
+.service-finder-modal[data-tone='light'] .service-finder-back:hover { color: var(--cyan-700); }
+.service-finder-back:focus-visible,
+.service-finder-next:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.service-finder-modal[data-tone='light'] .service-finder-back:focus-visible,
+.service-finder-modal[data-tone='light'] .service-finder-next:focus-visible { outline-color: var(--salmon-700); }
+.service-finder-back-arrow {
+  width: 8px;
+  height: 8px;
+  border-left: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 420ms var(--ease);
+}
+.service-finder-back:hover .service-finder-back-arrow { transform: translateX(-3px) rotate(45deg); }
+
+.service-finder-next {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 56px;
+  margin-left: auto;
+  padding: 0 26px 0 30px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 600 16px/1 var(--face-text);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 420ms var(--ease), color 300ms var(--ease), box-shadow 300ms var(--ease);
+}
+.service-finder-next:hover { background: var(--accent-2); color: var(--accent-2-ink); }
+.service-finder-next:disabled {
+  background: transparent;
+  color: var(--ink-2);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  cursor: not-allowed;
+}
+.service-finder-arrow {
+  width: 8px;
+  height: 8px;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 420ms var(--ease);
+}
+.service-finder-next:hover:not(:disabled) .service-finder-arrow { transform: translateX(3px) rotate(45deg); }
+
+/* ---------------------------------------------------------------- the result, in the ice room */
+.service-finder-result {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  column-gap: clamp(48px, 6vw, 112px);
+  align-items: end;
+}
+.service-finder-result:focus { outline: none; }
+.service-finder-result-name {
+  position: relative;
+  justify-self: start;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: clamp(28px, 3vw, 44px) clamp(32px, 3.4vw, 52px);
+  animation: service-finder-rise 600ms var(--ease) 80ms both;
+}
+.service-finder-marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: service-finder-frame 720ms var(--ease) 40ms both;
+}
+.service-finder-marks i { position: absolute; width: 16px; height: 16px; border: 0 solid var(--marks); }
+.service-finder-marks i:nth-child(1) { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
+.service-finder-marks i:nth-child(2) { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
+.service-finder-marks i:nth-child(3) { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
+.service-finder-marks i:nth-child(4) { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
+.service-finder-result-title {
+  font-family: var(--face-display);
+  font-weight: 400;
+  font-size: clamp(56px, 6.3vw, 100px);
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.service-finder-modal .service-finder-result-title { color: var(--ink); }
+.service-finder-result--consult .service-finder-result-title { font-size: clamp(48px, 5.6vw, 88px); }
+.service-finder-result-tagline { max-width: 34ch; margin-top: 24px; font-size: 18px; line-height: 1.5; color: var(--ink-2); }
+.service-finder-modal .service-finder-result-tagline { color: var(--ink-2); }
+.service-finder-result-why {
+  display: grid;
+  gap: 28px;
+  padding-bottom: clamp(28px, 3vw, 44px);
+  animation: service-finder-rise 600ms var(--ease) 200ms both;
+}
+.service-finder-result-reason { font-size: 18px; line-height: 1.5; color: var(--ink); max-width: 40ch; }
+.service-finder-modal .service-finder-result-reason { color: var(--ink); }
+.service-finder-result-reasons { list-style: none; border-top: 1px solid var(--rule); }
+.service-finder-modal .service-finder-result-reasons li {
+  position: relative;
+  padding: 14px 0 14px 30px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.service-finder-result-reasons li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: calc(14px + 0.75em);
+  width: 14px;
+  height: 2px;
+  background: var(--salmon-700);
+}
+.service-finder-modal .service-finder-result-note { font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+
+.service-finder-result-actions { animation: service-finder-rise 600ms var(--ease) 280ms both; }
+.service-finder-result-edits { display: flex; align-items: center; gap: 28px; }
+
+@keyframes service-finder-rise {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes service-finder-frame {
+  from { opacity: 0; transform: scale(1.04); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------------------------------------------------------------- tablet: one column, weighted low */
+@media (max-width: 1024px) {
+  .service-finder-modal-overlay { padding: 24px; }
+  .service-finder-modal { height: 100%; }
+  .service-finder-scroll-content { padding: 48px 0; }
+  .service-finder-question { grid-template-columns: minmax(0, 1fr); row-gap: 48px; }
+  .service-finder-prompt { font-size: clamp(48px, 9.4vw, 80px); max-width: 13ch; }
+  .service-finder-prompt[data-long] { font-size: clamp(40px, 7vw, 60px); max-width: 16ch; }
+  .service-finder-option { min-height: 92px; }
+  .service-finder-option-title { font-size: clamp(24px, 3.5vw, 30px); }
+  .service-finder-option-line { font-size: 16px; }
+  .service-finder-result { grid-template-columns: minmax(0, 1fr); row-gap: 48px; align-items: start; }
+  .service-finder-result-title { font-size: clamp(60px, 13.6vw, 124px); }
+  .service-finder-result--consult .service-finder-result-title { font-size: clamp(52px, 11vw, 100px); }
+  .service-finder-result-reason { font-size: 20px; }
+  .service-finder-modal .service-finder-result-reasons li { font-size: 16px; }
+  .service-finder-result-why { padding-bottom: 0; }
+}
+
+/* ---------------------------------------------------------------- phone: a full-screen sheet */
+@media (max-width: 640px) {
+  .service-finder-modal-overlay { --pad: 20px; padding: 0; place-items: stretch; }
+  .service-finder-modal {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .service-finder-modal-context { padding-top: max(12px, env(safe-area-inset-top)); }
+  .service-finder-title { font-size: 14px; }
+  .service-finder-progress { margin-top: 12px; }
+  .service-finder-scroll-content { align-content: end; padding: 32px 0 28px; }
+  .service-finder-question { row-gap: 28px; }
+  .service-finder-prompt { font-size: clamp(34px, 9.6vw, 42px); max-width: none; }
+  .service-finder-prompt[data-long] { font-size: clamp(30px, 8.4vw, 36px); }
+  .service-finder-option { min-height: 72px; padding: 16px 2px 16px 0; column-gap: 14px; }
+  .service-finder-option-title { font-size: 22px; }
+  .service-finder-option-line { font-size: 14px; }
+  .service-finder-option-bar { width: 18px; }
+  .service-finder-option-text { --shift: 30px; }
+  .service-finder-step-actions { padding: 12px var(--pad) max(16px, env(safe-area-inset-bottom)); }
+  .service-finder-next { flex: 1; }
+  .service-finder-back { padding-right: 12px; }
+
+  .service-finder-result { row-gap: 28px; }
+  .service-finder-result-name { padding: 24px 22px 26px; }
+  .service-finder-result-title { font-size: clamp(46px, 13.4vw, 60px); }
+  .service-finder-result--consult .service-finder-result-title { font-size: clamp(44px, 13vw, 56px); }
+  .service-finder-step--result .service-finder-scroll-content { align-content: center; }
+  .service-finder-result-tagline { margin-top: 16px; font-size: 16px; }
+  .service-finder-result-reason { font-size: 16px; }
+  .service-finder-result-actions { flex-direction: column-reverse; align-items: stretch; gap: 4px; }
+  .service-finder-result-edits { justify-content: space-between; }
+  .service-finder-result-actions .service-finder-next { flex: none; margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .service-finder-prompt,
+  .service-finder-option,
+  .service-finder-result-name,
+  .service-finder-marks,
+  .service-finder-result-why,
+  .service-finder-result-actions { animation: none; }
+  .service-finder-modal::before,
+  .service-finder-progress span,
+  .service-finder-option-bar,
+  .service-finder-option-text,
+  .service-finder-option-tick,
+  .service-finder-modal-close,
+  .service-finder-back-arrow,
+  .service-finder-arrow { transition: none; }
+}
+
+/* ---------------------------------------------------------------- the inline banner (tests and future use) */
+.service-finder-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 32px;
+  padding: clamp(32px, 5vw, 64px) 0;
+  border-top: 1px solid rgba(219, 234, 243, 0.14);
+  border-bottom: 1px solid rgba(219, 234, 243, 0.14);
+}
+.service-finder-banner h2 {
+  margin: 0;
+  font-family: 'Funnel Display', 'Manrope', system-ui, sans-serif;
+  font-weight: 400;
+  font-size: clamp(36px, 4.4vw, 64px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.service-finder-banner p { margin: 16px 0 0; max-width: 52ch; font-size: 16px; line-height: 1.5; color: #b8cbd6; }
+.service-finder-banner-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  padding: 0 26px 0 30px;
+  border-radius: 999px;
+  background: #fa8072;
+  color: #2b0c07;
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
+  transition: background-color 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.service-finder-banner-cta:hover { background: #16c9dd; color: #04262a; }
+.service-finder-banner-cta:focus-visible { outline: 2px solid #fa8072; outline-offset: 4px; }
+@media (max-width: 640px) {
+  .service-finder-banner { grid-template-columns: minmax(0, 1fr); align-items: start; }
+}

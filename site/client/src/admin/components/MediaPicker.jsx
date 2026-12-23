@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import JourneyIcon from '../../components/JourneyIcon'
+import { createPortal } from 'react-dom'
+import JourneyIcon from '../components/AdminIcon'
 import { listMedia } from '../api'
 import MediaUploader from './MediaUploader'
 import { useModalFocus } from './ui'
@@ -40,7 +41,7 @@ export default function MediaPicker({ kind, title, currentId, onPick, onClose })
 
   const chosen = items?.find((asset) => asset.id === selected)
 
-  return (
+  const dialog = (
     <div className="jd-dialog-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <div ref={dialogRef} className="jd-dialog jd-picker" role="dialog" aria-modal="true" aria-labelledby={titleId}>
         <div className="jd-picker-head">
@@ -102,4 +103,7 @@ export default function MediaPicker({ kind, title, currentId, onPick, onClose })
       </div>
     </div>
   )
+  // Keep the picker inside the dashboard theme and outside the scrolling form.
+  const root = document.getElementById('jd-admin-main')
+  return root ? createPortal(dialog, root) : dialog
 }

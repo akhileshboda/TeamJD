@@ -10,14 +10,14 @@ not the desktop squeezed down or the phone stretched up. Tablet first, then phon
 stop after each. Desktop must not change unless the owner asks.
 
 ## Read first
-- `site/docs/design-system/DESIGN.md` and `site/.claude/skills/teamjd-brand/SKILL.md` (canon: type,
-  colour roles, the anti-list). `site/docs/redesign/BRIEF.md` for Home's decisions.
-- `~/Github/agent-skills/FRONTEND.md` and web-kit `references/craft/quality-bar.md` (AI-tell list).
-- Records of how this was learned: the Notion page "Workflow notes: giving Home its own tablet and
-  phone design" (https://app.notion.com/p/4245192f0b2181c196d7f6892ecc74b8) and the agent-skills
-  example `~/Github/agent-skills-legacy/skills/design/web-kit/references/examples/teamjd-home.md` (with screenshots).
-- Home as the worked example: `client/src/styles/home-tablet.css`, `home-phone.css`,
-  `components/home/*`, `hooks/useTablet.js`, `hooks/usePhone.js`.
+
+Use this only for public responsive work. Follow the [project route](../../../AGENTS.md)
+and [design sources](../../../docs/design-system/SOURCES.md) for current approvals,
+photo eligibility and runtime tokens. Read [teamjd-brand](../teamjd-brand/SKILL.md)
+for visual or copy changes. The [original Home workflow](https://app.notion.com/p/4245192f0b2181c196d7f6892ecc74b8)
+is historical context. The examples below describe Home. Preserve existing approved layouts
+and use the exploration steps only for an explicitly requested new direction.
+Paths below start at site/. Confirm optional capture helpers exist and target the verified build.
 
 ## Files and structure
 - One stylesheet per breakpoint, loaded after the page's base CSS: `<page>-tablet.css` (every rule
@@ -31,20 +31,19 @@ stop after each. Desktop must not change unless the owner asks.
 ## The loop (per breakpoint)
 1. **Walk it yourself**: `docs/redesign/tools/walk.mjs` at each size, `sheet.py` to make review
    sheets, and look at every screen. List what is broken, cramped, empty or off-brand.
-2. **Opening screen first.** Build 2–3 directions behind a switch, capture them side by side at
-   portrait and landscape (and mid-scroll for scroll-linked sections), send the sheets, recommend
+2. **For new directions only.** Build 2–3 directions behind a switch, capture them side by side at
+   portrait and landscape (and mid-scroll for scroll-linked sections), show the sheets locally, recommend
    one, and wait for the pick. Then propose the rest of the page section by section in one short
    plan (what, why, order, calls made), build in passes, stop for review after each pass.
 3. **Act on point feedback immediately**, one change at a time, re-capture the exact screen, and
    say what changed and what was checked.
 4. **Verify**: `recheck.mjs`-style sweep (no sideways overflow, no visible text overlaps, the first
    screen fits with the CTA in view), `targets.mjs` shots of every changed section at 768x1024 and
-   1024x768 (tablet) or 320x640, 390x844, 430x932 and 390x664 (phone), then `cd client && npx vitest
-   run`. Build with `docs/redesign/tools/build.sh` (sandbox at http://localhost:3110 serves `dist`).
+   1024x768 (tablet) or 320x640, 390x844, 430x932 and 390x664 (phone), then run `npm test` in `site/client/`. Follow the project route for a fresh sandbox and port.
 5. Changelog entry in plain words (`server/content/changelog.json`, one line per entry, keep the
    file's one-entry-per-line format). Never commit, push or deploy without the owner's yes.
 
-## Rules the owner set on Home (apply everywhere)
+## Historical Home examples and owner feedback
 - **Brand on the first screen**: the Team JD lockup must be on the opening screen at every size.
 - **Opening screen**: Overlay. The photo fills the screen under the nav with a dark fade; lockup,
   headline, copy and CTA on the fade; who is in the photo as a small caption on the lockup's row,

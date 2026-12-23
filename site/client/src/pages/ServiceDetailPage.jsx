@@ -3,11 +3,13 @@ import { useParams } from 'react-router-dom'
 import NotFound from './NotFound'
 import CompetitionPrepAccessGate from '../components/CompetitionPrepAccessGate'
 import ServiceOpening from '../components/service/ServiceOpening'
-import ServiceInside from '../components/service/ServiceInside'
-import ServiceProof, { serviceResults } from '../components/service/ServiceProof'
+import { ServiceWall, serviceResults } from '../components/service/ServiceActs2'
+import ServiceSession from '../components/service/ServiceSignatures'
+import ServiceQuestions from '../components/service/ServiceQuestions'
+import { startStill } from '../components/service/photos'
 import ServiceStart from '../components/service/ServiceStart'
 import ServiceNext from '../components/service/ServiceNext'
-import { actTones, stepFor } from '../components/service/path'
+import { DARKEST, DIM_ICE, GRAPHITE, ICE, stepFor } from '../components/service/path'
 import { isPreviewWindow, useContent } from '../hooks/useContent'
 import { useFindYourFitSession } from '../context/FindYourFitSession'
 import { usePageMeta } from '../hooks/usePageMeta'
@@ -17,6 +19,8 @@ import '../styles/home.css'
 import '../styles/service-detail.css'
 import '../styles/service-detail-tablet.css'
 import '../styles/service-detail-phone.css'
+import '../styles/service-acts.css'
+import '../styles/service-signatures.css'
 
 // The four service pages (docs/redesign/SERVICE-DETAIL-BRIEF.md): the full chapter of one service, in
 // Home's system, as a room on the Services page's path. Four acts: the opening in the service's tone,
@@ -56,6 +60,12 @@ export default function ServiceDetailPage() {
   return <ServiceChapter key={service.id} service={service} services={services} results={results || []} />
 }
 
+// Each service page is its own chapter (redone 2026-11-29 after Akhil rejected the list acts twice and
+// the diagram acts once): every page leads with Jake doing that service, in a photo, then its own proof.
+//   personal training: the session at Form First.
+//   online coaching:   the check-in, then their check-ins.
+//   posing:            the mirror, then the stage photos it changes to.
+//   competition prep:  prep at Form First, then their show days.
 function ServiceChapter({ service, services, results }) {
   const rootRef = useRef(null)
   useKit(rootRef)
@@ -63,14 +73,47 @@ function ServiceChapter({ service, services, results }) {
   const step = stepFor(service)
   if (!step) return <NotFound />
   const proof = serviceResults(results, service)
-  const tones = actTones(step, proof.length > 0)
   const startId = 'how-it-starts'
+  let acts
+  let open
+  let startTone
+  if (service.id === 'personal-training') {
+    acts = [
+      <ServiceSession key="s" id="svd-session" service={service} tone={DIM_ICE} />,
+      <ServiceQuestions key="q" id="svd-questions" service={service} tone={ICE} />,
+    ]
+    open = { open: ICE, inside: DIM_ICE }
+    startTone = DIM_ICE
+  } else if (service.id === 'online-coaching') {
+    acts = [
+      <ServiceSession key="s" id="svd-session" service={service} tone={ICE} />,
+      <ServiceWall key="w" id="svd-checkins" title="Their check-ins." results={proof} tone={GRAPHITE} />,
+      <ServiceQuestions key="q" id="svd-questions" service={service} tone={ICE} />,
+    ]
+    open = { open: DIM_ICE, inside: ICE }
+    startTone = DIM_ICE
+  } else if (service.id === 'posing-only') {
+    acts = [
+      <ServiceSession key="s" id="svd-session" service={service} tone={DARKEST} split />,
+      <ServiceWall key="w" id="svd-stage" title="Their stage." results={proof} tone={GRAPHITE} />,
+      <ServiceQuestions key="q" id="svd-questions" service={service} tone={proof.length ? DARKEST : GRAPHITE} />,
+    ]
+    open = { open: GRAPHITE, inside: DARKEST }
+    startTone = proof.length ? GRAPHITE : DARKEST
+  } else {
+    acts = [
+      <ServiceWall key="w" id="svd-showdays" title="Their show days." results={proof} tone={GRAPHITE} />,
+      <ServiceSession key="s" id="svd-session" service={service} tone={DARKEST} />,
+      <ServiceQuestions key="q" id="svd-questions" service={service} tone={GRAPHITE} />,
+    ]
+    open = { open: DARKEST, inside: GRAPHITE }
+    startTone = DARKEST
+  }
   return (
     <div className={`jd-home jd-svd jd-svd--${service.id}`} ref={rootRef}>
-      <ServiceOpening service={service} services={services} step={step} tones={tones} startId={startId} />
-      <ServiceInside service={service} step={step} tone={tones.inside} />
-      <ServiceProof service={service} step={step} tone={tones.proof} results={proof} />
-      <ServiceStart id={startId} service={service} services={services} step={step} tone={tones.start} />
+      <ServiceOpening service={service} services={services} step={step} tones={open} startId={startId} />
+      {acts}
+      <ServiceStart id={startId} service={service} services={services} step={step} tone={startTone} photo={startStill(service)} />
       <ServiceNext service={service} services={services} />
     </div>
   )

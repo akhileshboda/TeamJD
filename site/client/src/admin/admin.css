@@ -34,19 +34,20 @@
   --salmon-700: #ab4535;
   --salmon-950: #2b0c07;
 
-  --jd-face-display: 'Funnel Display', 'Manrope', system-ui, sans-serif;
-  --jd-face-text: 'Manrope', 'Manrope Fallback', system-ui, -apple-system, sans-serif;
-  --jd-track-display: -0.035em;
+  /* Native UI text gives the CMS stable metrics even when the public site's fonts are unavailable. */
+  --jd-face-text: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --jd-face-display: var(--jd-face-text);
+  --jd-track-display: -0.025em;
   --jd-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --jd-pill: 999px;
 
   /* Semantic tokens. */
-  --jd-canvas: var(--ice-100);
-  --jd-panel: var(--ice-50);
-  --jd-raised: #f6fafc;
+  --jd-canvas: #e6edf1;
+  --jd-panel: #fff;
+  --jd-raised: #fff;
   --jd-hover: rgba(15, 25, 30, 0.05);
   --jd-selected: rgba(8, 113, 126, 0.1);
-  --jd-line: var(--ice-rule);
+  --jd-line: rgba(12, 14, 16, 0.08);
   --jd-line-strong: var(--ice-edge);
   --jd-text: var(--room-ink);
   --jd-muted: var(--room-ink-2);
@@ -69,12 +70,18 @@
   --jd-scrim: rgba(12, 14, 16, 0.55);
   --jd-overlay: rgba(232, 241, 246, 0.96);
   --jd-topbar-bg: rgba(184, 203, 214, 0.94);
-  --jd-sidebar-bg: var(--graphite-800);
+  --jd-sidebar-bg: var(--graphite-950);
   --jd-sidebar-text: var(--mist-100);
   --jd-sidebar-muted: var(--ice-300);
+  --jd-ink: #0c0e10;
+  --jd-ink-2: #56626b;
+  --jd-ink-3: #8a959c;
+  --jd-gap-ink: #a8402f;
+  --jd-teal: var(--cyan-700);
+  --jd-hatch: repeating-linear-gradient(135deg, rgba(8, 113, 126, 0.55) 0 2px, transparent 2px 7px);
   --jd-sidebar-hover: rgba(219, 234, 243, 0.07);
-  --jd-sidebar-active-bg: var(--ice-100);
-  --jd-sidebar-active-text: var(--room-ink);
+  --jd-sidebar-active-bg: rgba(219, 234, 243, 0.1);
+  --jd-sidebar-active-text: #fff;
   --jd-sidebar-mark: var(--salmon-400);
   --jd-sidebar-line: var(--graphite-700);
   --jd-toast-bg: var(--graphite-800);
@@ -87,15 +94,17 @@
   --jd-shadow-modal: 0 24px 80px rgba(12, 14, 16, 0.35);
 
   --jd-sidebar: 14rem;
-  --jd-topbar: 3.25rem;
+  --jd-topbar: 0px;
   --jd-publishbar: 4rem;
   /* One metric for every item in the sidebar: nav links, Sign out, Collapse. */
   --jd-nav-item-h: 2.25rem;
   --jd-nav-item-pad: var(--space-3);
   --jd-nav-item-gap: var(--space-3);
   /* Cards are slightly rounded on the ice; pills and round marks use --jd-pill. */
-  --jd-radius: 6px;
-  --jd-radius-sm: 4px;
+  --jd-radius: 14px;
+  --jd-radius-sm: 10px;
+  /* Top-level modules on the page: the approved 22px (approved/cms-home.html). */
+  --jd-radius-card: 22px;
   --jd-card-pad: var(--space-5);
   --jd-card-pad-sm: var(--space-4);
   --jd-section-gap: var(--space-6);
@@ -137,7 +146,7 @@
    useFixedBarHeight, 0px when the bar is in the page flow), and --jd-sticky-extra
    is whichever extra sticky bar is showing under the top bar. */
 html:has(.jd-admin) {
-  --jd-topbar: 3.25rem;
+  --jd-topbar: 0px;
   --jd-sticky-extra: 0px;
   scroll-padding: calc(var(--jd-topbar) + var(--jd-sticky-extra) + 1rem) 0 calc(var(--jd-publishbar-h, 0px) + 1rem);
 }
@@ -180,298 +189,7 @@ html:has(.jd-bulk-bar) {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* ── Shell ─────────────────────────────────────────────────────────────── */
-
-.jd-admin-shell {
-  display: grid;
-  grid-template-columns: var(--jd-sidebar) minmax(0, 1fr);
-  min-height: 100vh;
-  min-height: 100dvh;
-}
-
-.jd-admin-skip {
-  position: absolute;
-  left: 1rem;
-  top: -3rem;
-  z-index: var(--jd-z-skip);
-  padding: 0.5rem 1rem;
-  border-radius: var(--jd-pill);
-  background: var(--jd-action);
-  color: var(--jd-action-ink);
-  font-weight: 700;
-}
-.jd-admin-skip:focus {
-  top: 0.75rem;
-}
-
-.jd-admin-sidebar {
-  position: sticky;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  height: 100dvh;
-  padding: 1.25rem 0.75rem 1rem;
-  border-right: 1px solid var(--jd-sidebar-line);
-  background: var(--jd-sidebar-bg);
-  color: var(--jd-sidebar-text);
-  overflow-y: auto;
-}
-
-/* On a wide screen the head is transparent (the brand sits straight in the
-   sidebar); in the phone and tablet drawer it is the drawer's header. */
-.jd-admin-sidebar-head {
-  display: contents;
-}
-.jd-admin-sidebar .jd-admin-drawer-close {
-  display: none;
-}
-.jd-admin-brand {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.25rem 0.75rem 1.25rem;
-  color: var(--jd-sidebar-text);
-  font-family: var(--jd-face-display);
-  font-size: 1.125rem;
-  font-weight: 400;
-  letter-spacing: var(--jd-track-display);
-}
-/* The wordmark, set like the site's brand line: display face, salmon full stop. */
-.jd-admin-wordmark {
-  font-size: 1.5rem;
-  line-height: 1;
-  white-space: nowrap;
-}
-.jd-admin-wordmark i {
-  color: var(--jd-sidebar-mark);
-  font-style: normal;
-}
-.jd-admin-brand > span:last-child {
-  color: var(--jd-sidebar-muted);
-  font-family: var(--jd-face-text);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0;
-}
-
-.jd-admin-nav {
-  flex: 1;
-}
-.jd-admin-nav-group + .jd-admin-nav-group {
-  margin-top: 1.25rem;
-}
-.jd-admin-nav-heading {
-  padding: 0 0.75rem 0.5rem;
-  color: var(--jd-sidebar-muted);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-.jd-admin-nav-link {
-  display: flex;
-  align-items: center;
-  gap: var(--jd-nav-item-gap);
-  min-height: var(--jd-nav-item-h);
-  position: relative;
-  padding: 0 var(--jd-nav-item-pad);
-  border-radius: var(--jd-radius);
-  color: var(--jd-sidebar-muted);
-  font-weight: 600;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
-}
-.jd-admin-nav-link:hover {
-  background: var(--jd-sidebar-hover);
-  color: var(--jd-sidebar-text);
-}
-/* Where you are: the page's name in full ink with a salmon mark beside it. */
-.jd-admin-nav-link.active {
-  background: var(--jd-sidebar-active-bg);
-  color: var(--jd-sidebar-active-text);
-}
-.jd-admin-nav-link.active::before {
-  content: '';
-  position: absolute;
-  inset: 0.5rem auto 0.5rem 0;
-  width: 2px;
-  background: var(--jd-sidebar-mark);
-}
-
-.jd-admin-account {
-  margin-top: 1.5rem;
-  padding: 1rem 0 0;
-  border-top: 1px solid var(--jd-sidebar-line);
-}
-.jd-admin-account-email {
-  overflow: hidden;
-  margin-bottom: 0.25rem;
-  padding-inline: var(--jd-nav-item-pad);
-  color: var(--jd-sidebar-muted);
-  font-size: 0.8125rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-/* Sign out and Collapse menu are sidebar items like the nav links: same height,
-   inset, icon size and icon-to-label gap, so their labels line up with the nav. */
-.jd-admin-account-signout,
-.jd-admin-rail-toggle {
-  display: flex;
-  align-items: center;
-  gap: var(--jd-nav-item-gap);
-  width: 100%;
-  min-height: var(--jd-nav-item-h);
-  padding: 0 var(--jd-nav-item-pad);
-  border-radius: var(--jd-radius);
-  color: var(--jd-sidebar-muted);
-  font-weight: 600;
-  text-align: left;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
-}
-.jd-admin-account-signout:hover,
-.jd-admin-rail-toggle:hover {
-  background: var(--jd-sidebar-hover);
-  color: var(--jd-sidebar-text);
-}
-
-.jd-admin-scrim {
-  display: none;
-}
-
-.jd-admin-frame {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.jd-admin-topbar {
-  position: sticky;
-  top: 0;
-  z-index: var(--jd-z-topbar);
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  height: var(--jd-topbar);
-  padding: 0 1.5rem;
-  border-bottom: 1px solid transparent;
-  background: var(--jd-topbar-bg);
-  backdrop-filter: blur(12px);
-}
-.jd-admin-topbar-title {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.jd-admin-topbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-/* The quiet button's own inset would hold "View site" 16px inside the content's
-   right edge; pull it out so its label ends on that edge. */
-.jd-admin-topbar-actions .jd-admin-button--quiet {
-  margin-right: calc(-1 * var(--jd-card-pad-sm));
-}
-.jd-admin-topbar .jd-admin-menu-button {
-  display: none;
-}
-
-.jd-admin-main {
-  flex: 1;
-  width: 100%;
-  padding: 1.5rem 1.5rem 6rem;
-}
-/* Editors bring their own bottom space (see Editor). */
-.jd-admin-main:has(.jd-editor) {
-  padding-bottom: 0;
-}
-.jd-admin-main:focus {
-  outline: none;
-}
-
-@media (max-width: 899px) {
-  .jd-admin-shell {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .jd-admin-sidebar {
-    position: fixed;
-    inset: 0 auto 0 0;
-    z-index: var(--jd-z-drawer);
-    width: min(18rem, 85vw);
-    transform: translateX(-100%);
-    transition: transform var(--transition-normal);
-    background: var(--jd-panel);
-  }
-  .jd-admin-shell.is-drawer-open .jd-admin-sidebar {
-    transform: translateX(0);
-  }
-  /* The drawer covers the top bar, so its header is the same height and has its
-     own close button, mirrored on the menu button's side. */
-  .jd-admin-sidebar {
-    padding-top: 0;
-  }
-  .jd-admin-sidebar-head {
-    display: flex;
-    flex: none;
-    align-items: center;
-    justify-content: space-between;
-    height: var(--jd-topbar);
-    margin: 0 -0.75rem 0.75rem;
-    padding: 0 0.5rem 0 0.75rem;
-    border-bottom: 1px solid var(--jd-line);
-  }
-  /* The whole header height is the link's tap target. */
-  .jd-admin-sidebar-head .jd-admin-brand {
-    align-self: stretch;
-    padding-block: 0;
-  }
-  .jd-admin-sidebar .jd-admin-drawer-close {
-    display: inline-flex;
-  }
-  .jd-admin-shell.is-drawer-open .jd-admin-scrim {
-    position: fixed;
-    inset: 0;
-    z-index: var(--jd-z-scrim);
-    display: block;
-    background: var(--jd-scrim);
-  }
-  .jd-admin-topbar .jd-admin-menu-button {
-    display: inline-flex;
-    margin-left: -0.5rem;
-  }
-  .jd-admin-topbar {
-    padding: 0 max(1rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left));
-  }
-  .jd-admin-main {
-    padding: 1.5rem max(1rem, env(safe-area-inset-right)) 6rem max(1rem, env(safe-area-inset-left));
-  }
-  .jd-admin-hide-sm {
-    display: none;
-  }
-  /* View site is icon-only here: the same box as the menu button on the other
-     side, so both icons sit the same distance from their edge. */
-  .jd-admin-topbar-actions .jd-admin-button--quiet {
-    width: 2.5rem;
-    margin-right: -0.5rem;
-    padding: 0;
-  }
-  .jd-admin-topbar-actions .jd-admin-button--quiet svg {
-    width: 1.25rem;
-    height: 1.25rem;
-  }
-}
-@media (max-width: 899px) and (pointer: coarse) {
-  .jd-admin-topbar-actions .jd-admin-button--quiet {
-    width: 2.75rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .jd-admin-sidebar {
-    transition: none;
-  }
-}
+/* ── Shell: see shell.css ─────────────────────────────────────────────── */
 
 /* ── Controls ──────────────────────────────────────────────────────────── */
 
@@ -844,7 +562,7 @@ html:has(.jd-bulk-bar) {
 
 /* Home: heading, What's new, the visits card, the two lists and the footnote,
    one even gap apart. */
-.jd-home,
+.jd-site-stats,
 .jd-home-body {
   display: grid;
   gap: var(--jd-section-gap);
@@ -1241,7 +959,7 @@ html:has(.jd-bulk-bar) {
   position: absolute;
   top: calc(100% + 0.5rem);
   right: 0;
-  z-index: var(--jd-z-raised); /* inside the top bar's stacking context */
+  z-index: var(--jd-z-topbar); /* Above sticky list controls and below dialogs. */
   width: min(22rem, calc(100vw - 2rem));
   padding: 1rem;
   border: 1px solid var(--jd-line-strong);
@@ -1357,7 +1075,7 @@ html:has(.jd-bulk-bar) {
 .jd-select {
   appearance: none;
   padding-right: 2.5rem;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a3a3a3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 256 256' fill='%2356626b'%3E%3Cpath d='M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
 }
@@ -1435,8 +1153,8 @@ html:has(.jd-bulk-bar) {
   width: 1rem;
   height: 1rem;
   background-color: currentColor;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' fill='black'%3E%3Cpath d='M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' fill='black'%3E%3Cpath d='M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z'/%3E%3C/svg%3E") center / contain no-repeat;
   transition: transform var(--transition-fast);
 }
 .jd-status-help[open] > summary::before {
@@ -2648,7 +2366,8 @@ html:has(.jd-bulk-bar) {
 }
 
 .jd-dialog.jd-picker {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 1rem;
   width: min(56rem, 100%);
   max-height: calc(100dvh - 2rem);
@@ -2668,6 +2387,9 @@ html:has(.jd-bulk-bar) {
 }
 .jd-picker-grid {
   display: grid;
+  min-height: 6rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
   gap: 0.75rem;
 }
@@ -2704,6 +2426,7 @@ html:has(.jd-bulk-bar) {
 /* The picker's own grid gap spaces the footer; the dialog's extra top margin only
    left a dead band above it. */
 .jd-picker .jd-dialog-actions {
+  flex: none;
   margin-top: 0;
 }
 .jd-skeleton--picker {
@@ -3570,64 +3293,6 @@ html:has(.jd-bulk-bar) {
   text-align: right;
 }
 
-/* ── Sidebar as an icon rail ───────────────────────────────────────────── */
-
-.jd-admin-shell.is-rail {
-  --jd-sidebar: 4.25rem;
-}
-.is-rail .jd-admin-sidebar {
-  padding-inline: 0.5rem;
-}
-.is-rail .jd-admin-brand,
-.is-rail .jd-admin-nav-link,
-.is-rail .jd-admin-account-signout,
-.is-rail .jd-admin-rail-toggle {
-  justify-content: center;
-  padding-inline: 0;
-}
-.is-rail .jd-admin-account {
-  display: grid;
-  justify-items: center;
-  padding-inline: 0;
-}
-/* In the rail every item is the same box: the nav links, Sign out and Expand. */
-.is-rail .jd-admin-account-signout,
-.is-rail .jd-admin-rail-toggle {
-  width: 100%;
-}
-/* Group dividers sit midway between the groups. */
-.is-rail .jd-admin-nav-group + .jd-admin-nav-group {
-  margin-top: 0.5rem;
-}
-.is-rail .jd-admin-brand .jd-admin-wordmark,
-.is-rail .jd-admin-brand .jd-admin-wordmark i {
-  display: inline;
-}
-.is-rail .jd-admin-wordmark-team {
-  display: none;
-}
-.is-rail .jd-admin-nav-heading {
-  height: 1px;
-  margin: 0 0.5rem 0.5rem;
-  overflow: hidden;
-  padding: 0;
-  background: var(--jd-line);
-  color: transparent;
-}
-/* Labels stay for screen readers; the rail shows icons, with tooltips. */
-.is-rail .jd-admin-nav-link span,
-.is-rail .jd-admin-brand > span:last-child,
-.is-rail .jd-admin-account-email,
-.is-rail .jd-admin-account-signout span,
-.is-rail .jd-admin-rail-toggle span {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
 /* ── Touch screens (phones, tablets) ───────────────────────────────────── */
 /* Everything Jake taps is at least 44px tall; mouse users keep the denser UI. */
 
@@ -3978,29 +3643,4 @@ html:has(.jd-bulk-bar) {
 .jd-requests-answer {
   color: var(--jd-muted);
   font-size: 0.8125rem;
-}
-
-/* ── The path: wayfinding ─────────────────────────────────────────────── */
-
-/* Each page's head sits on a dim-ice band: one step down the tone ladder from
-   the graphite rail, one step up from the ice work surface below it. The top bar
-   shares the band, so the two read as one block. */
-.jd-admin :is(.jd-needs-head, .jd-editor-head, .jd-list-head, .jd-settings-head, .jd-home-band) {
-  margin: -1.5rem -1.5rem 0;
-  padding: 1.5rem 1.5rem 1.75rem;
-  background: var(--jd-head-band);
-}
-/* On the band, secondary text and the status colours step darker so they keep
-   4.5:1 (they measure 3.4 to 4.2 on dim ice at their room values). */
-.jd-admin :is(.jd-admin-topbar, .jd-needs-head, .jd-editor-head, .jd-list-head, .jd-settings-head) {
-  --jd-muted: #3b4a51;
-  --jd-subtle: #3b4a51;
-  --jd-pending: #85311f;
-  --jd-live: #04535c;
-}
-@media (max-width: 899px) {
-  .jd-admin :is(.jd-needs-head, .jd-editor-head, .jd-list-head, .jd-settings-head, .jd-home-band) {
-    margin-inline: calc(-1 * max(1rem, env(safe-area-inset-left)));
-    padding-inline: max(1rem, env(safe-area-inset-left));
-  }
 }

@@ -5,10 +5,13 @@
 @media (max-width: 760px) {
   /* ---- opening */
   .jd-home .act > .svd-open { grid-template-rows: auto auto auto auto; row-gap: 24px; padding-top: 84px; padding-bottom: 40px; min-height: 0; }
-  .svd-path { margin: 0 calc(var(--page-x) * -1); padding: 0 var(--page-x); overflow-x: auto; scrollbar-width: none; }
-  .svd-path::-webkit-scrollbar { display: none; }
+  /* All services stays put on its own line; the four rooms are a row you swipe under it */
+  .svd-path { display: flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .svd-path .svd-path-all { font-size: 13px; white-space: nowrap; padding: 8px 12px 8px 10px; flex: none; }
+  .svd-path-all::after { display: none; }
   .svd-path ol { flex-wrap: nowrap; white-space: nowrap; font-size: 13px; }
-  .svd-path li + li::before { width: 16px; margin: 0 10px; }
+  .svd-path a, .svd-path .is-here span { padding: 8px 12px; font-size: 13px; }
+  .svd-path ol::-webkit-scrollbar { display: none; }
   .svd-open-name { grid-row: 2; align-self: start; margin-top: 8px; --name-max: 40svh; }
   .svd-open-copy { grid-row: 3; gap: 18px; }
   .svd-open-line { font-size: 22px; line-height: 1.2; }
@@ -18,29 +21,9 @@
   .jd-home .jd-marks i { width: 10px; height: 10px; }
 
   /* ---- act 2 */
-  .jd-home .svd-inside, .svd-inside-story { display: flex; flex-direction: column; gap: 40px; }
-  .svd-inside-title, .svd-start-title { font-size: clamp(44px, 12.4vw, 60px); line-height: 0.95; }
-  .has-photo .svd-inside-pic { align-self: stretch; }
-  .svd-inside-lead { font-size: 21px; line-height: 1.38; }
-  .svd-inside-list li { padding: 20px 0 22px; gap: 8px; }
-  .svd-inside-list h3 { font-size: 23px; }
-  .svd-inside-list p { font-size: 15px; }
-  .svd-inside-row {
-    margin: 0 calc(var(--page-x) * -1); padding: 12px var(--page-x);
-    display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--page-x); scrollbar-width: none;
-  }
-  .svd-inside-row::-webkit-scrollbar { display: none; }
-  .svd-inside-row figure { flex: 0 0 72vw; scroll-snap-align: start; }
-  .svd-inside-row--3 figure:nth-child(2) { margin-top: 0; }
-  .svd-inside-deal { display: flex; flex-direction: column; gap: 22px; }
-  .svd-inside-deal-line { font-size: 32px; }
-  .svd-inside-deal-lede { font-size: 16px; }
+  .svd-start-title { font-size: clamp(44px, 12.4vw, 60px); line-height: 0.95; }
 
   /* ---- proof */
-  .svd-proof-head h2 { font-size: clamp(40px, 11vw, 52px); }
-  .svd-proof-row { gap: 20px; }
-  .svd-proof-row li { flex-basis: 74vw; }
-  .svd-proof-row p { font-size: 24px; }
 
   /* ---- act 4 */
   .svd-start-qa > div { display: flex; flex-direction: column; gap: 18px; padding: 28px 0 30px; }

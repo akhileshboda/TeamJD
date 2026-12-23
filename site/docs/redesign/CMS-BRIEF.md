@@ -1,5 +1,7 @@
 # CMS brief: the dashboard redesign (locked 2026-11-28)
 
+This is the original brief. The [current CMS spec](CMS-SPEC.md) sets the active design and workflow. Use the gate below for release coverage, following the current spec where it updates an earlier design or stopping point.
+
 Jake's dashboard (`/admin`) works: Home stats, Pages, Results, Services & prices, FAQs, Media library, Change log, Settings. It predates the redesign. It still wears the old dark-teal look, and its Pages section was organised around the old site. This run reskins it in the new site's system and reorganises it around the new pages. Features, data and the server stay as they are.
 
 Route: **app-kit** (`~/Github/agent-skills/START.md` → `skills/design/app-kit/SKILL.md`), in repo mode. The repo's stack beats the kit's defaults, so this is **Lane B**: plain CSS tokens scoped under `.jd-admin` in `client/src/admin/admin.css`. No Tailwind, no shadcn, no new UI library, and the CSP is unchanged.

@@ -1,36 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import JourneyIcon from '../../components/JourneyIcon'
+import JourneyIcon from '../components/AdminIcon'
 import { applyAction, deleteItem, getItem, previewItem, saveDraft, SIGNED_IN_EVENT } from '../api'
 import { listReturnPath } from '../listReturn'
 import { focusFirstError, PreviewSectionContext } from './fields'
 import PreviewFrame from './PreviewFrame'
 import { useToast } from './Toasts'
-import { ConfirmDialog, hasUnpublishedChanges, isLive, LiveSwitch, StatusChips, timeAgo, useFixedBarHeight } from './ui'
+import { useEditorBar } from '../editorBar'
+import { ConfirmDialog, hasUnpublishedChanges, isLive, timeAgo } from './ui'
+import { usePhone } from '../../hooks/usePhone'
 
 const SAVE_DELAY_MS = 800
 const PREVIEW_DELAY_MS = 200
 
-// Said beside the Live switch (which already reads "Live"), so Live is never
-// repeated here.
-const STATE_TEXT = {
-  published: 'Up to date.',
-  changed: 'Has unpublished changes.',
-  draft: 'Offline.',
-  hidden: 'Offline.',
-}
-
 // "a", "a and b", "a, b and c"
 function listPlaces(places) {
   return places.length > 1 ? `${places.slice(0, -1).join(', ')} and ${places.at(-1)}` : places[0]
-}
-
-// Where the item appears on the site, said for its current state. The switch
-// sentence only applies to items that can be taken offline.
-function whereText(places, live, canHide) {
-  if (!places?.length) return ''
-  if (live || !canHide) return `Shows on ${listPlaces(places)}.`
-  return `Switch on Live to show it on ${listPlaces(places)}.`
 }
 
 // One record of a collection: a form on the left, the real page on the right.
@@ -38,7 +23,11 @@ function whereText(places, live, canHide) {
 // offline; while it is live, edits wait as unpublished changes until Publish
 // changes.
 // `siteLocation(draft)` lists the places on the site the item shows.
-export default function RecordEditor({
+export default function RecordEditor(props) {
+  return <RecordEditorForm key={`${props.collection}:${props.id}`} {...props} />
+}
+
+function RecordEditorForm({
   collection,
   id,
   backTo,
@@ -55,6 +44,7 @@ export default function RecordEditor({
 }) {
   const navigate = useNavigate()
   const location = useLocation()
+  const phone = usePhone()
   const toast = useToast()
   const notify = useCallback((message) => toast({ ...message, scope: `editor:${collection}:${id}` }), [toast, collection, id])
   const [record, setRecord] = useState(null)
@@ -250,7 +240,28 @@ export default function RecordEditor({
     }
   }
 
-  const publishBarRef = useFixedBarHeight()
+  const ready = Boolean(record && draft)
+  const status = !ready ? null : saveState === 'saved' ? record.status : (record.published ? 'changed' : record.status)
+  const live = ready && isLive(status)
+  const working = Boolean(busy)
+  // Items that cannot be taken offline (services) are always live, so they only
+  // ever need Publish.
+  const changesWaiting = ready && hasUnpublishedChanges(status)
+  // An item that is off the site goes on it with the same one button.
+  const goesLive = ready && canHide && !live
+  const actionLabel = goesLive ? (busy === 'publish' ? 'Putting it on…' : 'Put on the site') : (busy === 'publish' ? 'Publishing…' : 'Publish')
+  const actionDisabled = working || (!goesLive && !changesWaiting)
+  const saveText = {
+    saving: 'Saving…',
+    unsaved: 'Saving…',
+    error: 'Not saved. It will try again when you make a change.',
+    conflict: 'Not saved',
+    saved: !ready ? '' : goesLive ? `Saved ${timeAgo(record.updatedAt)}` : changesWaiting ? 'Changes not published yet' : 'Everything is published',
+  }[saveState]
+  const shortState = !ready ? '' : saveState !== 'saved' ? saveText : goesLive ? 'Off the site' : changesWaiting ? 'Live · changes not published' : 'Live · everything is published'
+
+  // On phones the capsule bar becomes this editor's bar.
+  useEditorBar(ready ? { status: shortState, action: actionLabel, disabled: actionDisabled, busy: working, onAction: () => run('publish') } : null)
 
   if (loadError) {
     return (
@@ -261,22 +272,19 @@ export default function RecordEditor({
       </div>
     )
   }
-  if (!record || !draft) return <div className="jd-skeleton jd-skeleton--editor" role="status" aria-label="Loading" />
+  if (!ready) return <div className="jd-skeleton jd-skeleton--editor" role="status" aria-label="Loading" />
 
-  const status = saveState === 'saved' ? record.status : (record.published ? 'changed' : record.status)
-  const live = isLive(status)
-  const working = Boolean(busy)
-  const saveText = {
-    saving: 'Saving…',
-    unsaved: 'Saving…',
-    error: 'Not saved. It will try again when you make a change.',
-    conflict: 'Not saved',
-    saved: `Saved ${timeAgo(record.updatedAt)}`,
-  }[saveState]
-  // Items that cannot be taken offline (services) are always live, so they only
-  // ever need Publish changes.
-  const changesWaiting = hasUnpublishedChanges(status)
   const path = previewPath?.(draft, record)
+  const places = siteLocation?.(draft) || []
+  const statusLine = live || !canHide
+    ? (places.length ? `Live on ${listPlaces(places)}` : 'Live on the site')
+    : 'Off the site. Nobody sees it until you put it on.'
+  const discardButton = changesWaiting && (
+    <button type="button" className="jd-admin-button jd-admin-button--quiet jd-editor-discard" disabled={working}
+      onClick={() => setConfirm('discard')}>
+      Discard changes
+    </button>
+  )
 
   return (
     <div className="jd-editor">
@@ -286,40 +294,28 @@ export default function RecordEditor({
           {backLabel}
         </Link>
         <div className="jd-editor-title-row">
-          <h1 className="jd-page-title">{titleOf(draft)}</h1>
-          <StatusChips status={status} />
-        </div>
-      </div>
-
-      {/* Before the preview in the page order, so keyboard users reach it without
-          tabbing through the whole site in the preview. On phones it is fixed to
-          the bottom of the screen. */}
-      <div ref={publishBarRef} className="jd-publish-bar" role="region" aria-label="Publishing">
-        <div className="jd-publish-bar-status">
-          {canHide
-            ? <LiveSwitch on={live} busy={working} onChange={(on) => run(on ? 'publish' : 'unpublish')} />
-            : <span className={`jd-dot jd-dot--${status === 'published' ? 'live' : 'pending'}`} aria-hidden="true" />}
-          <p className="jd-publish-bar-text">
-            <strong>{STATE_TEXT[status]}</strong>
-            <span className="jd-publish-bar-where">{whereText(siteLocation?.(draft), live, canHide)}</span>
-            <span className="jd-publish-bar-save">{saveText}</span>
-          </p>
-        </div>
-        <div className="jd-publish-bar-actions">
-          {changesWaiting && (
-            <button type="button" className="jd-admin-button jd-admin-button--quiet" disabled={working} onClick={() => setConfirm('discard')}>
-              <span>Discard<span className="jd-publish-bar-long"> changes</span></span>
+          <div className="jd-editor-title">
+            <h1 className="jd-page-title">{titleOf(draft)}</h1>
+            <p className={`jd-editor-status${live || !canHide ? ' is-live' : ''}`}>
+              <span className="jd-editor-status-dot" aria-hidden="true" />
+              {statusLine}
+            </p>
+          </div>
+          {/* Before the preview in the page order, so keyboard users reach Publish without
+              tabbing through the site in the preview. Phones get it in the bottom bar. */}
+          <div className="jd-editor-actions" role="region" aria-label="Publishing">
+            <p className="jd-editor-save" role="status">{saveText}</p>
+            {!phone && discardButton}
+            {live && path && (
+              <a className="jd-admin-button" href={path} target="_blank" rel="noreferrer">
+                View on the site<JourneyIcon name="external" size={14} />
+                <span className="visually-hidden"> (opens in a new tab)</span>
+              </a>
+            )}
+            <button type="button" className="jd-admin-button jd-admin-button--primary" disabled={actionDisabled} onClick={() => run('publish')}>
+              {actionLabel}
             </button>
-          )}
-          {/* Always there, in every collection, and off until something is waiting. */}
-          <button
-            type="button"
-            className="jd-admin-button jd-admin-button--primary"
-            disabled={working || !changesWaiting}
-            onClick={() => run('publish')}
-          >
-            {busy === 'publish' ? 'Publishing…' : 'Publish changes'}
-          </button>
+          </div>
         </div>
       </div>
 
@@ -328,6 +324,7 @@ export default function RecordEditor({
           <button type="button" aria-pressed={mobileView === 'edit'} onClick={() => showMobileView('edit')}>Edit</button>
           <button type="button" aria-pressed={mobileView === 'preview'} onClick={() => showMobileView('preview')}>Preview</button>
         </div>
+        {phone && discardButton}
       </div>
 
       <div ref={bodyRef} className={`jd-editor-body is-showing-${mobileView}`}>
@@ -336,12 +333,19 @@ export default function RecordEditor({
             {renderFields({ draft, update, errors, record })}
           </PreviewSectionContext.Provider>
           {renderAside?.({ draft, record })}
-          {canDelete && (
+          {((canHide && live) || canDelete) && (
             <div className="jd-danger-zone">
-              <button type="button" className="jd-admin-button jd-admin-button--danger" disabled={working} onClick={() => setConfirm('delete')}>
-                <JourneyIcon name="trash" size={16} />
-                Delete {noun}
-              </button>
+              {canHide && live && (
+                <button type="button" className="jd-admin-button" disabled={working} onClick={() => run('unpublish')}>
+                  {busy === 'unpublish' ? 'Taking it off…' : 'Take off the site'}
+                </button>
+              )}
+              {canDelete && (
+                <button type="button" className="jd-admin-button jd-admin-button--danger" disabled={working} onClick={() => setConfirm('delete')}>
+                  <JourneyIcon name="trash" size={16} />
+                  Delete {noun}
+                </button>
+              )}
             </div>
           )}
         </div>

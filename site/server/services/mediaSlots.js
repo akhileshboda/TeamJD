@@ -23,42 +23,32 @@ const STATIC_SLOTS = [
   // The four photos in the top-of-page frame, in the order they appear as the visitor scrolls.
   // The built-in ones are real photos of Jake with clients, straight on the R2 public domain.
   ...[
-    ['Top photo 1 (first thing visitors see)', 'cms/development/instagram-jake-with-rachelaccadia-2025-12-20-01.webp'],
-    ['Top photo 2', 'cms/development/instagram-jake-with-ethan-lifts-2026-10-10-02.webp'],
-    ['Top photo 3', 'cms/development/instagram-jake-with-gabidollarfit-2026-10-07-02.webp'],
-    ['Top photo 4', 'site-assets/misc/whatsapp-image-2026-06-16-at-12-41-28-1.webp']
+    ['Top photo 1 (first thing visitors see)', 'site-assets/gallery/gallery-social-facebook-gym-2019.webp'],
+    ['Top photo 2', 'site-assets/gallery/gallery-social-facebook-studio-portrait-2019.webp'],
+    ['Top photo 3', 'site-assets/about/jake-posing.webp'],
+    ['Top photo 4', 'site-assets/gallery/gallery-social-facebook-gym-2019.webp']
   ].map(([label, defaultPath], index) => ({
     id: `home.corner-${index + 1}`, page: 'Home', pagePath: '/', category: 'home', kind: 'image',
     label, defaultPath, ...SQUARE, hint: 'Shown in black and white. A photo of Jake with a client works best.'
   })),
-  { id: 'home.about-photo', page: 'Home', pagePath: '/', category: 'home', kind: 'image', label: '“Meet Jake” photo', defaultPath: 'cms/development/instagram-jake-teamjd-2025-09-25-01.webp', ...PORTRAIT },
-  // About (ABOUT-BRIEF.md §5c): Jake in act 2, then one photo per result in act 3, each a different
-  // photo of that client from the one their result card uses, so nothing repeats Home.
+  { id: 'home.about-photo', page: 'Home', pagePath: '/', category: 'home', kind: 'image', label: '“Meet Jake” photo', defaultPath: 'site-assets/gallery/gallery-social-facebook-gym-2019.webp', ...PORTRAIT },
+  // About (centred on Jake, 2026-11-29): Jake beside one of his athletes, in act 3.
   { id: 'about.jake-1', page: 'About', pagePath: '/about', category: 'about', kind: 'image', label: 'Jake with one of his athletes', defaultKey: 'jake-stage', ...PORTRAIT },
-  ...[
-    ['Result photo: Rachel', 'cms/development/instagram-client-rachelaccadia-2025-12-20-02.webp'],
-    ['Result photo: Gabi', 'cms/development/instagram-client-gabidollar-2026-10-16-01.webp'],
-    ['Result photo: Ben', 'cms/development/instagram-client-its-bmitch-2026-10-19-03.webp'],
-    ['Result photo: Ethan', 'cms/development/instagram-client-ethan-lifts-2026-10-04-03.webp'],
-  ].map(([label, defaultPath], index) => ({
-    id: `about.result-${index + 1}`, page: 'About', pagePath: '/about', category: 'about', kind: 'image',
-    label, defaultPath, ...PORTRAIT, hint: 'Shown in colour beside the result. A stage photo of the client works best.'
-  })),
   // Services page (SERVICES-BRIEF.md): the gym where the path starts, then one photo per service act,
   // all real and none of them the stock photos the service detail pages still default to.
   ...[
     ['Personal training photo', 'site-assets/misc/form-first-thebarton-machine-floor.webp'],
-    ['Online coaching photo', 'cms/development/instagram-everyday-client-wins-09-v2.webp'],
-    ['Posing photo', 'cms/development/instagram-client-sezthebezt-2026-10-08-04.webp'],
-    ['Competition preparation photo', 'cms/development/instagram-client-teamjd-2025-06-28-04.webp'],
+    ['Online coaching photo', 'cms/production/instagram-everyday-client-wins-09-v2.webp'],
+    ['Posing photo', 'cms/production/instagram-client-sezthebezt-2026-10-16-02.webp'],
+    ['Competition preparation photo', 'cms/production/instagram-competitor-maxine-state-2025-v2.webp'],
   ].map(([label, defaultPath], index) => ({
     id: `services-page.act-${index + 1}`, page: 'Services', pagePath: '/services', category: 'services', kind: 'image',
     label, defaultPath, ...PORTRAIT, hint: 'Shown in black and white beside the service. A real photo of the service being done works best.'
   })),
   // Results page (RESULTS-BRIEF.md): the two chapter openers. Everything else on the page is the
   // results collection's own photos.
-  { id: 'results-page.opening', page: 'Results', pagePath: '/results', category: 'results', kind: 'image', label: 'Opening photo', defaultPath: 'cms/development/instagram-client-gabidollar-2026-10-16-06.webp', ...PORTRAIT, hint: 'Shown small in black and white beside the opening. A client off stage works best.' },
-  { id: 'results-page.stage', page: 'Results', pagePath: '/results', category: 'results', kind: 'image', label: 'Stage chapter photo', defaultPath: 'cms/development/instagram-client-rachelaccadia-2025-12-20-05.webp', ...PORTRAIT, hint: 'Shown full height in black and white as the lights go down. A client alone on a dark stage works best.' },
+  { id: 'results-page.opening', page: 'Results', pagePath: '/results', category: 'results', kind: 'image', label: 'Opening photo', defaultPath: 'cms/production/instagram-competitor-maxine-state-2025-v2.webp', ...PORTRAIT, hint: 'Shown small in black and white beside the opening. A client off stage works best.' },
+  { id: 'results-page.stage', page: 'Results', pagePath: '/results', category: 'results', kind: 'image', label: 'Stage chapter photo', defaultPath: 'cms/production/instagram-client-rachelaccadia-2025-12-20-10.webp', ...PORTRAIT, hint: 'Shown full height in black and white as the lights go down. A client alone on a dark stage works best.' },
   {
     id: 'contact.reel', page: 'Contact', pagePath: '/contact', category: 'video', kind: 'video',
     label: '“In the work” video reel', defaultKey: 'video-contact-athlete-reel-poster', ...REEL
@@ -67,25 +57,23 @@ const STATIC_SLOTS = [
   // repeat Home, so the socials are plain links now.
 ];
 
-// The service pages (SERVICE-DETAIL-BRIEF.md) use only real photos no other page shows: stage photos
-// for posing and competition prep, none yet for personal training and online coaching, whose pages
-// are type-led until Jake adds one. The stock photos these spots used to default to are gone. The
-// client keeps the same list (client/src/components/service/photos.js); the slot test checks both.
-const ig = (name) => `cms/development/instagram-client-${name}.webp`;
+// Match the client fallbacks verified on the live site. Result proof may recur within its service.
 const SERVICE_PAGE_PHOTOS = {
+  'personal-training': {
+    banner: 'site-assets/misc/form-first-thebarton-strength-space.webp',
+    body: 'site-assets/misc/form-first-thebarton-strength-space.webp',
+  },
+  'online-coaching': {
+    banner: 'cms/production/instagram-everyday-brooke-5-weeks.webp',
+    body: 'cms/production/instagram-everyday-brooke-5-weeks.webp',
+  },
   'posing-only': {
-    banner: ig('sezthebezt-2026-10-08-01'),
-    body: ig('gabidollarfit-2026-10-07-06'),
-    'gallery-1': ig('sezthebezt-2026-10-08-02'),
-    'gallery-2': ig('gabidollarfit-2026-10-07-01'),
-    'gallery-3': ig('sezthebezt-2026-10-08-05')
+    banner: 'cms/production/instagram-client-sezthebezt-2026-10-16-02.webp',
+    body: 'cms/production/instagram-client-sezthebezt-2026-10-16-02.webp',
   },
   'competition-prep': {
-    banner: ig('ethan-lifts-2026-10-04-01'),
-    body: ig('teamjd-2025-09-25-02'),
-    'gallery-1': ig('teamjd-2025-06-28-05'),
-    'gallery-2': ig('ethan-lifts-2026-10-04-02'),
-    'gallery-3': ig('teamjd-2025-06-28-07')
+    banner: 'cms/production/instagram-competitor-maxine-state-2025-v2.webp',
+    body: 'cms/production/instagram-competitor-maxine-state-2025-v2.webp',
   }
 };
 
@@ -100,8 +88,7 @@ function serviceSlots(service) {
     // Shown on Home's services list, not on this page; Home keeps its own photo until Jake sets one.
     slot('hero', 'Photo on the Home page’s services list', PORTRAIT),
     slot('banner', 'Opening photo (beside the service name)', PORTRAIT),
-    slot('body', 'Photo beside “what it’s like”', PORTRAIT),
-    ...[1, 2, 3].map((n) => slot(`gallery-${n}`, `Photo row, photo ${n}`, PORTRAIT))
+    slot('body', 'Photo of a session with Jake (full width, under the opening)', LANDSCAPE)
   ];
 }
 

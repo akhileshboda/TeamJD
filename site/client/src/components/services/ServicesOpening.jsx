@@ -1,31 +1,33 @@
 import FindYourFitLink from '../FindYourFitLink'
-// Jake as an athlete, cut out (docs/redesign/tools/cut.swift + cutclean.py) from his real photo
-// `jake-hero`. Not generated, so it needs no approval to ship.
-import jakeAthlete from '../../assets/services/jake-athlete.webp'
+import { useAssets } from '../../hooks/useAssets'
 
-// Services' opening (SERVICES-BRIEF.md, locked frame H): the far end of the path. Jake as an athlete on
-// graphite under a soft light, the gym small where the path starts. It is a kit act (kit/acts.js): as
-// you scroll, personal training, the first act, rises over it in the ice room (services.css).
+// Real photos verified in the live Contact gallery, 18 December 2026.
+// Keep the two-frame opening without depicting generated coaching sessions.
+
+// Services' opening: the headline on graphite, and on the right training and the stage,
+// one above the other. It is
+// a kit act (kit/acts.js): as you scroll, personal training, the first act, rises over it (services.css).
 export default function ServicesOpening() {
+  const resolveAsset = useAssets()
   return (
     <section className="act svc-open-act" data-act data-stage="none" data-span="1.6" data-tone="dark" aria-labelledby="services-title">
       <div className="stage svc-open">
-        <span className="svc-open-glow" aria-hidden="true" />
-        <h1 id="services-title" className="jd-display svc-open-title">From your first session to show day.</h1>
-        <img
-          className="svc-open-jake"
-          src={jakeAthlete}
-          alt="Jake Dedert as an athlete, shirtless, in training pants"
-          width="306"
-          height="861"
-          fetchpriority="high"
-          decoding="async"
-        />
+        <div className="svc-open-head">
+          <h1 id="services-title" className="jd-display svc-open-title">From your first session to show day.</h1>
+          <p className="svc-open-sub">
+            You might want to feel stronger, drop a few kilos or finally step on a stage. We start from where you are now and go as far as you want to take it.
+          </p>
+        </div>
+        <div className="svc-open-pics">
+          <figure className="svc-open-pic">
+            <img src={resolveAsset('/api/assets/gallery-social-facebook-training-detail-2019')} alt="Side profile of Jake training in a gym" width="1376" height="768" fetchpriority="high" decoding="async" />
+          </figure>
+          <figure className="svc-open-pic">
+            <img src={resolveAsset('/api/assets/gallery-social-facebook-stage-2022')} alt="Jake standing with another physique competitor on stage" width="1376" height="768" decoding="async" />
+          </figure>
+        </div>
         <div className="svc-open-start">
           <div>
-            <p>
-              <b>Personal training</b> at Form First, <b>online coaching</b> from anywhere, <b>posing</b>, and <b>competition preparation</b>.
-            </p>
             <FindYourFitLink className="jd-cta" data-cta>
               Find Your Fit <span aria-hidden="true" className="jd-arrow" />
             </FindYourFitLink>

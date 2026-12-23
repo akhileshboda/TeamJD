@@ -1,60 +1,63 @@
-# Dashboard redesign: done list (2026-11-28)
+# CMS meeting preview · 30 November 2026
 
-Spec: `CMS-BRIEF.md`. Route: app-kit in repo mode, Lane B (plain CSS tokens in `client/src/admin/admin.css`, no new libraries, CSP unchanged).
+The November 30 [CMS spec](CMS-SPEC.md) and [approved screens](approved/README.md) are the design baseline. Open the sandbox at `http://localhost:3100/admin`. It uses scratch content and disables external storage writes and mail.
 
-Akhil picked **direction C, "The path"** from three shown on Home and the About page spots (`explore/cms-shots/directions.png`). A and B and the review switch are deleted. Everything is uncommitted in the `cms-redesign-a9b404` worktree.
+- Questions are short rows with a live switch. The shared toolbar exposes status, search, selection and reorder. Selection controls appear only in select mode.
+- Services and prices uses the Home service card design with prices, result photos and gaps. Photos shows cards in site order with a built-in image where available and a visible fallback otherwise.
+- Media library has one upload button, with file drops accepted anywhere on the screen. Editors show the active tab. Home keeps the tablet lead photo higher in frame and shrinks service thumbnails before their strip can spill out of the card.
 
-## What changed
+## Verification
 
-| Area | Change |
-|---|---|
-| Look, every screen | The site's tone ladder as wayfinding: a graphite `#20262a` rail, a dim-ice `#b8cbd6` band behind each page heading (shared with the top bar), ice `#dbeaf3` work surfaces with lighter ice cards. Funnel Display for page titles, key numbers and the "Team JD." wordmark (salmon full stop); Manrope for everything else. Salmon pills for every action, cyan on hover; deep cyan `#08717e` only for "live". Status is a dot plus a word, never a tinted tile. The site's corner marks frame every photo on Pages. Colours are tokens in one block at the top of `admin.css`. The only local values are the band's darker text steps (for contrast), the photo badge and the Google search preview. |
-| Home | **Needs you** comes first (`components/NeedsYou.jsx`): the count at display size, then one hairline list per kind, one row per item, one action each. Akhil's requests (Approve, or Add a note, answered in place); saved but unpublished drafts (Review opens the item); pages whose spots still show the site's built-in photo, with the count per page (Add photos opens the page at its first waiting spot and scrolls the preview to it). Designed empty state: "Nothing waiting on you." with the date of the last change. Loading and error states. The visit stats follow, unchanged in substance. |
-| Pages | One row per real page in the site's menu order (`pagesModel.js`), derived from each spot's `page` and `pagePath`, so new pages' spots appear when their branches merge. Each row shows spots and how many still show the built-in photo. Each spot says "The site's built-in photo" until Jake chooses one. Links with `#spotId` scroll to the spot, focus it and move the preview there. `mediaSlots.js` was only read. |
-| Requests (new, small) | A `requests` list in the CMS store with four routes (`GET/POST /api/admin/requests`, `POST …/:id/answer`, `DELETE …/:id`) and a server test. Akhil adds and removes them in Settings, Requests for Jake, and sees Jake's answers there. |
-| Sign-in | Dim-ice room, ice card, the logo on a graphite head; display-face title. |
-| Review states | `?state=empty|loading|error` on a localhost copy forces every screen's data into that state (`api.js`), for checks and screenshots. Ignored on any other host. |
-| Changelog | Four `Dashboard:` entries dated 2026-11-28. |
+- The Vite build succeeded. Frontend tests passed 216 of 216 and backend tests passed 252 of 252.
+- Playwright verified a scratch question autosaved, appeared inside the live page preview, and stayed out of the public API until local publishing. The scratch question was removed. The About photo editor preview opened on a phone viewport.
+- At 390px the first question starts 180px from the top, under the 230px limit. Phone checks covered selection, the actions sheet, reorder controls, service editor navigation, and a page-wide drop reaching file validation.
+- The independent Home and Maxine editor review covered 390, 820 and 1440px. It found the editor tab and tablet photo crop issues fixed here. The Home photo strip overflow reported by the layout audit at 1280px was fixed and checked at 390, 820, 1280 and 1440px.
+- The layout sweep recorded 159 scenarios. Four stopped on stale selectors: the tablet rail has no phone menu button, and Results selection uses card buttons after entering Select mode. Its spacing scale also flags the approved 22px module radius. The sweep overlapped the fixes and is a diagnostic record, with targeted browser checks covering the fixes on the final build.
 
-## Gate
+- Eight primary routes showed no horizontal overflow at 390, 820 and 1440px. The phone Results Select flow was verified directly with its card button and actions capsule.
+- App-kit ran 148 route/state/viewport checks with axe. It reported no overflow or console failures. The audit failed on radius, body-size, changelog placeholder wording, a loading-state layout heuristic and contrast. Radius reflects the approved 22px cards, and the changelog wording is historical. Darker labels and counters cleared all 16 targeted axe contrast rechecks across the four affected routes and widths.
 
-Sheets of every screen (gitignored, kept locally): `explore/cms-shots/screens-1440x900.png`, `screens-1280x800.png`, `screens-820x1180.png`, `screens-390x844.png`, the states in `states-1440x900.png`, and the direction pick in `directions.png`. Each was read by eye.
+Geometry evidence: `data/ui-audit/runs/cms-meeting/results.json`. App-kit evidence: `data/ui-audit/runs/cms-meeting-app/report.json` (before contrast fixes).
 
-| Check | Result |
-|---|---|
-| `app-check.mjs --axe` (`cms-app-check.config.json`) | 13 routes plus their `?state=` variants (empty, loading and error where the screen has them) at 1440, 1280, 820 and 390: 144 loads, run once in full. Routes touched by later fixes (Results, FAQs, Services, Settings) were rerun: 64 loads. **Passes:** console, overflow, copy tells, type sizes, body size, weights, radius, gradients, icon circles, stat row, shadows, accent, numbers, round numbers and axe, on every load. **Fails, kept, with reasons:** (1) `rows` on Results and FAQs at 1280×800 (6 rows above the fold; the quality bar's 8-row test is at 1440×900, which passes at 8) and at 390 (3 or 4 rows: on phones the Live switch drops to a second line, 88px rows, by the earlier phone design). (2) `placeholders` on the Change log: a 2026 entry says "the 114 placeholder example results", which is a true description, not leftover text. Warn: Services has 4 rows ("fixture too small?"), which is the real count. |
-| Fixed by the gate | Contrast on the dim-ice band (secondary text, salmon and cyan now step darker there; were 3.4 to 4.2:1). Skeleton placeholder text showing through ("00 Mon 0000"). Loading lists inside `role="status"` (axe `listitem`). Type scale cut from 7 sizes to 12/13/14/24/32 plus the two signature numbers. Price column tabular and right-aligned. List rows 72px to 61px so 8 show at 1440×900. Pages got a designed empty, loading and error state; list and Settings errors got Try again; Settings keeps its heading while loading or failing. |
-| Console 404s | First run: built-in photos looked up by key 404ed in the sandbox (no generated asset cache). Copied the local cache in (`public/assets/generated`, `data/asset-manifest.json`, both gitignored); none since. |
-| Keyboard pass, job 1 | Playwright, keyboard only, at 1440: open `/admin`, Tab 15 times to the first request's Approve (the skip link shortens this), Enter: toast "Approved. Akhil can see your answer.", the count drops, and focus moves to the next request's Approve. Tab 4 to a draft's Review, Enter opens the FAQ, Tab 4 to Publish changes, Enter: "Changes published. They are live now." The top bar's count drops by one. |
-| `cd site/client && npx vitest run` | 37 files, 285 tests pass. New: `needsYou.test.jsx` (groups, Approve in place, done state, page order). Changed on purpose: `settings.test.jsx`, which pins the Settings menu and now includes Requests for Jake. |
-| `cd site && npm test` | 244 of 244 pass. The first run failed `deploy.test.js` only because this worktree's `node_modules` was a symlink to the main checkout (the test copies it onto itself). After `npm ci` it passes. New: the requests route test in `admin.test.js`. |
+## Limitations
 
-## Quality bar (app-kit `quality-bar.md`)
+The preview uses a browser-emulated phone, development sign-in bypass and scratch content. Live uploads, mail delivery, and Jake's real device and content were outside this run. Homebrew Node cannot load its installed simdjson library; the sandbox and checks ran with the existing nvm Node.
 
-| # | Line | Score |
-|---|---|---|
-| 1 | Serves a named job | Yes. Home's first thing is "Needs you" (job 1) with one action per row; Pages leads to spots beside the live page (job 2); editors keep Publish as the one salmon pill. |
-| 2 | Holds the real count | Yes for what the sandbox has: 29 results, 4 services, 8 FAQs, 70 media items, 64 spots across 8 pages. Long titles truncate in rows. Jake's real store (about 60 results, 20 FAQs, a few hundred media items) is not loaded here. |
-| 3 | Density matches the brief | Yes at 1440×900 (8 rows of Results and FAQs). 1280×800 shows 6 and phones 3 or 4, see the gate. |
-| 4 | The system holds | Yes. Five UI sizes plus the signature numbers, three weights (400, 600, 700), radius 6px for cards and pills for actions, one accent hue (salmon), tabular right-aligned numbers. |
-| 5 | Hierarchy has a focal point | Yes. The "Needs you" count at 96px, then the list; titles in the display face on the band. |
-| 6 | The chrome recedes | Partly. The graphite rail is darker than the content on purpose (it is the direction's first step on the ladder), but it carries only icons and labels, and the active page is a quiet ice block with a salmon mark. |
-| 7 | Five states per list | Populated, empty, loading and error, designed and checked on every list and on Home. Sparse was not checked separately. |
-| 8 | Works from the keyboard | Focus is visible (salmon, darker on the band), and job 1 works by keyboard. **Not met:** no ⌘K palette, and only Home's period lives in the URL (list filters do not). Outside this brief. |
-| 9 | Sits beside its references | Not scored: this repo has no REFS.md, and the brief skipped the reference step (direction locked by interview). |
-| 10 | Runs clean | Yes, apart from the two `app-check` fails listed under Gate. |
-| 11 | Has a brand | Yes. Home's Funnel Display, the tone ladder, salmon pills and the site's corner marks; with the logo covered it reads as Team JD, not a template. |
-| 12 | Substantiated | Partly. Decisions trace to CMS-BRIEF.md (jobs, Needs you, Pages by registry) and the site's DESIGN.md, not to an app-kit DESIGN-INTENT.md with evidence IDs, which this run did not write. |
 
-## Not covered
+## Browser review follow-up
 
-- Real phones (only 390×844 Chromium emulation), the production R2 and Dropbox paths, and Jake's own use.
-- The sandbox needed the main checkout's generated asset cache and `R2_PUBLIC_BASE_URL` to show built-in photos. Production has both.
-- A ⌘K command palette, and filters in the URL on every list, are outside this brief (reskin and reorganise only).
-- **Wiring after the page branches merge:** the service detail, Results and Contact sessions are changing `mediaSlots.js`. Pages picks up their spots on its own, but check the new rows' order and the "built-in" counts once they land.
+- Home sizes its cards and figures to the viewport. At 1130 × 955, desktop document scroll fell from 61px to zero. It also fit at 1280 × 800, 1440 × 900, 1024 × 768, 820 × 1180 and 768 × 768. Phone retains its stacked layout.
+- Results has a rebuilt toolbar with clear search, filter sliders and a checked-square Select control. Services shows each offer and price together, with client results below. Adding a result from a service preselects that service.
+- The preview was sized to the viewport independently of the editor header. It now fills its grid row below the header. At 1130 × 955, the form and preview end together at 941px, with no page scroll. Phone and desktop sizes, fullscreen, and Escape were exercised.
+- The earlier audit lacked vertical fit checks and did not cover the reported 1130 × 955 viewport. The new audit records vertical fit for Home and the desktop service editor, exercises the current Results selection controls, and keeps the phone menu scenario on phone widths. [The focused sweep](../../data/ui-audit/runs/cms-browser-polish/results.json) covered 28 scenarios with zero P1 findings. Lower-severity spacing and alignment candidates remain in the report.
+- Build and 216 frontend tests passed. Browser checks also exercised Results filter and selection and intercepted a Services Add a result request to verify the selected service without writing data.
 
-## Needs Akhil or Jake
+The follow-up at 1025 × 955 exposed an acceptance gap. The earlier check caught overflow but still passed when the card grid stopped short of the sidebar. Home now shares the spare height across card rows and keeps the section heading at its natural height. The fit gate checks both overflow and alignment with the sidebar. Both measured zero at the review size.
 
-- **Akhil:** add the real requests in Settings, Requests for Jake (the sandbox ones are test wording from the brief's examples: the AI portrait on About, the "natural" claim, prices to confirm, the competition prep form).
-- **Akhil:** the "Needs you" count includes every spot still on its built-in photo (58 of 64 in the sandbox). If that number feels heavy for Jake, the photo group could count pages instead of spots.
-- **Jake:** a first real session on his phone.
+For a layout change, run the focused gate against the loopback sandbox from `site/`.
+
+```sh
+npm run review:cms
+```
+
+It checks viewport fit, opens Unpublished changes on Results to verify the draft link is clickable, and uses Cancel in the phone Results actions sheet. It captures the 1025 × 955 proof views and layout findings. Use the full sweep for release or explicit lock-in.
+
+## CMS-wide pre-release polish · 30 November 2026
+
+- Applied one CMS typography scale with native UI fonts, tighter hierarchy and consistent work surfaces and buttons. Public preview pages keep the site's own typography. The phone What's new shortcut lives in the bottom bar, where it cannot cover an edit action. The phone menu and selection sheet contain keyboard focus and return it when dismissed.
+- Site numbers uses paired daily bars and shows enquiries. A quiet period has a plain empty state. What's new previews long updates with an accessible disclosure. Services cards keep price in the same place, and the active period and media filter are visibly selected.
+- The editor now sizes its frame after accounting for the unpublished changes row and phone bar. Independent QA found the phone Posing preview overlapping the publish bar while a draft was pending. The repaired state clears the bar in Chromium and WebKit for Posing, Results and Photos. The focused review gate now includes the phone Posing case.
+- Build passed. Frontend 216/216 and backend 252/252. The sandbox Questions walkthrough verified autosave, real-page preview, draft isolation, publication and public visibility, and removed its scratch record. Chromium and WebKit checks covered phone navigation and selection, invalid media drop, editor sizing, analytics controls, and rendering the signed-out form.
+- [Layout sweep](../../data/ui-audit/runs/cms-release-final/results.json) covered 109 cases with no high-severity findings before the final phone preview and control corrections. [Final viewport contracts](../../data/ui-audit/runs/2026-11-30T04-49-13/results.json) passed all 14 cases, including pending phone preview. The [populated-screen axe and responsive matrix](../../data/ui-audit/runs/cms-release-final-accessibility/summary.json) covered 18 routes at 320, 390, 820, 1025 and 1440 px without findings in the rules and geometry checked. This does not certify accessibility.
+- Client release still needs staging confirmation of real one-time-code delivery, storage uploads and access on Jake's device. The local sandbox disables mail and writes to external storage.
+- The 152-case [app-kit diagnostic](../../data/ui-audit/runs/cms-release-app/report.json) reported no console, overflow, or axe failures. It did flag project radii, text-size heuristics, typography weight count, and historical changelog copy. CMS CSS now uses three explicit weights. The generic diagnostic was captured before this last typography adjustment and remains a failed diagnostic; it is not a release approval.
+
+## Focused review gate hardening
+
+- `npm run review:cms` passed all 14 local cases on the running sandbox. [Build and viewport evidence](../../data/ui-audit/runs/2026-11-30T05-01-22-119/results.json)
+- Four regression tests covered missing or hidden layout elements, desktop overflow, Home underfill, phone publish-bar overlap, missing requested cases, stale asset references, and different CSS bytes at the expected URL. Run `node --test tools/ui-audit/layout-audit.test.mjs` from `site/`.
+- The first live run flagged six desktop editor cases because the preview iframe received HTTP 304 for cached assets. The gate now requires verified bytes for each such asset in the same browser context. The final live run included those editor cases.
+
+## Desktop and phone interaction walk
+
+The local walk found three defects. The populated photo picker was clipped on desktop and put its actions out of reach on phones. Photos dropped queued saves on navigation. A delayed save response from one record could also overwrite the next editor’s revision. The fixes passed the 21-case CMS gate, 23 focused tests and the affected browser flows. [Walkthrough report](../../data/ui-audit/runs/cms-interaction-walk/report.md)

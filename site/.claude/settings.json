@@ -1,1 +1,18 @@
-{"worktree":{"bgIsolation":"none"}}
+{
+  "worktree": {
+    "bgIsolation": "none"
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$(git rev-parse --show-toplevel 2>/dev/null)/site/docs/redesign/tools/showgate.py\"; [ -f \"$f\" ] && python3 \"$f\" || true",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

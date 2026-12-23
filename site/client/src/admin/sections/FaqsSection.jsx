@@ -1,6 +1,6 @@
 import { Route, Routes, useParams } from 'react-router-dom'
 import CollectionList from '../components/CollectionList'
-import { FormSection, RequiredNote, TextField } from '../components/fields'
+import { FormSection, TextField } from '../components/fields'
 import RecordEditor from '../components/RecordEditor'
 
 function FaqEditor() {
@@ -10,7 +10,7 @@ function FaqEditor() {
       collection="faqs"
       id={id}
       backTo="/admin/faqs"
-      backLabel="FAQs"
+      backLabel="Questions"
       noun="question"
       titleOf={(draft) => draft.question || 'New question'}
       previewPath={() => '/'}
@@ -18,7 +18,6 @@ function FaqEditor() {
       siteLocation={() => ['the Home page']}
       renderFields={({ draft, update, errors }) => (
         <>
-          <RequiredNote />
           <FormSection title="Question and answer">
             <TextField label="Question" required value={draft.question} maxLength={300} error={errors.question}
               onChange={(question) => update({ question })} />
@@ -39,8 +38,7 @@ export default function FaqsSection() {
         element={(
           <CollectionList
             collection="faqs"
-            title="FAQs"
-            description="Questions and answers shown on the Home page."
+            title="Questions"
             noun="question"
             newDraft={{}}
             emptyText="No questions yet. Add the first one people usually ask."

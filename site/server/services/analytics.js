@@ -9,6 +9,11 @@ const readline = require('readline');
 // We keep only: when, which page, a coarse traffic source, whether it started a
 // visit, and phone/tablet/desktop. No IP address, cookie, full user agent or query
 // string is stored. One JSON line per view, one file per UTC month.
+//
+// Enquiries are counted the same way, in their own file (enquiries.jsonl): only when
+// one was sent and which service it asked about. Never the name, contact details or
+// message. enquiries-since.txt holds the day counting began, so the dashboard can say
+// what a zero covers.
 
 const DATA_DIR = process.env.ANALYTICS_DATA_DIR || path.join(__dirname, '..', '..', 'data', 'analytics');
 const TIME_ZONE = process.env.ANALYTICS_TIME_ZONE || 'Australia/Adelaide';
@@ -101,13 +106,69 @@ function createAnalytics({ dataDir = DATA_DIR, now = () => new Date(), timeZone 
       visitStart: Boolean(visitStart),
       device: deviceOf(userAgent)
     };
-    if (!ensuredDir) {
-      await fsp.mkdir(dataDir, { recursive: true });
-      ensuredDir = true;
-    }
+    await ensureDir();
     await fsp.appendFile(monthFile(at, dataDir), `${JSON.stringify(event)}\n`);
     cache.clear();
     return true;
+  }
+
+  const enquiryFile = path.join(dataDir, 'enquiries.jsonl');
+  const sinceFile = path.join(dataDir, 'enquiries-since.txt');
+
+  async function ensureDir() {
+    if (ensuredDir) return;
+    await fsp.mkdir(dataDir, { recursive: true });
+    ensuredDir = true;
+  }
+
+  // The local day counting began, written once the first time it is needed.
+  async function enquiriesSince() {
+    try {
+      const saved = (await fsp.readFile(sinceFile, 'utf8')).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(saved)) return saved;
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+    }
+    const day = localDay(now());
+    await ensureDir();
+    await fsp.writeFile(sinceFile, `${day}\n`, { flag: 'wx' }).catch((error) => {
+      if (error.code !== 'EEXIST') throw error;
+    });
+    return (await fsp.readFile(sinceFile, 'utf8')).trim();
+  }
+
+  // Called after an enquiry is sent. Keeps the time and the service key only.
+  async function recordEnquiry({ service } = {}) {
+    await enquiriesSince();
+    const event = { ts: now().toISOString() };
+    if (typeof service === 'string' && /^[a-z0-9-]{1,40}$/.test(service)) event.service = service;
+    await ensureDir();
+    await fsp.appendFile(enquiryFile, `${JSON.stringify(event)}\n`);
+    cache.clear();
+    return true;
+  }
+
+  async function countEnquiries(currentDays, previousDays) {
+    const current = new Set(currentDays);
+    const previous = new Set(previousDays);
+    const totals = { current: 0, previous: 0 };
+    if (!fs.existsSync(enquiryFile)) return totals;
+    const lines = readline.createInterface({ input: fs.createReadStream(enquiryFile), crlfDelay: Infinity });
+    for await (const line of lines) {
+      if (!line) continue;
+      let event;
+      try {
+        event = JSON.parse(line);
+      } catch (_error) {
+        continue;
+      }
+      const at = new Date(event.ts);
+      if (Number.isNaN(at.getTime())) continue;
+      const day = localDay(at);
+      if (current.has(day)) totals.current += 1;
+      else if (previous.has(day)) totals.previous += 1;
+    }
+    return totals;
   }
 
   async function* eventsBetween(start, end) {
@@ -176,6 +237,7 @@ function createAnalytics({ dataDir = DATA_DIR, now = () => new Date(), timeZone 
     const buckets = new Map([...currentDays, ...previousDays].map((day) => [day, { visits: 0, pageViews: 0 }]));
     const scanStart = new Date(end.getTime() - (2 * days + 2) * 86400000);
     const { pages, sources } = await tallyEvents(scanStart, end, buckets, currentDays);
+    const enquiryTotals = await countEnquiries(currentDays, previousDays);
 
     const value = {
       range,
@@ -188,13 +250,14 @@ function createAnalytics({ dataDir = DATA_DIR, now = () => new Date(), timeZone 
         previousVisits: buckets.get(previousDays[index]).visits
       })),
       topPages: topEntries(pages, 'path'),
-      sources: topEntries(sources, 'source')
+      sources: topEntries(sources, 'source'),
+      enquiries: { ...enquiryTotals, since: await enquiriesSince() }
     };
     cache.set(cacheKey, { at: Date.now(), value });
     return value;
   }
 
-  return { record, getStats };
+  return { record, recordEnquiry, getStats };
 }
 
 let defaultAnalytics = null;

@@ -59,6 +59,29 @@ describe('pages', () => {
 })
 
 describe('page spots', () => {
+  it('finishes a queued photo description save when leaving the editor', async () => {
+    const record = { rev: 4, status: 'draft', draft: { assetId: 'p1', alt: 'Stage photo' }, published: null }
+    const slot = { id: 'about.portrait', page: 'About', pagePath: '/about', kind: 'image', label: 'Main portrait', record, draftAsset: photo }
+    const fetchMock = vi.fn((url, init = {}) => init.method === 'PUT'
+      ? json({ ...record, rev: 5, draft: JSON.parse(init.body) })
+      : json({ slots: [slot] }))
+    vi.stubGlobal('fetch', fetchMock)
+    render(
+      <MemoryRouter initialEntries={['/admin/pages/about']}>
+        <ToastProvider><Routes><Route path="/admin/pages/*" element={<PagesSection />} /></Routes></ToastProvider>
+      </MemoryRouter>,
+    )
+
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Description' }), { target: { value: 'New stage description' } })
+    fireEvent.click(screen.getByRole('link', { name: 'Photos' }))
+    await screen.findByRole('heading', { name: 'Photos' })
+    await waitFor(() => {
+      const save = fetchMock.mock.calls.find(([, options]) => options?.method === 'PUT')
+      expect(save?.[0]).toBe('/api/admin/placements/about.portrait')
+      expect(JSON.parse(save[1].body)).toMatchObject({ alt: 'New stage description', rev: 4 })
+    })
+  })
+
   it('saves where a chosen photo is cropped, after a pause', async () => {
     const slot = {
       id: 'about.portrait', page: 'About', pagePath: '/about', kind: 'image', label: 'Main portrait', aspect: '3 / 4', minWidth: 1200,

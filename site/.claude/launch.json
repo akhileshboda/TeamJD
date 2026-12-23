@@ -4,26 +4,63 @@
     {
       "name": "dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 5173
     },
     {
       "name": "server",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "server"],
+      "runtimeArgs": [
+        "run",
+        "server"
+      ],
       "port": 3000
     },
     {
       "name": "client",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "client"],
+      "runtimeArgs": [
+        "run",
+        "client"
+      ],
       "port": 5173
     },
     {
       "name": "preview-client",
       "runtimeExecutable": "sh",
-      "runtimeArgs": ["-c", "cd client && npx vite --port 5183 --strictPort"],
+      "runtimeArgs": [
+        "-c",
+        "cd client && npx vite --port 5183 --strictPort"
+      ],
       "port": 5183,
+      "autoPort": false
+    },
+    {
+      "name": "admin-redesign",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "CMS_DATA_PATH=/private/tmp/claude-501/-Users-akhilboda-Github-TeamJD-site/57d4bc3f-0f76-4ed9-9254-9cc661ece1ef/scratchpad/cms/cms.json ANALYTICS_DATA_DIR=/private/tmp/claude-501/-Users-akhilboda-Github-TeamJD-site/57d4bc3f-0f76-4ed9-9254-9cc661ece1ef/scratchpad/cms/analytics CMS_DEV_BYPASS=true PUBLIC_BASE_URL=http://localhost:5173 APP_ENV= SITE_AUTH_ENABLED=false NODE_ENV=development PORT=3000 R2_ACCOUNT_ID= R2_ACCESS_KEY_ID= R2_SECRET_ACCESS_KEY= node server/app.js & cd client && npx vite --port 5173 --strictPort"
+      ],
+      "port": 5173,
+      "autoPort": false
+    },
+    {
+      "name": "cms-revamp",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5190",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "/Users/akhilboda/Library/Application Support/Claude/side-session-notes/local_6d771b73-f127-4c29-9f67-dee153b996b6/cms-revamp"
+      ],
+      "port": 5190,
       "autoPort": false
     }
   ]

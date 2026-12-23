@@ -4,7 +4,6 @@ import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom'
 import services from '../../../server/seed/services.json'
 import FindYourFitLink from './FindYourFitLink'
 import ServiceFinder from './ServiceFinder'
-import ServiceFinderBanner from './ServiceFinderBanner'
 import ScrollToTop from './ScrollToTop'
 import {
   FIND_YOUR_FIT_SESSION_KEY,
@@ -54,7 +53,7 @@ function renderWithSession(ui) {
 function answerFinderQuestion(label) {
   fireEvent.click(screen.getByLabelText(label, { exact: true }))
   const continueButton = screen.queryByRole('button', { name: 'Continue' })
-  fireEvent.click(continueButton || screen.getByRole('button', { name: 'Show My Best Match' }))
+  fireEvent.click(continueButton || screen.getByRole('button', { name: 'Show my fit' }))
 }
 
 describe('ServiceFinder', () => {
@@ -165,19 +164,19 @@ describe('ServiceFinder', () => {
   it('recommends a detail page without exposing Calendly', async () => {
     renderWithSession(
       <MemoryRouter initialEntries={['/services']}>
-        <ServiceFinderBanner />
+        <FindYourFitLink>Find my best match</FindYourFitLink>
         <ServiceFinder services={services} />
       </MemoryRouter>
     )
 
-    fireEvent.click(screen.getByRole('link', { name: /Find My Best Match/ }))
+    fireEvent.click(screen.getByRole('link', { name: /Find my best match/ }))
     expect(screen.getByRole('dialog')).toBeInTheDocument()
     expect(screen.getByText('Question 1 of 4')).toBeInTheDocument()
     answerFinderQuestion('Improve my training technique in person')
     expect(screen.getByText('Question 2 of 4')).toBeInTheDocument()
     answerFinderQuestion('Face-to-face sessions and technique feedback')
     answerFinderQuestion('I can train in person in Adelaide')
-    answerFinderQuestion('Ready — I can commit to the process')
+    answerFinderQuestion('Ready. I can commit to the process')
 
     expect(await screen.findByRole('heading', { name: 'Personal Training' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Review Personal Training/ })).toHaveAttribute(
@@ -198,9 +197,9 @@ describe('ServiceFinder', () => {
     expect(screen.getByText('Question 2 of 6')).toBeInTheDocument()
     answerFinderQuestion('An ongoing training and nutrition plan')
     answerFinderQuestion('I need remote or flexible coaching')
-    answerFinderQuestion('Ready — I can commit to the process')
+    answerFinderQuestion('Ready. I can commit to the process')
     answerFinderQuestion('One to two years')
-    answerFinderQuestion('Yes — readiness comes first')
+    answerFinderQuestion('Yes. Readiness comes first')
 
     expect(
       await screen.findByRole('heading', { name: 'Competition Preparation' }),
@@ -255,7 +254,7 @@ describe('ServiceFinder', () => {
     answerFinderQuestion('I need to talk through what coaching would require')
 
     expect(await screen.findByRole('heading', { name: 'Talk it through with Jake' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Ask Jake Directly/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Ask Jake directly/ })).toHaveAttribute(
       'href',
       '/contact?service=unsure#contact-enquiry',
     )
@@ -392,9 +391,9 @@ describe('ServiceFinder', () => {
     answerFinderQuestion('Improve my training technique in person')
     answerFinderQuestion('Face-to-face sessions and technique feedback')
     answerFinderQuestion('I can train in person in Adelaide')
-    answerFinderQuestion('Ready — I can commit to the process')
+    answerFinderQuestion('Ready. I can commit to the process')
 
-    expect(await screen.findByRole('link', { name: /View All Services/ })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: /See all services/ })).toHaveAttribute(
       'href',
       '/services',
     )

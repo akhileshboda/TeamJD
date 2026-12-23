@@ -502,3 +502,23 @@ test('the services copy revision rewrites untouched wording, keeps Jake\'s edits
   const reloaded = await createCmsStore({ storePath, backup: null }).get('services', 'personal-training');
   assert.equal(reloaded.published.tagline, from.tagline);
 });
+
+test('the Shari revision moves her result to the stage and turns her years round, once', async () => {
+  const { storePath } = await tempStore();
+  const COPY = require('../seed/results-copy-2026-11c.json');
+  const { from, to } = COPY.results['ig-shari'];
+  const base = { category: 'competition', kind: 'client', featured: true,
+    image: { assetId: null, src: 'https://x/y.webp' }, presentation: null, serviceId: 'competition-prep', duration: '', testimonial: null, stats: [],
+    name: '', summary: '', tags: [] };
+  await fs.writeFile(storePath, JSON.stringify({
+    schemaVersion: 2, migrations: ['results-copy-2026-11', 'results-copy-2026-11b'], media: [],
+    collections: { results: [{ id: 'ig-shari', order: 1, draft: { ...base, ...from }, published: { ...base, ...from }, rev: 1, createdAt: '2026-11-12T00:00:00.000Z' }] },
+  }));
+  const moved = await createCmsStore({ storePath, backup: null }).get('results', 'ig-shari');
+  assert.equal(moved.draft.caption, to.caption);
+  assert.equal(moved.draft.audience, to.audience);
+  const onDisk = JSON.parse(await fs.readFile(storePath, 'utf8'));
+  assert.equal(onDisk.collections.results[0].published.audience, to.audience);
+  assert.ok(onDisk.migrations.includes('results-copy-2026-11c'));
+});
+

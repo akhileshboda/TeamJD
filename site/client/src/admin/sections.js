@@ -4,6 +4,7 @@ import { lazy } from 'react'
 // new section is one entry here plus its page component.
 
 const Home = lazy(() => import('./pages/Home'))
+const SiteNumbers = lazy(() => import('./pages/SiteNumbers'))
 const ResultsSection = lazy(() => import('./sections/ResultsSection'))
 const PagesSection = lazy(() => import('./sections/PagesSection'))
 const MediaSection = lazy(() => import('./sections/MediaSection'))
@@ -17,8 +18,8 @@ export const SECTIONS = [
   {
     id: 'pages',
     path: 'pages',
-    label: 'Pages',
-    icon: 'layout',
+    label: 'Photos',
+    icon: 'image',
     element: PagesSection,
   },
   {
@@ -32,7 +33,8 @@ export const SECTIONS = [
   {
     id: 'services',
     path: 'services',
-    label: 'Services & prices',
+    label: 'Services',
+    title: 'Services and prices',
     icon: 'tag',
     group: 'Content',
     element: ServicesSection,
@@ -40,8 +42,8 @@ export const SECTIONS = [
   {
     id: 'faqs',
     path: 'faqs',
-    label: 'FAQs',
-    icon: 'help',
+    label: 'Questions',
+    icon: 'question',
     group: 'Content',
     element: FaqsSection,
   },
@@ -50,14 +52,24 @@ export const SECTIONS = [
     path: 'media',
     label: 'Media library',
     icon: 'image',
+    // Reached from Photos; the sidebar marks Photos while it is open.
+    navParent: 'pages',
     group: 'Content',
     element: MediaSection,
   },
   {
+    id: 'numbers',
+    path: 'numbers',
+    label: 'Site numbers',
+    icon: 'chart',
+    group: 'Site',
+    element: SiteNumbers,
+  },
+  {
     id: 'changelog',
     path: 'changelog',
-    label: 'Change log',
-    icon: 'spark',
+    label: 'What’s new',
+    icon: 'bell',
     group: 'Site',
     element: ChangelogSection,
   },
@@ -65,7 +77,7 @@ export const SECTIONS = [
     id: 'settings',
     path: 'settings',
     label: 'Settings',
-    icon: 'settings',
+    icon: 'sliders',
     group: 'Site',
     element: SettingsSection,
   },

@@ -1,57 +1,35 @@
-# Page playbook: how the next page gets built
-
+# Page playbook: how a page gets built
 
 See the [design source map](../design-system/SOURCES.md) for current authority, exceptions and historical conflicts before using these details.
-Written after About (2026-11-27). Read this, `CORRECTIONS.md` (every correction Akhil has given, as checks), `SITE-DIRECTION.md` and the page's section of it before touching a new page. The general version of this workflow, for the next client, now lives in agent-skills `skills/design/web-kit/references/site-run.md`. It works alongside agent-skills `START.md` (repo mode). Where they differ on this site, this file wins.
 
-## Why About took so many rounds
+Start with the pace rule in [AGENTS.md](../../AGENTS.md). Use the page's brief and the relevant checks in [CORRECTIONS.md](CORRECTIONS.md). Open `SITE-DIRECTION.md`, the `teamjd-brand` skill and `PLAYBOOK-REFERENCE.md` as needed for direction, asset QC and tools.
 
-| What happened | Cost | Root cause | The fix below |
-|---|---|---|---|
-| I built six body sections, then Akhil cut them to four acts about Jake and his results | A whole body build thrown away | I started the run-to-done after only act 1 was locked. Nobody had agreed the rest of the page | **Lock the act list** with the opening, in one approval |
-| Photos repeated Home: the results strip, the finale, the opening's show photos. Later a "fresh" Jake photo turned out to be on Home and Contact | Akhil had to flag it, plus a rebuild | No inventory. I checked by memory and with a grep that only covered Instagram file names | **`tools/photos.mjs`** before designing, and again at the gate |
-| Few real photos of Jake, found out mid-build | The body had to be designed around the gap late | Content wasn't checked against the page's job before design | **Kickoff pack** lists the photos and copy each act needs, and the gaps |
-| Five portrait rounds, then two fixes after Akhil looked (hairline, halo on the cut-out) | Several round trips | No quality check written for the portrait | **Asset QC list** below |
-| A loading screen and a scroll jump on page changes, both found by Akhil | Trust, plus an unplanned fix | The verifier loads one URL. It never clicks between pages | **`tools/navcheck.mjs`** at every gate |
-| Every gate showed 500s from the sandbox (no Dropbox), and each needed explaining | Noise that hid real fails | The sandbox couldn't serve built-in photos | Fixed: `ASSET_REDIRECT_FROM_MANIFEST` in `tools/ui-audit/serve.sh` |
-| I wrote five one-off screenshot scripts in the scratchpad | Time, and tools that died with the session | I didn't check `docs/redesign/tools/`, which already had `walk.mjs`, `targets.mjs` and `sheet.py` | **Tool index** below. Check it first |
-| The CMS wiring went in late, section by section | Rework | Not part of the plan from the start | Every act names its **CMS source** in the act list |
-| The copy was the old site's text, not Jake's voice | A weaker body | Jake hasn't answered the `SITE-DIRECTION.md` questions | Send Jake's questions **at kickoff, in parallel** |
+## The page loop
 
-## The workflow for a page
+1. **Get the page running.** Start with the smallest affected section, main action or broken state. Build from the approved system. If the direction needs a material choice, show one small rendered example early and recommend a direction before applying it across the page.
+2. **Finish and show once.** Compare the affected states and widths against the approved references, run the checks that cover the change, and hand over one working preview. Include the comparison, relevant results and any open decision. Put reusable feedback in the ledger as it arrives. Add the required changelog entry for user-facing changes.
+3. **Run the full gate for release or explicit lock-in.** Build, run the client and server tests, the kit verifier with `--full`, the nav and photo checks, and the fresh-eyes review of 1440, 820 and 390 captures. Record the gate in `<PAGE>-DONE.md`. Commands are in `PLAYBOOK-REFERENCE.md`. Ship only on Akhil's yes.
 
-**1. Kickoff pack (no building yet).** Put these in one message, with one sheet of images:
-- **The page's job,** from `SITE-DIRECTION.md`: the visitor's question and what they should leave believing.
-- **The act list,** at most four acts. For each act:
-  - one line on what it shows;
-  - its tone (dark or light);
-  - where its content comes from (a CMS collection, a photo spot, or copy in code);
-  - its photos, by id.
-- **The photo check:** run `node docs/redesign/tools/photos.mjs --sheet <dir>`. Every photo named in the act list must be unused elsewhere, or the reuse is flagged. Show the contact sheet.
-- **Gaps and questions for Jake:** photos, wording and facts we don't have. Send them now, so they can come back while the build runs.
-- **The opening:** built from the system (site-wide rule 1). Only where no locked act type fits: two or three comps built in the real fonts, colours and photos. Never generated frames of clients (Services' generated rounds were both rejected).
+## Look before you show (enforced)
 
-**Approval A:** Akhil locks the act list and the opening frame together. Nothing past act 1 gets designed until this lock exists.
+- Review the changed screen on the running build before handing it over. The Claude Stop hook (`tools/showgate.py`) is a reminder. It can detect some image opens but cannot establish the route, build, or visual judgment, and does not run in Codex.
+- For CMS viewport changes, use `npm run review:cms` against the running loopback sandbox. It builds, verifies the browser's scripts and styles, runs the required fit cases, and captures the 1025 × 955 review size. An interrupted diagnostic can use `--resume` on the same build and URL. Start review evidence fresh.
+- Compare the changed render with the relevant approved reference. Use Home and About for the public system and `approved/` for the dashboard. Show the comparison inline when available and call out the differences that matter to the decision.
 
-**2. Act 1 live,** with its motion, matched to the frame. Run the asset QC on any generated or cut-out image before showing it.
+## Numbers (the one source for this site)
 
-**Approval B:** Akhil approves act 1 moving. A recording, not stills.
+| | |
+|---|---|
+| Acts per page | 4 at most |
+| Widths | 1440, 820, 390 (the gate adds 1024 and 320) |
+| Comps | 2 or 3, only where no locked act type fits |
+| Fix rounds on one approach | 2, then change the approach and say why |
+| Parallel page sessions | 3, each with its own port from 3141 and its own photo list |
+| Session size | one active page or batch per checkout |
 
-**3. Run to done,** without stopping:
-- Write `<PAGE>-DONE.md` from the act list.
-- For each act: edit, then look (`walk.mjs` / `targets.mjs`), then judge the three worst gaps, then fix.
-- Stop only if a locked decision proves wrong, or something would cost credits.
+## Corrections
 
-**4. Gate, once.** Run these in order:
-1. `bash docs/redesign/tools/build.sh`
-2. `cd site/client && npx vitest run`, and `cd site && npm test`
-3. The verifier, from the kit's tools folder: `cd ~/.cache/web-kit-tools && node ~/Github/agent-skills/skills/design/web-kit/scripts/verify.mjs --config <site>/verify.<page>.config.json --url http://localhost:3110 --full`. Run it from there because `site/` has its own Playwright without browsers.
-4. `node docs/redesign/tools/navcheck.mjs`: every page opens from Home instantly and at the top, with no loader.
-5. `node docs/redesign/tools/photos.mjs --page <Page>`: no repeats, unless Akhil approved one.
-6. The fresh-eyes check: a subagent that hasn't seen the build scores the 1440, 820 and 390 captures against `CORRECTIONS.md`, line by line. Fix every fail.
-7. A changelog entry, then a recording sent to Akhil.
-
-**Approval C: ship.** Commit, deploy or publish only on Akhil's yes.
+Record decisions and corrections in `CORRECTIONS.md` with the relevant screen, state and reference. Checks for the current change belong in the current batch. The full ledger review belongs in the release gate.
 
 ## Site-wide rules (locked by Akhil, 2026-11-28)
 
@@ -66,9 +44,9 @@ These replace per-page direction rounds. A page is built straight from the syste
    - **Exception:** CMS result photos may appear on Results and as proof on their own service page. That's what the results collection is for.
    - **Allocation:** each parallel page has its own list of unused photos (in its brief), so concurrent sessions never collide.
    - Run `photos.mjs --page <Page>` at the gate.
-3. **Review once, when finished.** The page arrives built, gated and committed on its own branch, with a recording, a full-page capture and `<PAGE>-DONE.md`. Changes come back as one batch.
+3. **Review once, when finished.** The working preview and the checks that cover the change arrive together. Batch feedback at that review.
 4. **Desktop, tablet and phone in the same run** (`site/.claude/skills/breakpoint-pass`). No stacked placeholders.
-5. **Prices come last,** in the final act with the booking button, never in a heading (Akhil, 2026-11-27).
+5. **Prices only on a service's own page,** at its foot beside the booking button. Never on Home, the Services overview, Contact or in a heading, so the price never discourages a visitor early (Akhil, 2026-11-27, 2026-11-29).
 6. **No name or year captions** on photos of Jake. It's clear who he is.
 7. **A session that runs unattended never waits on Akhil.**
    - It never calls `preview_start` or opens the Browser pane: both can wait on an approval only Akhil can answer.
@@ -76,34 +54,3 @@ These replace per-page direction rounds. A page is built straight from the syste
    - Use the [project preview instructions](../../AGENTS.md#one-review-loop) with a fresh build and headless review.
    - Only concurrent sessions need separate ports in their briefs, from 3141 up. All three picked 3140 on their own.
    - Anything that needs Akhil goes in the final report, and the run carries on.
-
-## Rules learned on About
-
-- **Four acts or fewer,** each about the page's subject. Supporting sections get folded into an act, not added after it.
-- **Wired from the start.** Lists come from CMS collections, and every photo is a photo spot in `server/services/mediaSlots.js` with the default shown until Jake replaces it. Headlines stay in code, as on Home. If a spot is added or removed, the slot tests change with it.
-- **No photo repeats across pages** without Akhil's yes. Results pages may reuse result photos, and that's their job.
-- **No invented facts.** Result lines come from the CMS, and stats or claims come from existing copy or Jake.
-
-## Asset QC: generated or cut-out images, before showing them
-
-- **Likeness:** compare against real photos of the person, side by side: face shape, hairline, beard, age. Recorded failures: the hairline with a shaved strip, and a face that came out too smooth.
-- **Cut-out edges on both page tones:** no backdrop halo over dark, no hard scissor edge over light. Pull the edge in about 1px, soften it, and recolour the edge pixels from inside the figure.
-- **Seating:** a soft shadow onto a light background, sized to the light.
-- **Log** every Flow job in the page's `ledger.md` (model, credits, kept or rejected).
-
-## Tool index (`docs/redesign/tools/`)
-
-| Tool | Use |
-|---|---|
-| `build.sh` | Build `site/dist` for the sandbox (preview `teamjd-sandbox`, :3110) |
-| `walk.mjs` | A page one screen at a time: `URL=http://localhost:3110/about node walk.mjs 1440 900 <out>` |
-| `targets.mjs` | Named sections at named sizes: `URL=… node targets.mjs <out> '[[1440,900,[[".about-jake",-40]]]]'` |
-| `sheet.py` | Lay a folder of screens side by side for review |
-| `recheck.mjs` | Re-measure tablet and phone QA findings, plus an overlap and overflow sweep |
-| `photos.mjs` | Photo inventory: unused photos, repeats, `--page X`, and `--sheet <dir>` for a contact sheet |
-| `navcheck.mjs` | Page-to-page navigation: instant, at the top, no loader, no errors |
-| `fullpage.mjs` | Full-page captures at several widths for `<PAGE>-DONE.md`, with an overflow and console sweep: `URL=… node fullpage.mjs <out> 1440,1024,820,390,320` |
-| `cut.swift` | Cut a person out of a photo with Apple Vision: `swiftc -O cut.swift -o /tmp/cut && /tmp/cut in.png out.png 0.5 0.5` |
-| `cutclean.py` | Clean a cut-out's edge for both page tones (the Asset QC fix) |
-
-The page verifier configs sit at `site/verify.config.json` (Home) and `site/verify.about.config.json`. Copy one for a new page and change `path`.

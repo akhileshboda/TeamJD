@@ -61,27 +61,71 @@
   display: grid;
   z-index: 2;
   place-content: center;
-  gap: var(--space-3);
-  padding: var(--space-6);
-  color: var(--color-text-muted);
+  gap: 12px;
+  padding: 24px;
+  background: #121518;
+  color: #95a3a9;
+  font-family: 'Manrope', system-ui, sans-serif;
+  font-size: 15px;
   text-align: center;
 }
 
 .result-media-fallback > span {
   display: grid;
-  width: 4rem;
-  height: 4rem;
+  width: 56px;
+  height: 56px;
   place-items: center;
   margin-inline: auto;
-  border: 1px solid rgba(22, 201, 221, 0.34);
+  border: 1px solid #2a3035;
   border-radius: 50%;
-  color: var(--color-accent);
-  font-weight: 900;
-  letter-spacing: 0.08em;
+  color: #eef3f4;
+  font-family: 'Funnel Display', 'Manrope', system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 20px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .result-media-ambient {
     transition: none;
   }
+}
+
+/* The story view: the photo at its own shape, whole, inside corner marks. The caller sets
+   --whole-max-h (how tall the photo may be); the width follows the photo. */
+.result-media.result-media--whole {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  overflow: visible;
+  isolation: auto;
+  background: none;
+}
+
+.result-media-fit {
+  position: relative;
+  display: block;
+  max-width: 100%;
+  line-height: 0;
+}
+
+.result-media--whole .result-media-foreground {
+  position: static;
+  inset: auto;
+  z-index: auto;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: var(--whole-max-h, 80svh);
+  object-fit: contain;
+  background: #000;
+}
+
+.result-media--whole .result-media-fallback {
+  position: static;
+  min-height: 12rem;
+  padding: 0;
+  color: var(--ink-2, #95a3a9);
+  font-size: 15px;
 }

@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom'
-import JourneyIcon from '../../components/JourneyIcon'
+import JourneyIcon from '../components/AdminIcon'
 import ChangelogList from '../components/ChangelogList'
 import { filterEntries, orderEntries } from '../changelog'
 import { useChangelog } from '../useChangelog'
@@ -36,8 +36,7 @@ export default function ChangelogSection() {
       </Link>
       <div className="jd-list-head">
         <div>
-          <h1 className="jd-page-title">Change log</h1>
-          <p className="jd-page-lede">Everything that has changed on the site, in plain English.</p>
+          <h1 className="jd-page-title">What’s new</h1>
         </div>
       </div>
 
@@ -73,7 +72,7 @@ export default function ChangelogSection() {
                 {searching ? `${visible.length} of ${counted(entries.length)}` : counted(entries.length)}
               </p>
               <div className="jd-panel">
-                <ChangelogList entries={visible} />
+                <ChangelogList entries={visible} compact={!searching} />
               </div>
             </>
           ) : (

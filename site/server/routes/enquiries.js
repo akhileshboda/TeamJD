@@ -6,6 +6,7 @@ const {
   enquiryGlobalLimiter,
   genericApiLimiter
 } = require('../middleware/rateLimits');
+const { getAnalytics } = require('../services/analytics');
 const { validateEnquiry } = require('../services/enquiryValidation');
 const {
   deliverEnquiry,
@@ -20,6 +21,8 @@ function createEnquiriesRouter(dependencies = {}) {
   const parseJson = express.json({ limit: '16kb', strict: true });
   const verify = dependencies.verifyTurnstile || verifyTurnstile;
   const deliver = dependencies.deliverEnquiry || deliverEnquiry;
+  // The dashboard counts sent enquiries: the time and the service only.
+  const analytics = dependencies.analytics || getAnalytics();
 
   router.get('/config', genericApiLimiter, (req, res) => {
     const turnstile = getTurnstileConfig();
@@ -81,6 +84,10 @@ function createEnquiriesRouter(dependencies = {}) {
       enquiryGlobalLimiter(req, res, async () => {
         try {
           await deliver(validation.value);
+          // Counting never blocks or fails a sent enquiry.
+          Promise.resolve()
+            .then(() => analytics.recordEnquiry({ service: validation.value.service || null }))
+            .catch((error) => console.warn('[enquiries] could not count an enquiry:', error.message));
           return res.status(202).json({ ok: true, message: 'Your enquiry has been sent.' });
         } catch (error) {
           if (!(error instanceof MailProviderError)) return next(error);

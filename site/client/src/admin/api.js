@@ -24,7 +24,9 @@ export function reviewState() {
 function emptied(data) {
   if (!data || typeof data !== 'object') return data
   const out = { ...data }
-  for (const key of ['items', 'slots', 'entries', 'topPages', 'sources']) if (Array.isArray(out[key])) out[key] = []
+  for (const key of ['items', 'slots', 'entries', 'topPages', 'sources', 'gaps', 'results', 'services']) if (Array.isArray(out[key])) out[key] = []
+  if (typeof out.faqs === 'number') out.faqs = 0
+  if (out.enquiries) out.enquiries = { ...out.enquiries, current: 0, previous: 0 }
   if (out.current) out.current = { visits: 0, pageViews: 0 }
   if (out.previous) out.previous = { visits: 0, pageViews: 0 }
   if (Array.isArray(out.daily)) out.daily = out.daily.map((day) => ({ ...day, visits: 0, pageViews: 0, previousVisits: 0 }))
@@ -176,3 +178,10 @@ export const answerRequest = (id, kind, note = '') =>
   adminRequest(`/api/admin/requests/${encodeURIComponent(id)}/answer`, { method: 'POST', json: { kind, note } }).then(announceChange)
 export const removeRequest = (id) =>
   adminRequest(`/api/admin/requests/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(announceChange)
+
+// What the public pages are missing that only Jake can give (Home's triage).
+export const getGaps = () => adminRequest('/api/admin/gaps').then((body) => body.gaps)
+// Home's whole picture in one read: gaps, live results and each service's proof.
+export const getOverview = () => adminRequest('/api/admin/gaps')
+// Every result's service and whether it has the client's words, live or not (Results screen).
+export const getResultFacts = () => adminRequest('/api/admin/result-facts').then((body) => body.items)

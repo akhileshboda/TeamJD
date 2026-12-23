@@ -38,7 +38,7 @@ export default function ServiceOpening({ service, services, step, tones, startId
   }, [step.id])
   return (
     <section
-      className={`act svd-open-act ${roomOf(tones.open)}${photo ? ' has-photo' : ''}`}
+      className={`act svd-open-act ${roomOf(tones.open)}${photo ? ' has-photo' : ''}${photo?.fit === 'contain' ? ' has-whole-photo' : ''}`}
       data-act
       data-stage="none"
       data-span="1.5"
@@ -48,7 +48,8 @@ export default function ServiceOpening({ service, services, step, tones, startId
       aria-labelledby="svd-title"
     >
       <div className="stage svd-open">
-        <nav className="svd-path" aria-label="The four services" ref={pathRef}>
+        <nav className="svd-path" aria-label="Services" ref={pathRef}>
+          <Link className="svd-path-all" to="/services"><span aria-hidden="true" className="jd-arrow jd-arrow--back" />All services</Link>
           <ol>
             {PATH.map((room) => (
               <li key={room.id} className={room.id === step.id ? 'is-here' : undefined}>
@@ -66,12 +67,12 @@ export default function ServiceOpening({ service, services, step, tones, startId
         </div>
 
         {photo ? (
-          <figure className="svd-open-pic" data-cms-section={photo.slotId}>
+          <figure className={`svd-open-pic${photo.fit === 'contain' ? ' is-whole-photo' : ''}`} data-cms-section={photo.slotId}>
             <Framed
               src={photo.src}
               alt={photo.alt}
               loading="eager"
-              style={framedImageStyle(photo) || (photo.pos ? { objectPosition: photo.pos } : undefined)}
+              style={{ ...(framedImageStyle(photo) || { objectPosition: photo.pos }), objectFit: photo.fit }}
             />
           </figure>
         ) : null}

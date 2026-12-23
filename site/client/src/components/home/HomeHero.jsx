@@ -11,10 +11,10 @@ const R2 = (import.meta.env.VITE_R2_ASSET_BASE_URL || 'https://jake-site-assets.
 // each, no dissolves), then opens into the light room that the next section sits in.
 // `from` is the pin progress where each photo takes over. Defaults match server/services/mediaSlots.js.
 export const CORNER = [
-  { from: 0, path: `${R2}/cms/development/instagram-jake-with-rachelaccadia-2025-12-20-01.webp`, alt: 'Jake Dedert laughing with Rachel after she won two overall titles', caption: 'Rachel, after winning two overall titles.', focus: '50% 4%', zoom: 1.8 },
-  { from: 0.2, path: `${R2}/cms/development/instagram-jake-with-ethan-lifts-2026-10-10-02.webp`, alt: 'Jake guiding his client Ethan through his posing backstage', caption: 'Ethan, going over his posing backstage.', focus: '40% 30%', zoom: 1.25 },
-  { from: 0.34, path: `${R2}/cms/development/instagram-jake-with-gabidollarfit-2026-10-07-02.webp`, alt: 'Jake taking a selfie on stage with Gabi after her Ms Swimsuit overall win', caption: 'Gabi, after her Ms Swimsuit overall win.', focus: '45% 20%', zoom: 1.35 },
-  { from: 0.46, path: `${R2}/site-assets/misc/whatsapp-image-2026-06-16-at-12-41-28-1.webp`, alt: 'Jake backstage with two of his clients after their category wins', caption: '' /* names to confirm with Akhil; no caption beats a generic one */, focus: '50% 18%', zoom: 1.3 },
+  { from: 0, path: `${R2}/site-assets/gallery/gallery-social-facebook-gym-2019.webp`, alt: 'Jake in the gym', caption: '', focus: '50% 30%', zoom: 1 },
+  { from: 0.2, path: `${R2}/site-assets/gallery/gallery-social-facebook-studio-portrait-2019.webp`, alt: 'Studio portrait of Jake', caption: '', focus: '50% 25%', zoom: 1 },
+  { from: 0.34, path: `${R2}/site-assets/about/jake-posing.webp`, alt: 'Jake demonstrating a pose', caption: '', focus: '50% 20%', zoom: 1 },
+  { from: 0.46, path: `${R2}/site-assets/gallery/gallery-social-facebook-gym-2019.webp`, alt: 'Jake in the gym', caption: '', focus: '50% 30%', zoom: 1 },
 ]
 
 export default function HomeHero() {
@@ -62,8 +62,8 @@ export default function HomeHero() {
             (styles/home-phone.css, styles/home-tablet.css) */}
         {phone || tablet ? (
           <p className="hero-tag">
-            {photos.map((photo) => (
-              <span key={photo.path} style={{ '--a': photo.from, '--b': photo.to }}>{photo.caption}</span>
+            {photos.map((photo, index) => (
+              <span key={`corner-${index}`} style={{ '--a': photo.from, '--b': photo.to }}>{photo.caption}</span>
             ))}
           </p>
         ) : null}
@@ -76,7 +76,7 @@ export default function HomeHero() {
           <div className="hero-pics">
             {photos.map((photo, index) => (
               <img
-                key={photo.path}
+                key={`corner-${index}`}
                 className="hero-pic"
                 src={photo.slot.src}
                 alt={index === 0 ? photo.slot.alt : ''}
@@ -92,8 +92,8 @@ export default function HomeHero() {
           </div>
           <div className="hero-marks" aria-hidden="true"><i /><i /><i /><i /></div>
           <figcaption className="hero-caption">
-            {photos.map((photo) => (
-              <span key={photo.path} style={{ '--a': photo.from, '--b': photo.to }}>{photo.caption}</span>
+            {photos.map((photo, index) => (
+              <span key={`corner-${index}`} style={{ '--a': photo.from, '--b': photo.to }}>{photo.caption}</span>
             ))}
           </figcaption>
         </figure>

@@ -22,8 +22,8 @@ export default function ResultsStage({ count }) {
   const stacked = useStacked()
   const photo = media(
     'results-page.stage',
-    `${R2}/cms/development/instagram-client-rachelaccadia-2025-12-20-05.webp`,
-    'Rachel on stage at ICN South Australia under a single spotlight, holding a front double biceps',
+    `${R2}/cms/production/instagram-client-rachelaccadia-2025-12-20-10.webp`,
+    'Rachel celebrating on stage with both arms raised',
   )
   return (
     <section

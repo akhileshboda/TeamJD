@@ -199,6 +199,31 @@ test('the changelog is for signed-in admins only and comes back newest first', a
   assert.deepEqual(res.body.entries.map((entry) => entry.text), ['Newer update', 'Older update']);
 });
 
+test('gaps: what the public pages are missing that only Jake can give, read from live content', async () => {
+  const { app } = await buildApp();
+  const res = await request(app).get('/api/admin/gaps');
+  assert.equal(res.status, 200);
+  assert.ok(Array.isArray(res.body.gaps));
+  for (const gap of res.body.gaps) assert.match(gap.kind, /^(service-no-results|results-no-service|results-no-words|service-no-federations)$/);
+  assert.ok(Array.isArray(res.body.results));
+  for (const row of res.body.results) assert.equal(typeof row.hasWords, 'boolean');
+  for (const service of res.body.services) assert.ok(service.withWords <= service.live);
+});
+
+test('gaps and result facts: counts for the dashboard, never personal details', async () => {
+  const { app } = await buildApp();
+  const gaps = await request(app).get('/api/admin/gaps');
+  assert.equal(typeof gaps.body.faqs, 'number');
+  for (const service of gaps.body.services) assert.equal(typeof service.included, 'number');
+  const facts = await request(app).get('/api/admin/result-facts');
+  assert.equal(facts.status, 200);
+  assert.ok(Array.isArray(facts.body.items));
+  for (const item of facts.body.items) {
+    assert.deepEqual(Object.keys(item).sort(), ['hasWords', 'id', 'serviceId']);
+    assert.equal(typeof item.hasWords, 'boolean');
+  }
+});
+
 test('requests: Akhil adds one, Jake approves or answers with a note, and it can be removed', async () => {
   const { app, write } = await buildApp();
   const empty = await request(app).get('/api/admin/requests');

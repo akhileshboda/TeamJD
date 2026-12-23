@@ -2,11 +2,11 @@ import { useRef, useState } from 'react'
 import { Route, Routes, useParams } from 'react-router-dom'
 import { useContent } from '../../hooks/useContent'
 import { RESULT_AUDIENCE_LABELS, RESULT_CATEGORY_LABELS, resultAudience } from '../../utils/resultsLibrary'
-import CollectionList from '../components/CollectionList'
-import { ChoiceField, FormSection, RequiredNote, SelectField, TagsField, TextField, ToggleField } from '../components/fields'
+import { ChoiceField, FormSection, SelectField, TagsField, TextField, ToggleField } from '../components/fields'
 import ImageFramer, { DEFAULT_FRAMING } from '../components/ImageFramer'
 import MediaPicker from '../components/MediaPicker'
 import RecordEditor from '../components/RecordEditor'
+import ResultsList from '../components/ResultsList'
 
 const CATEGORY_OPTIONS = Object.entries(RESULT_CATEGORY_LABELS).map(([value, label]) => ({ value, label }))
 const AUDIENCE_HINTS = {
@@ -15,30 +15,6 @@ const AUDIENCE_HINTS = {
   everyday: 'Strength, health and lifestyle wins, for people training for themselves.',
 }
 const AUDIENCE_OPTIONS = Object.entries(RESULT_AUDIENCE_LABELS).map(([value, label]) => ({ value, label, hint: AUDIENCE_HINTS[value] }))
-
-const FILTERS = [
-  {
-    key: 'audience',
-    label: 'Audience',
-    anyLabel: 'Any audience',
-    options: AUDIENCE_OPTIONS.map(({ value, label }) => ({ value, label })),
-    match: (row, value) => resultAudience(row) === value,
-  },
-  { key: 'category', label: 'Category', anyLabel: 'Any category', options: CATEGORY_OPTIONS, match: (row, value) => row.category === value },
-]
-
-const COLUMNS = [
-  { key: 'audience', label: 'Audience', render: (row) => RESULT_AUDIENCE_LABELS[resultAudience(row)] },
-  { key: 'category', label: 'Category', render: (row) => RESULT_CATEGORY_LABELS[row.category] },
-  { key: 'added', label: 'Added', render: (row) => formatAdded(row.createdAt) },
-]
-
-function formatAdded(createdAt) {
-  const date = createdAt ? new Date(createdAt) : null
-  return date && !Number.isNaN(date.getTime())
-    ? date.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })
-    : ''
-}
 
 const NO_TESTIMONIAL = { quote: '', author: '', service: '', result: '' }
 
@@ -54,24 +30,14 @@ const resultPlaces = (draft) => [
 // the square (Jake drags and zooms to choose the crop); off, the whole photo shows.
 function PhotoFraming({ draft, update }) {
   const fill = draft.presentation?.fit === 'cover'
-  const framing = { focus: draft.presentation?.focus, zoom: draft.presentation?.zoom }
   if (!draft.image.src) return <p className="jd-photo-missing">No photo yet.</p>
-
   return (
-    <div className="jd-photo-field">
-      <ToggleField
-        label="Fill the frame"
-        hint={fill ? 'The photo fills its square on the Results page. Drag it and zoom to crop it.' : 'Off: the whole photo shows, with space around it if needed.'}
-        checked={fill}
-        onChange={(checked) => update({ presentation: { ...DEFAULT_FRAMING, ...draft.presentation, fit: checked ? 'cover' : 'contain' } })}
-      />
-      {fill ? (
-        <ImageFramer src={draft.image.src} aspect="1 / 1" label="Result photo" value={framing}
-          onChange={(next) => update({ presentation: { fit: 'cover', ...next } })} />
-      ) : (
-        <div className="jd-photo-frame"><img src={draft.image.src} alt="" /></div>
-      )}
-    </div>
+    <ToggleField
+      label="Fill the frame"
+      hint={fill ? 'The photo fills its square on the Results page. Drag it and zoom to crop it.' : 'Off: the whole photo shows, with space around it if needed.'}
+      checked={fill}
+      onChange={(checked) => update({ presentation: { ...DEFAULT_FRAMING, ...draft.presentation, fit: checked ? 'cover' : 'contain' } })}
+    />
   )
 }
 
@@ -83,7 +49,7 @@ function TestimonialFields({ draft, update, errors }) {
   const set = (patch) => update({ testimonial: { ...testimonial, ...patch } })
 
   return (
-    <FormSection title="Testimonial" description="A quote from this client, shown when someone opens the result.">
+    <FormSection title="In the client’s words" description="A quote from this client, shown when someone opens the result.">
       <ToggleField
         label="Add a testimonial"
         checked={Boolean(testimonial)}
@@ -124,12 +90,17 @@ function ResultFields({ draft, update, errors }) {
   const serviceOptions = useServiceOptions()
   return (
     <>
-      <RequiredNote />
-      <FormSection title="Photo" required description="The image people see on the Results page and in the result's story.">
-        <div className="jd-spot-actions">
-          <button type="button" className="jd-admin-button jd-admin-button--sm" onClick={() => setPicking(true)}>
-            {draft.image.src ? 'Change photo' : 'Choose photo'}
-          </button>
+      <FormSection title="Photo">
+        <div className="jd-photo-row">
+          {draft.image.src && draft.presentation?.fit !== 'cover' && (
+            <div className="jd-photo-thumb"><img src={draft.image.src} alt="" /></div>
+          )}
+          <div className="jd-photo-controls">
+            <button type="button" className="jd-admin-button jd-admin-button--sm" onClick={() => setPicking(true)}>
+              {draft.image.src ? 'Change photo' : 'Choose photo'}
+            </button>
+            <PhotoFraming draft={draft} update={update} />
+          </div>
         </div>
         {picking && (
           <MediaPicker
@@ -143,7 +114,11 @@ function ResultFields({ draft, update, errors }) {
             }}
           />
         )}
-        <PhotoFraming draft={draft} update={update} />
+        {draft.presentation?.fit === 'cover' && draft.image.src && (
+          <ImageFramer src={draft.image.src} aspect="1 / 1" label="Result photo"
+            value={{ focus: draft.presentation?.focus, zoom: draft.presentation?.zoom }}
+            onChange={(next) => update({ presentation: { fit: 'cover', ...next } })} />
+        )}
         {errors.image && <p className="jd-field-error" role="alert">{errors.image}</p>}
         <TextField
           label="Photo description"
@@ -156,26 +131,29 @@ function ResultFields({ draft, update, errors }) {
         />
       </FormSection>
 
-      <FormSection title="Result">
-        <TextField label="Caption" required hint="Short line under the photo." value={draft.caption} maxLength={160}
-          error={errors.caption} onChange={(caption) => update({ caption })} />
+      <FormSection title="What they achieved">
         <TextField label="Headline" hint="Shown when someone opens the result." value={draft.name} maxLength={160}
           onChange={(name) => update({ name })} />
+        <TextField label="Caption" required hint="Their name and result, the short line under the photo." value={draft.caption} maxLength={160}
+          error={errors.caption} onChange={(caption) => update({ caption })} />
+        <div className="jd-field-row">
+          <SelectField label="Service" hint="The service page it shows on." value={draft.serviceId}
+            options={serviceOptions} onChange={(serviceId) => update({ serviceId })} />
+          <TextField label="How long it took" hint="For example: 16 weeks" value={draft.duration} maxLength={60}
+            onChange={(duration) => update({ duration })} />
+        </div>
+      </FormSection>
+
+      <TestimonialFields draft={draft} update={update} errors={errors} />
+
+      <FormSection title="Where it shows">
         <ChoiceField label="Who it's for" value={resultAudience(draft)} options={AUDIENCE_OPTIONS} onChange={(audience) => update({ audience })} />
         <SelectField label="Category" value={draft.category} options={CATEGORY_OPTIONS} onChange={(category) => update({ category })} />
         <ToggleField label="Feature on the About page" hint="Also shows this result in the About page's client results." checked={draft.featured}
           onChange={(featured) => update({ featured })} />
       </FormSection>
 
-      <TestimonialFields draft={draft} update={update} errors={errors} />
-
-      <FormSection title="Story" description="Optional detail shown when the result is opened.">
-        <div className="jd-field-row">
-          <SelectField label="Service" hint="One of your services. Shown when it adds to the category." value={draft.serviceId}
-            options={serviceOptions} onChange={(serviceId) => update({ serviceId })} />
-          <TextField label="Length" hint="For example: 16 weeks" value={draft.duration} maxLength={60}
-            onChange={(duration) => update({ duration })} />
-        </div>
+      <FormSection title="Story" description="Shown when the result is opened.">
         <TextField label="What happened" hint="Leave a blank line to start a new paragraph." multiline rows={5} value={draft.summary} maxLength={1200}
           onChange={(summary) => update({ summary })} />
         <TagsField label="Search words" hint="Separate with commas. Helps people find this with the Results page search."
@@ -185,6 +163,7 @@ function ResultFields({ draft, update, errors }) {
   )
 }
 
+// The title is the client's name, as on the Results list: "Maxine" from "Maxine, Miss Bikini State Champion".
 function ResultEditor() {
   const { id } = useParams()
   return (
@@ -194,7 +173,7 @@ function ResultEditor() {
       backTo="/admin/results"
       backLabel="Results"
       noun="result"
-      titleOf={(draft) => draft.name || draft.caption || 'New result'}
+      titleOf={(draft) => (draft.caption || '').split(', ')[0] || draft.name || 'New result'}
       previewPath={(draft, record) => `/results?view=${encodeURIComponent(record.id)}`}
       previewNote="The Results page with this result open."
       siteLocation={resultPlaces}
@@ -208,19 +187,7 @@ export default function ResultsSection() {
     <Routes>
       <Route
         index
-        element={(
-          <CollectionList
-            collection="results"
-            title="Results"
-            description="Your clients' results. Results that are on the site show on the Results page and in the Home page gallery. Featured ones also show on About. Newest first, here and on the site."
-            noun="result"
-            newDraft={{ category: 'competition', audience: 'competitor', serviceId: 'competition-prep' }}
-            columns={COLUMNS}
-            filters={FILTERS}
-            emptyText="No results yet. Add your first client result."
-            reorderable={false}
-          />
-        )}
+        element={<ResultsList />}
       />
       <Route path=":id" element={<ResultEditor />} />
     </Routes>

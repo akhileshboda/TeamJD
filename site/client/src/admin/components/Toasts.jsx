@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import JourneyIcon from '../../components/JourneyIcon'
+import JourneyIcon from '../components/AdminIcon'
 
 const NOTICE_MS = 5000
 const MAX_SHOWN = 3

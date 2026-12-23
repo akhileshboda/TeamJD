@@ -3,10 +3,6 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { MemoryRouter } from 'react-router-dom'
 import Contact from './Contact'
 
-vi.mock('../components/SectionReveal', () => ({
-  default: ({ children, className = '' }) => <div className={className}>{children}</div>,
-}))
-
 vi.mock('../components/ContactMediaReel', () => ({
   default: ({ youtubeId, poster, credit, creditHref }) => (
     <figure
@@ -111,7 +107,7 @@ describe('Contact page', () => {
     expect(headings).toEqual(['Train with me in person.', 'Ask me directly.', 'Book straight in.'])
   })
 
-  it('shows the Form First address from the CMS and loads the map only when asked', () => {
+  it('shows the Form First address from the CMS beside Jake and Google\'s map', () => {
     renderContact()
 
     expect(screen.getByText('6/22 Ware Street, Thebarton SA 5031')).toBeInTheDocument()
@@ -119,15 +115,12 @@ describe('Contact page', () => {
       'href',
       'https://www.google.com/maps/search/?api=1&query=Form%20First',
     )
-    expect(document.querySelector('iframe')).toBeNull()
-
-    fireEvent.click(screen.getByRole('button', { name: /Show the map/i }))
+    expect(screen.getByRole('img', { name: /Jake posing during an industrial-location fitness photoshoot/ })).toBeInTheDocument()
     const map = screen.getByTitle('Map of Form First Studio, 6/22 Ware Street, Thebarton SA 5031')
     expect(map.getAttribute('src')).toMatch(/^https:\/\/www\.google\.com\/maps\?q=Form%20First%20Studio/)
-    expect(screen.queryByRole('button', { name: /Show the map/i })).not.toBeInTheDocument()
   })
 
-  it('books each service from the CMS, prices beside the buttons, comp prep through its assessment', () => {
+  it('books each service from the CMS with no prices, comp prep through its assessment', () => {
     renderContact()
     const book = document.querySelector('#contact-book')
     const rows = [...book.querySelectorAll('.ct-book-row')]
@@ -136,13 +129,12 @@ describe('Contact page', () => {
     ])
 
     const training = within(rows[0])
-    expect(training.getByText('$85 per session')).toBeInTheDocument()
-    expect(training.getByText('Joint sessions: $75 per person, per session')).toBeInTheDocument()
+    // no prices on Contact: they show only at the foot of each service's own page
+    expect(book.textContent).not.toMatch(/\$\d|per session|Priced after/)
     const booking = training.getByRole('link', { name: /Book Personal Training Consult/i })
     expect(booking).toHaveAttribute('href', 'https://calendly.com/team-jd/train-with-jd')
     expect(booking).toHaveAttribute('target', '_blank')
     expect(booking).toHaveAttribute('rel', 'noopener noreferrer')
-    expect(within(rows[1]).getByText('Priced after a consult')).toBeInTheDocument()
 
     // competition prep never shows a booking or application link here: it goes to its own page
     const prep = within(rows[3])
@@ -327,7 +319,7 @@ describe('Contact page', () => {
     expect(within(ways).getByRole('link', { name: /Ask a question/ })).toHaveAttribute('href', '#contact-enquiry')
     expect(within(ways).getByRole('link', { name: /Train in Thebarton/ })).toHaveAttribute('href', '#contact-visit')
     // the strip repeated Home's photos (CONTACT-BRIEF.md): the socials are plain links now
-    expect(document.querySelectorAll('img[src*="gallery-"]')).toHaveLength(0)
+    expect(within(screen.getByRole('region', { name: 'Ask me directly.' })).queryAllByRole('img')).toHaveLength(0)
     expect(screen.getByRole('link', { name: /^Email jake@team-jd\.com\.au/ })).toHaveAttribute('href', 'mailto:jake@team-jd.com.au')
   })
 })

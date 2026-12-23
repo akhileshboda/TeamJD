@@ -473,7 +473,8 @@ function removePlaceholderResults(data) {
 // Taking the pose offline is reversible from the dashboard; nothing is deleted.
 // Later revisions (seed/<revision>.json, same shape) run in order, each once.
 // results-copy-2026-11b: Massimo's caption no longer leads with the weigh-in.
-const COPY_REVISIONS = ['results-copy-2026-11', 'results-copy-2026-11b'];
+// results-copy-2026-11c: Shari's result moves to the stage, with her years the other way round.
+const COPY_REVISIONS = ['results-copy-2026-11', 'results-copy-2026-11b', 'results-copy-2026-11c'];
 
 function applyResultsCopy(data, { now, seedDir = SEED_DIR }) {
   let changed = false;

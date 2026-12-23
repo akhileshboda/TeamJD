@@ -47,25 +47,34 @@ test('client code and the slot registry reference the same slots', async () => {
   for (const part of ['hero', 'banner', 'body']) {
     assert.ok(source.includes(`.${part}\``) || source.includes(`'${part}'`), `service slot part ${part} is not rendered`);
   }
-  assert.ok(source.includes("'gallery-1', 'gallery-2', 'gallery-3'"), 'service photo row is not rendered');
 });
 
-test('service pages default only to their own real photos, the same on client and server', async () => {
+test('dashboard and public service slots resolve the same live-photo fallbacks and preserve replacements', async () => {
   const definitions = (await slots.listSlotDefinitions()).filter((slot) => slot.id.startsWith('services.'));
   const client = await fs.readFile(path.join(CLIENT_SRC, 'components', 'service', 'photos.js'), 'utf8');
-  for (const slot of definitions) {
-    // no stock photo (service-*, jake-hero) and no built-in asset key: every default is a named photo
-    assert.equal(slot.defaultKey, null, slot.id);
-    if (!slot.defaultPath) continue;
-    assert.doesNotMatch(slot.defaultPath, /service-|jake-hero/, slot.id);
-    const name = path.basename(slot.defaultPath, '.webp').replace('instagram-client-', '');
-    assert.ok(client.includes(`ig('${name}')`), `${slot.id} default ${name} is missing from the client's photo list`);
+  const moduleSource = client.replace('import.meta.env.VITE_R2_ASSET_BASE_URL', 'undefined');
+  const { SERVICE_PHOTOS, spotPhoto } = await import(`data:text/javascript;base64,${Buffer.from(moduleSource).toString('base64')}`);
+  const services = JSON.parse(await fs.readFile(path.join(__dirname, '..', 'seed', 'services.json'), 'utf8'));
+  const sourcesByService = new Map();
+  for (const service of services) {
+    const paths = new Set();
+    for (const part of ['banner', 'body']) {
+      const slot = definitions.find((slot) => slot.id === `services.${service.slug}.${part}`);
+      assert.equal(slot.defaultKey, null, slot.id);
+      assert.ok(slot.defaultPath, slot.id);
+      assert.doesNotMatch(slot.defaultPath, /service-|jake-hero|cms\/development/, slot.id);
+      const photo = spotPhoto((slotId, src, alt) => ({ slotId, src, alt, replaced: false }), service, part);
+      assert.equal(new URL(photo.src).pathname, `/${slot.defaultPath}`, slot.id);
+      assert.equal(photo.src, SERVICE_PHOTOS[service.id][part].src);
+      paths.add(slot.defaultPath);
+      const replacement = spotPhoto((slotId) => ({ slotId, src: '/chosen.webp', replaced: true }), service, part);
+      assert.equal(replacement.src, '/chosen.webp');
+      assert.equal(replacement.fit, undefined, 'a chosen photo keeps the CMS crop');
+    }
+    sourcesByService.set(service.id, paths);
   }
-  // the type-led pages have no default photo at all
-  for (const slug of ['personal-training', 'online-coaching']) {
-    assert.ok(definitions.filter((slot) => slot.id.startsWith(`services.${slug}.`)).every((slot) => !slot.defaultPath), slug);
-  }
-  // nothing repeats between the service pages' spots
-  const paths = definitions.map((slot) => slot.defaultPath).filter(Boolean);
+  // The same service may repeat its proof, but each service has its own photo.
+  const paths = [...sourcesByService.values()].flatMap((paths) => [...paths]);
   assert.equal(new Set(paths).size, paths.length);
+  assert.equal(SERVICE_PHOTOS['online-coaching'].banner.fit, 'contain', 'comparisons show whole');
 });

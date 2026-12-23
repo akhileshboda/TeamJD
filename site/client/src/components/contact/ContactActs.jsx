@@ -1,8 +1,10 @@
-import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import ContactMediaReel from '../ContactMediaReel'
 import FindYourFitLink from '../FindYourFitLink'
 import ContactEnquiry from './ContactEnquiry'
+import Framed from '../home/Framed'
+// Real image displayed in the live Contact gallery, verified 18 December 2026.
+const jakeFormFirst = 'https://jake-site-assets.akhileshboda.com/site-assets/gallery/gallery-social-facebook-editorial-2022.webp'
 import { framedImageStyle, useMedia } from '../../hooks/useAssets'
 import { isApplicationService, resolveServiceAction } from '../../utils/bookingLinks'
 import { serviceTitle } from '../../utils/serviceName'
@@ -73,25 +75,22 @@ function mapsQuery(venue) {
   return [venue.name, venue.address].filter(Boolean).join(', ')
 }
 
-// Act 2: where Form First is. The address comes from the personal training service's venue in the CMS
-// (Dashboard → Services), the one place it is kept. The map is a designed poster until it is asked for:
-// nothing loads from Google until the visitor clicks.
+// Act 2: where Form First is, with Jake there to meet you. The address comes from the personal training
+// service's venue in the CMS (Dashboard → Services), the one place it is kept. The map is Google's own,
+// loaded as the section nears the screen (Akhil, 2026-11-29).
 export function ContactVisit({ services = [] }) {
   const training = services.find((s) => s.id === 'personal-training')
   const online = services.find((s) => s.id === 'online-coaching')
   const venue = training?.venue
-  const [mapOn, setMapOn] = useState(false)
-  const mapRef = useRef(null)
   if (!venue?.address) return null
   const query = mapsQuery(venue)
   const directions = training.facts?.find((f) => f.url && /maps/.test(f.url))?.url
     || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`
-  const showMap = () => {
-    setMapOn(true)
-    requestAnimationFrame(() => mapRef.current?.focus())
-  }
   return (
     <section className="ct-visit" id="contact-visit" data-tone="light" data-cms-section="services" aria-labelledby="ct-visit-title">
+      <figure className="ct-visit-jake">
+        <Framed src={jakeFormFirst} alt="Jake posing during an industrial-location fitness photoshoot" />
+      </figure>
       <div className="ct-visit-copy" data-reveal>
         <h2 id="ct-visit-title" className="jd-display">Train with me in person.</h2>
         <address className="ct-visit-address">
@@ -106,26 +105,13 @@ export function ContactVisit({ services = [] }) {
         </a>
       </div>
       <div className="ct-map">
-        {mapOn ? (
-          <iframe
-            ref={mapRef}
-            className="ct-map-frame"
-            title={`Map of ${query}`}
-            src={`https://www.google.com/maps?q=${encodeURIComponent(query)}&output=embed`}
-            loading="lazy"
-            referrerPolicy="strict-origin-when-cross-origin"
-          />
-        ) : (
-          <div className="ct-map-poster">
-            <span className="ct-map-grid" aria-hidden="true" />
-            <span className="ct-map-pin" aria-hidden="true" />
-            <p className="ct-map-place jd-display" aria-hidden="true">{venue.address.split(',').pop().replace(/\b(SA|NSW|VIC|QLD|WA|TAS|NT|ACT)\b.*$/, '').trim() || venue.name}</p>
-            <button type="button" className="jd-cta ct-map-load" onClick={showMap}>
-              Show the map <span aria-hidden="true" className="jd-arrow" />
-            </button>
-            <p className="ct-map-note">Loads Google Maps.</p>
-          </div>
-        )}
+        <iframe
+          className="ct-map-frame"
+          title={`Map of ${query}`}
+          src={`https://www.google.com/maps?q=${encodeURIComponent(query)}&output=embed`}
+          loading="lazy"
+          referrerPolicy="strict-origin-when-cross-origin"
+        />
         <div className="jd-marks" aria-hidden="true"><i /><i /><i /><i /></div>
       </div>
     </section>
@@ -170,15 +156,8 @@ export function ContactWrite({ contact }) {
 // The same order as the Services page: everyday first, the stage last.
 const ORDER = ['personal-training', 'online-coaching', 'posing-only', 'competition-prep']
 
-function price(service) {
-  const tiers = service.pricing?.mode === 'priced' ? service.pricing.tiers || [] : []
-  if (!tiers.length) return { main: 'Priced after a consult', more: null }
-  const [first, ...rest] = tiers
-  return { main: `${first.price} ${first.unit || ''}`.trim(), more: rest.map((t) => `${t.label}: ${t.price} ${t.unit || ''}`.trim()).join('. ') || null }
-}
-
-// Act 4: book. One row per service from the CMS, its price beside its booking button, last on the page
-// (prices come last, Akhil 2026-11-27). Competition prep never shows a booking link: it goes to its own
+// Act 4: book. One row per service from the CMS with its booking button. No prices here: a price shows
+// only at the foot of each service's own page, beside its booking button (Akhil, 2026-11-29). Competition prep never shows a booking link: it goes to its own
 // page, where the application gate lives (utils/bookingLinks.js).
 export function ContactBook({ services = [] }) {
   const rows = ORDER.map((id) => services.find((s) => s.id === id)).filter(Boolean)
@@ -190,7 +169,6 @@ export function ContactBook({ services = [] }) {
         {rows.map((service) => {
           const action = resolveServiceAction(service)
           const gated = isApplicationService(service)
-          const cost = price(service)
           const facts = (service.facts || []).slice(0, 2).map((f) => f.value).join(' · ')
           return (
             <li key={service.id} className="ct-book-row" data-reveal>
@@ -198,10 +176,6 @@ export function ContactBook({ services = [] }) {
                 <h3 className="jd-display">{serviceTitle(service.name)}</h3>
                 {facts ? <p>{facts}</p> : null}
               </div>
-              <p className="ct-book-price">
-                <b>{cost.main}</b>
-                {cost.more ? <span>{cost.more}</span> : null}
-              </p>
               <div className="ct-book-actions">
                 {gated || !action.href ? (
                   <Link className="jd-cta" to={`/services/${service.slug}`} data-analytics-event="service_discovery" data-analytics-location="contact_book" data-analytics-id={service.id}>

@@ -5,11 +5,12 @@
 //
 //   node tools/ui-audit/layout-audit.mjs [--base http://localhost:3100]
 //        [--set admin|public|all] [--only admin-home,admin-faqs]
-//        [--viewports phone,wide] [--out data/ui-audit/runs/<stamp>]
+//        [--fit-only] [--viewports phone,wide] [--out data/ui-audit/runs/<stamp>]
 //
 // Start the sandbox first: bash tools/ui-audit/serve.sh
 
 import { chromium } from 'playwright'
+import { createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -28,10 +29,15 @@ const opt = (name, fallback) => {
 }
 const BASE = opt('base', 'http://localhost:3100')
 const SET = opt('set', 'all')
-const ONLY = opt('only', '')?.split(',').filter(Boolean)
+const FIT_ONLY = argv.includes('--fit-only')
+const RESUME = argv.includes('--resume')
+const EXPECT_BUILD = opt('expect-build')
+const PROOF_VIEWPORT = opt('proof-viewport')
+const ONLY = (opt('only') || '').split(',').filter(Boolean)
 const VIEWPORT_NAMES = opt('viewports', Object.keys(VIEWPORTS).join(',')).split(',')
 const CONCURRENCY = Number(opt('concurrency', 3))
-const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
+const createdAt = new Date().toISOString()
+const stamp = createdAt.replace(/[:.]/g, '-').slice(0, -1)
 const OUT = path.resolve(siteRoot, opt('out', `data/ui-audit/runs/${stamp}`))
 fs.mkdirSync(path.join(OUT, 'shots'), { recursive: true })
 
@@ -135,25 +141,100 @@ async function expand(browser, scenarios) {
   return out
 }
 
+const digest = (body) => createHash('sha256').update(body).digest('hex')
+const isBuildAsset = (name) => /\.(?:css|js)$/.test(name)
+
+function buildReferences(html) {
+  // Express adds route metadata to this HTML. Compare the Vite tags that load the app.
+  return [...html.matchAll(/<script\b[^>]*\btype="module"[^>]*\bsrc="([^"]+)"|<link\b[^>]*\brel="(?:stylesheet|modulepreload)"[^>]*\bhref="([^"]+)"/g)]
+    .map((match) => match[1] || match[2])
+}
+
+function readBuild(index) {
+  const indexPath = path.resolve(siteRoot, index)
+  const assetsDir = path.join(path.dirname(indexPath), 'assets')
+  const references = buildReferences(fs.readFileSync(indexPath, 'utf8'))
+  const assets = new Map(fs.readdirSync(assetsDir).filter(isBuildAsset).sort().map((file) => [
+    `/assets/${file}`, digest(fs.readFileSync(path.join(assetsDir, file))),
+  ]))
+  if (!references.some((file) => file.endsWith('.js')) || !references.some((file) => file.endsWith('.css')) ||
+    references.some((file) => !assets.has(file))) {
+    throw new Error(`No complete Vite script and stylesheet in ${indexPath}`)
+  }
+  return { references, assets, id: digest(JSON.stringify([references, [...assets]])) }
+}
+
+async function verifyBuildDocument(documentResponse, build) {
+  const references = documentResponse?.ok() ? buildReferences(await documentResponse.text()) : []
+  if (references.length !== build.references.length ||
+    references.some((file, index) => file !== build.references[index])) {
+    throw new Error(`Preview build mismatch: expected ${build.references.join(', ')}, served ${references.join(', ') || 'no Vite assets'}`)
+  }
+}
+
+async function verifyBuildAssets(assetResponses, build) {
+  const verified = new Set()
+  await Promise.all(assetResponses.map(async ({ file, response }) => {
+    // The editor iframe revalidates assets already loaded by the parent page.
+    if (response.status() === 304) return
+    const expected = build.assets.get(file)
+    if (!expected || !response.ok() || digest(await response.body()) !== expected) {
+      throw new Error(`Preview build mismatch: ${file} differs from the local build`)
+    }
+    verified.add(file)
+  }))
+  const missing = [...build.references, ...assetResponses.map(({ file }) => file)].find((file) => !verified.has(file))
+  if (missing) throw new Error(`Preview build mismatch: no verified bytes for ${missing}`)
+}
+
 async function main() {
-  const browser = await chromium.launch()
+  if (RESUME && (!opt('out') || FIT_ONLY || EXPECT_BUILD)) {
+    throw new Error('--resume requires --out and cannot be used for a fresh build check')
+  }
+  if (!['admin', 'public', 'all'].includes(SET)) throw new Error(`Unknown scenario set: ${SET}`)
+  if (argv.includes('--only') && !ONLY.length) throw new Error('--only requires scenario IDs')
+  for (const name of VIEWPORT_NAMES) {
+    if (!Object.hasOwn(VIEWPORTS, name)) throw new Error(`Unknown viewport: ${name}`)
+  }
+  const expectedBuild = EXPECT_BUILD && readBuild(EXPECT_BUILD)
+  const previewOrigin = new URL(BASE).origin
   let scenarios = SET === 'admin' ? ADMIN : SET === 'public' ? PUBLIC : [...ADMIN, ...PUBLIC]
-  scenarios = await expand(browser, scenarios)
+  if (FIT_ONLY) scenarios = scenarios.filter((s) => s.fitViewport)
+  if (ONLY.length) scenarios = scenarios.filter((s) => ONLY.some((id) => id === s.id || id.startsWith(`${s.id}--`)))
+  // The focused gate has fixed routes. Launch only once the requested cases are known.
+  let browser
+  const launch = () => chromium.launch(process.env.AUDIT_CHANNEL ? { channel: process.env.AUDIT_CHANNEL } : {})
+  if (scenarios.some((scenario) => scenario.discover)) {
+    browser = await launch()
+    scenarios = await expand(browser, scenarios)
+  }
   if (ONLY.length) scenarios = scenarios.filter((s) => ONLY.some((o) => s.id === o || s.id.startsWith(`${o}--`)))
 
   const resultsFile = path.join(OUT, 'results.json')
-  const previous = fs.existsSync(resultsFile) ? JSON.parse(fs.readFileSync(resultsFile, 'utf8')).results : []
+  const previous = RESUME && fs.existsSync(resultsFile) ? JSON.parse(fs.readFileSync(resultsFile, 'utf8')).results : []
   const results = previous.filter((r) => !r.error)
   const done = new Set(results.map((r) => `${r.scenario}@${r.viewport}`))
-  const save = () => fs.writeFileSync(resultsFile, JSON.stringify({ base: BASE, createdAt: new Date().toISOString(), results }, null, 2))
+  const save = () => fs.writeFileSync(resultsFile, JSON.stringify({
+    base: BASE, createdAt, expectedBuildId: expectedBuild?.id, results,
+  }, null, 2))
   if (done.size) console.log(`Resuming: ${done.size} captures already in ${resultsFile}`)
 
   const jobs = []
   for (const scenario of scenarios) {
     for (const vpName of (scenario.viewports || VIEWPORT_NAMES).filter((n) => VIEWPORT_NAMES.includes(n))) {
+      const spec = scenario.fitViewport
+      if (FIT_ONLY && (VIEWPORTS[vpName].width < spec.minWidth || VIEWPORTS[vpName].height < spec.minHeight)) continue
       if (!done.has(`${scenario.id}@${vpName}`)) jobs.push({ scenario, vpName })
     }
   }
+
+  const missing = ONLY.filter((id) => !jobs.some(({ scenario }) => scenario.id === id || scenario.id.startsWith(`${id}--`)) &&
+    !results.some(({ scenario }) => scenario === id || scenario.startsWith(`${id}--`)))
+  if (missing.length || (FIT_ONLY && !jobs.length)) {
+    await browser?.close()
+    throw new Error(`Missing audit cases for the requested viewports: ${missing.join(', ') || 'no viewport-fit cases'}`)
+  }
+  browser ||= await launch()
 
   async function capture({ scenario, vpName }) {
     const viewport = VIEWPORTS[vpName]
@@ -164,11 +245,24 @@ async function main() {
     const consoleErrors = []
     page.on('console', (m) => m.type() === 'error' && consoleErrors.push(m.text().slice(0, 200)))
     page.on('pageerror', (e) => consoleErrors.push(String(e).slice(0, 200)))
-    if (scenario.setup) await scenario.setup(page)
+    const assetResponses = []
+    if (expectedBuild) page.on('response', (response) => {
+      const { origin, pathname } = new URL(response.url())
+      if (origin === previewOrigin && pathname.startsWith('/assets/') && isBuildAsset(pathname)) {
+        assetResponses.push({ file: pathname, response })
+      }
+    })
     const key = `${scenario.id}@${vpName}`
     try {
-      await page.goto(BASE + scenario.path, { waitUntil: 'domcontentloaded', timeout: 30000 })
-      await settle(page, scenario)
+      if (scenario.setup) await scenario.setup(page)
+      const response = await page.goto(BASE + scenario.path, { waitUntil: 'domcontentloaded', timeout: 30000 })
+      if (expectedBuild) await verifyBuildDocument(response, expectedBuild)
+      if (FIT_ONLY) {
+        await page.locator(scenario.waitFor).first().waitFor({ timeout: 6000 })
+        await page.evaluate(() => document.fonts.ready)
+      } else {
+        await settle(page, scenario)
+      }
       if (scenario.after) {
         await scenario.after(page)
         await page.waitForTimeout(500)
@@ -177,12 +271,62 @@ async function main() {
       await page.addStyleTag({ content: FREEZE_CSS })
       const [first, second] = scenario.scope.split(',').map((x) => x.trim())
       const scope = (await page.$(first)) ? first : (second || 'body')
-      const { findings, metrics } = await page.evaluate(analyzeLayout, {
+      const { findings, metrics } = FIT_ONLY ? { findings: [], metrics: {} } : await page.evaluate(analyzeLayout, {
         scopeSelector: scope,
         spacingScale: SPACING_SCALE,
         radiusScale: RADIUS_SCALE,
         narrow: viewport.width < 900,
       })
+      const fit = scenario.fitViewport
+      if (fit && viewport.width >= fit.minWidth && viewport.height >= fit.minHeight) {
+        const { overflow, gap } = await page.evaluate(({ panel, avoid, fill, scrollable }) => {
+          function visibleBox(selector) {
+            const element = document.querySelector(selector)
+            if (!element) throw new Error(`Required viewport element is missing: ${selector}`)
+            const box = element.getBoundingClientRect()
+            const hidden = !box.width || !box.height || getComputedStyle(element).visibility !== 'visible'
+            if (hidden) throw new Error(`Required viewport element is hidden: ${selector}`)
+            for (let parent = element; parent; parent = parent.parentElement) {
+              if (Number(getComputedStyle(parent).opacity) === 0) {
+                throw new Error(`Required viewport element is hidden: ${selector}`)
+              }
+            }
+            return box
+          }
+          const bottom = panel ? visibleBox(panel).bottom : 0
+          const limit = avoid ? visibleBox(avoid).top : innerHeight
+          return {
+            overflow: Math.max(0, scrollable ? 0 : document.documentElement.scrollHeight - innerHeight, bottom - limit),
+            gap: fill ? visibleBox(fill.boundary).bottom - visibleBox(fill.content).bottom : null,
+          }
+        }, fit)
+        metrics.viewportOverflow = overflow
+        if (overflow > 1) findings.push({
+          check: 'viewport-fit',
+          severity: 'P1',
+          message: `The workspace overflows the viewport or reserved controls by ${Math.ceil(overflow)}px.`,
+          selector: fit.panel || scope,
+          rect: null,
+        })
+        if (gap !== null) metrics.viewportGap = gap
+        if (gap !== null && Math.abs(gap) > 2) findings.push({
+          check: 'viewport-fill',
+          severity: 'P1',
+          message: `The card edge is ${Math.round(Math.abs(gap))}px ${gap > 0 ? 'above' : 'below'} the sidebar edge.`,
+          selector: fit.fill.content,
+          rect: null,
+        })
+      }
+      if (expectedBuild) await verifyBuildAssets(assetResponses, expectedBuild)
+      if (FIT_ONLY) {
+        const shot = vpName === PROOF_VIEWPORT || findings.length ? `shots/${key}.png` : undefined
+        if (shot) await page.screenshot({ path: path.join(OUT, shot) })
+        results.push({ scenario: scenario.id, path: scenario.path, viewport: vpName, width: viewport.width, height: viewport.height, buildId: expectedBuild?.id, metrics, findings, shot })
+        console.log(`${key} ${findings.length ? 'FAIL' : 'PASS'} ${JSON.stringify(metrics)}`)
+        save()
+        await context.close()
+        return
+      }
       const cls = shifts.reduce((sum, e) => sum + e.value, 0)
       if (cls > 0.05) {
         const sources = [...new Set(shifts.flatMap((e) => e.sources))].slice(0, 5)
@@ -199,7 +343,7 @@ async function main() {
         await annotate(page, marked)
         await page.screenshot({ path: path.join(OUT, annotated), fullPage: true })
       }
-      results.push({ scenario: scenario.id, path: scenario.path, viewport: vpName, width: viewport.width, findings, metrics, cls, consoleErrors, shot, top, annotated: marked.length ? annotated : null, markedOrder: marked.map((f) => f.check) })
+      results.push({ scenario: scenario.id, path: scenario.path, viewport: vpName, width: viewport.width, buildId: expectedBuild?.id, findings, metrics, cls, consoleErrors, shot, top, annotated: marked.length ? annotated : null, markedOrder: marked.map((f) => f.check) })
       const counts = ['P1', 'P2', 'P3'].map((p) => `${p}:${findings.filter((f) => f.severity === p).length}`).join(' ')
       console.log(`${key.padEnd(48)} ${counts}`)
     } catch (error) {
@@ -218,6 +362,9 @@ async function main() {
   save()
   console.log(`
 Wrote ${results.length} page/viewport results to ${OUT}`)
+  if ((!results.length && FIT_ONLY) || results.some((result) => result.error || result.findings.some((finding) => ['viewport-fit', 'viewport-fill'].includes(finding.check)))) {
+    process.exitCode = 1
+  }
 }
 
 main().catch((e) => { console.error(e); process.exit(1) })

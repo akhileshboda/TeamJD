@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Link, Navigate, Route, Routes, useParams, useResolvedPath } from 'react-router-dom'
 import { PAGE_LABELS, PAGE_META } from '../../content/siteDefaults'
 import { addRequest, getSettings, removeRequest, saveSettings } from '../api'
-import JourneyIcon from '../../components/JourneyIcon'
+import JourneyIcon from '../components/AdminIcon'
 import { ChoiceField, TextField } from '../components/fields'
 import { useToast } from '../components/Toasts'
 import { ConfirmDialog } from '../components/ui'
@@ -216,7 +216,7 @@ const PANELS = [
     id: 'booking',
     title: 'Booking links',
     summary: (view) => `${view.bookingLinks.length} services`,
-    description: 'Each service has its own booking link. Change them in Services & prices, where they go live when you publish the changes.',
+    description: 'Each service has its own booking link. Change them in Services and prices, where they go live when you publish the changes.',
     readOnly: ({ view }) => (
       <ul className="jd-booking-links">
         {view.bookingLinks.map((link) => (

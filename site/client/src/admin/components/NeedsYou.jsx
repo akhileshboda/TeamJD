@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import JourneyIcon from '../../components/JourneyIcon'
+import JourneyIcon from '../components/AdminIcon'
 import { CONTENT_CHANGED_EVENT, answerRequest, getPending, getPlacements, getRequests } from '../api'
 import { adminLinkFor } from '../links'
 import { groupByPage, isWaiting, spotLink } from '../pagesModel'
@@ -11,7 +11,7 @@ import { useToast } from './Toasts'
 // site doesn't show yet, then the pages whose photo spots still show the site's
 // built-in photo. Everything is derived from the store except the requests.
 
-const COLLECTION_NAMES = { results: 'Results', services: 'Services & prices', faqs: 'FAQs' }
+export const COLLECTION_NAMES = { results: 'Results', services: 'Services and prices', faqs: 'Questions' }
 const dateOnly = new Intl.DateTimeFormat('en-AU', { day: 'numeric', month: 'long', year: 'numeric' })
 
 function load() {
@@ -23,7 +23,7 @@ function load() {
   }))
 }
 
-function RequestRow({ item, onAnswered }) {
+export function RequestRow({ item, onAnswered }) {
   const [noting, setNoting] = useState(false)
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
@@ -72,7 +72,7 @@ function RequestRow({ item, onAnswered }) {
   )
 }
 
-function LinkRow({ text, where, to, action }) {
+export function LinkRow({ text, where, to, action }) {
   return (
     <li className="jd-needs-row">
       <div className="jd-needs-what">
@@ -102,7 +102,7 @@ function Group({ title, count, children }) {
   )
 }
 
-function placementWhere(item, pages) {
+export function placementWhere(item, pages) {
   const page = pages.find((entry) => entry.slots.some((slot) => slot.id === item.id))
   return page ? `Photo on ${page.name}` : 'Photo'
 }

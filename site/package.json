@@ -10,6 +10,7 @@
     "server": "nodemon --ignore data/ --ignore public/assets/generated/ --ignore dist/ server/app.js",
     "client": "cd client && npm run dev",
     "build": "cd client && npm run build",
+    "review:cms": "bash docs/redesign/tools/build.sh && node tools/ui-audit/layout-audit.mjs --set admin --fit-only --only admin-home,admin-services-editor,admin-phone-preview-pending,admin-results-pending,admin-results-phone-actions,admin-media-picker --expect-build dist/index.html --proof-viewport compactReview",
     "sync-assets": "node server/sync-assets.js",
     "sync-assets:dry-run": "node server/sync-assets.js --dry-run",
     "rebuild-assets": "node server/rebuild-assets.js",

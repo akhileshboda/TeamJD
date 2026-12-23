@@ -133,7 +133,8 @@ export default function AuthGate({ children }) {
                   <p className="auth-gate-checking">Checking access…</p>
                 ) : (
                   <>
-                    <p className="auth-gate-caption">Private preview · please sign in</p>
+                    <h2 className="auth-gate-title">Private preview.</h2>
+                    <p className="auth-gate-caption">Sign in to see the site.</p>
 
                     <form className="auth-gate-form" onSubmit={handleSubmit}>
                       <label className="auth-gate-field">
@@ -171,7 +172,7 @@ export default function AuthGate({ children }) {
 
                       <button
                         type="submit"
-                        className="btn btn-primary auth-gate-submit"
+                        className="auth-gate-submit"
                         disabled={submitting}
                       >
                         {submitting ? 'Signing in…' : 'Sign in'}

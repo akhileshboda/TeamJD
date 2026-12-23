@@ -4,9 +4,6 @@
   .res-open { min-height: 0; padding-top: 128px; padding-bottom: 56px; }
   .res-open-title { grid-column: 1 / 9; font-size: clamp(64px, 10vw, 96px); }
   .jd-results .res-open-pic { grid-column: 9 / 13; width: min(100%, 200px); }
-  .jd-results .res-open-lede { grid-column: 1 / 9; }
-  .res-open-counts { grid-column: 1 / -1; }
-  .res-open-counts dd { font-size: clamp(56px, 8vw, 80px); }
 
   .res-ch-head h2 { grid-column: 1 / 8; }
   .jd-results .res-ch-head p { grid-column: 1 / 10; grid-row: 2; margin-top: 18px; }

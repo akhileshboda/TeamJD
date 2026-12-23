@@ -4,17 +4,19 @@ import Lightbox from '../Lightbox'
 import Framed from './Framed'
 import { framedImageStyle, useAssets, useMedia } from '../../hooks/useAssets'
 
+const FORM_FIRST_URL = 'https://www.google.com/maps/search/?api=1&query=Form%20First%20Studio%2C%206%2F22%20Ware%20Street%2C%20Thebarton%20SA%205031'
+
 const R2 = (import.meta.env.VITE_R2_ASSET_BASE_URL || 'https://jake-site-assets.akhileshboda.com').replace(/\/+$/, '')
 
 // Jake as an athlete and as a coach, in one scattered collage (Lando's move). The tiles drift a
 // little while on screen; hover lifts and magnifies one, and a click opens it full size. The lead coach photo
 // is the "Meet Jake" spot, which Jake can replace from the dashboard. Copy is a draft for Jake.
 const SHOTS = [
-  { caption: 'Jake on stage at an ICN show.', asset: 'jake-posing', pos: '50% 20%', alt: 'Jake Dedert posing on stage at an ICN show' },
-  { caption: 'Matt, with Jake at his first IFBB show.', slot: true, src: `${R2}/cms/development/instagram-jake-teamjd-2025-09-25-01.webp`, pos: '50% 18%', alt: 'Jake with his arm around Matt, who is holding his medals' },
+  { caption: 'Jake demonstrating a pose.', asset: 'jake-posing', pos: '50% 20%', alt: 'Jake demonstrating a pose' },
+  { caption: 'Jake in the gym.', slot: true, src: `${R2}/site-assets/gallery/gallery-social-facebook-gym-2019.webp`, pos: '50% 18%', alt: 'Jake in the gym' },
   { caption: 'Jake training.', asset: 'gallery-social-facebook-gym-2019', pos: '50% 30%', alt: 'Jake in the gym' },
-  { caption: 'With a new pro card at ICN Nationals 2025.', src: `${R2}/cms/development/instagram-jake-teamjd-2025-06-28-01.webp`, pos: '50% 20%', alt: 'Jake with a client holding her new pro card at ICN Nationals' },
-  { caption: 'Two clients with Jake at ICN Nationals 2025.', src: `${R2}/cms/development/instagram-jake-teamjd-2025-06-28-03.webp`, pos: '50% 20%', alt: 'Jake standing between two of his clients at ICN Nationals' },
+  { caption: 'Jake’s studio portrait.', src: `${R2}/site-assets/gallery/gallery-social-facebook-studio-portrait-2019.webp`, pos: '50% 20%', alt: 'Studio portrait of Jake' },
+  { caption: 'Jake demonstrating a pose.', src: `${R2}/site-assets/about/jake-posing.webp`, pos: '50% 20%', alt: 'Jake demonstrating a pose' },
   { caption: 'Jake Dedert.', asset: 'gallery-social-facebook-studio-portrait-2019', pos: '50% 25%', alt: 'Studio portrait of Jake Dedert' },
 ]
 
@@ -32,7 +34,8 @@ export default function HomeJake() {
           <p>Some of my clients want a stage. Others want to lose weight, get strong again after an injury, or feel good in their clothes.</p>
           <p>I won Overall Men&rsquo;s Physique at the ICN SA Titles in 2017, so I know what the work asks of you. Whatever you&rsquo;re after, I write your plan, read your check-ins and answer your messages.</p>
           <div className="home-jake-meta">
-            <span><b>Jake Dedert</b>, in person at Form First, Thebarton, and online</span>
+            {/* Form First's own site isn't known yet (Akhil to send it): the link opens its Google Maps listing */}
+            <span><b>Jake Dedert</b>, Online Coach &middot; Personal Trainer at <a className="jd-link" href={FORM_FIRST_URL} target="_blank" rel="noopener noreferrer">Form First, Thebarton</a></span>
             <Link className="jd-link" to="/about">More about Jake</Link>
           </div>
         </div>
@@ -46,7 +49,7 @@ export default function HomeJake() {
           return (
             <button
               type="button"
-              key={shot.alt}
+              key={`jake-photo-${index}`}
               className={`home-jake-tile j${index + 1}`}
               aria-label={`${alt}. Open larger`}
               onClick={(event) => setOpen({ src, alt, caption: shot.caption, trigger: event.currentTarget })}

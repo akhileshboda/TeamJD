@@ -95,3 +95,7 @@ Client competition photos, transformation stories and everyday-client wins were 
 ### Site owner's own stage photos
 
 Four of the six original "client" stage results were photos of the site owner, two of them the same photo (`client-comp-1`, `client-comp-2`, `client-comp-4`, `ab-posing`). They are hidden, not deleted: the seed marks them `hidden`, and a one-off migration unpublishes the live version in existing stores wherever it still shows the original photo. The kept two (`client-posing-1`, `client-comp-3`) have new copy, and their testimonials are credited to the site owner at the owner's request (12 November 2026).
+
+## Generated stills on the service pages (November 2026)
+
+Eight stills in `client/src/assets/service-stills/` were generated with Google Flow (Nano Banana, no credits spent) on 29 November 2026 for spots no real photo covers yet: the opening and "what you get" photos of personal training and online coaching, and the booking section of all four service pages. They show only gear and places (a racked barbell, a chalked bar, a dumbbell rack, a home gym, meal prep, a garage gym floor, an empty stage, a backstage mirror), never a person, and none claims to be Form First. A real photo Jake publishes for the opening or "what you get" spot in the dashboard replaces the still. Prompts and the unused variants are in the local Flow output folder `TeamJD-ServiceMedia`.

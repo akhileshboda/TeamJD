@@ -59,7 +59,7 @@ test('gated responses: 503.html for pages, JSON 503 for /api, Retry-After set, /
 
     const page = await request(app).get('/');
     assert.equal(page.status, 503);
-    assert.match(page.text, /Temporarily Unavailable/);
+    assert.match(page.text, /Temporarily unavailable/i);
     assert.equal(page.headers['cache-control'], 'no-store');
     assert.ok(page.headers['retry-after']);
   } finally {
@@ -184,7 +184,7 @@ test('a failing holding page falls back to the 503 maintenance page', () => with
     const app = buildDiscoverableApp(async () => { throw new Error('store down'); });
     const home = await request(app).get('/');
     assert.equal(home.status, 503);
-    assert.match(home.text, /Temporarily Unavailable/);
+    assert.match(home.text, /Temporarily unavailable/i);
   } finally {
     console.error = originalError;
   }

@@ -90,3 +90,24 @@ test('an unknown range falls back to 30 days and an empty log gives zeros', asyn
   assert.deepEqual(stats.current, { visits: 0, pageViews: 0 });
   assert.deepEqual(stats.topPages, []);
 });
+
+test('enquiries are counted by Adelaide day with the day counting began, storing only time and service', async () => {
+  let clock = new Date('2026-11-01T02:00:00Z');
+  const { dataDir, analytics } = await tempAnalytics(() => clock);
+
+  const empty = await analytics.getStats('30d');
+  assert.deepEqual(empty.enquiries, { current: 0, previous: 0, since: '2026-11-01' });
+
+  await analytics.recordEnquiry({ service: 'online-coaching' });
+  clock = new Date('2026-11-20T02:00:00Z');
+  await analytics.recordEnquiry({ service: 'Not A Key <script>' });
+  await analytics.recordEnquiry();
+
+  const lines = (await fs.readFile(path.join(dataDir, 'enquiries.jsonl'), 'utf8')).trim().split('\n').map((line) => JSON.parse(line));
+  assert.deepEqual(lines.map((line) => Object.keys(line).sort()), [['service', 'ts'], ['ts'], ['ts']]);
+  assert.equal(lines[0].service, 'online-coaching');
+
+  clock = new Date('2026-12-15T02:00:00Z');
+  const stats = await analytics.getStats('30d');
+  assert.deepEqual(stats.enquiries, { current: 2, previous: 1, since: '2026-11-01' });
+});

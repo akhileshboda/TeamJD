@@ -13,7 +13,7 @@ const STEPS = [
   {
     title: 'Find Your Fit',
     body: 'Answer a few questions about what you want to change. It points you to the right kind of coaching, in person or online.',
-    img: `${R2}/site-assets/misc/form-first-thebarton-strength-space.webp`, pos: '50% 55%', alt: 'Squat racks and benches at Form First Studio in Thebarton',
+    img: `${R2}/site-assets/gallery/gallery-social-facebook-gym-2019.webp`, pos: '50% 0%', alt: 'Jake in the gym',
   },
   {
     title: 'A free 15‑minute call',
@@ -23,12 +23,12 @@ const STEPS = [
   {
     title: 'Your plan',
     body: 'Training and food built around your week, your gym and the food you actually eat, all in one coaching app.',
-    img: `${R2}/site-assets/gallery/gallery-social-facebook-training-detail-2019.webp`, pos: '50% 40%', alt: 'Jake mid-set, training in the gym',
+    img: `${R2}/site-assets/gallery/gallery-social-facebook-gym-2019.webp`, pos: '50% 0%', alt: 'Jake in the gym',
   },
   {
     title: 'Check-ins with Jake',
     body: 'In person, Jake is next to you for the session. Online, your photos, numbers and messages go straight to him, he adjusts the plan himself, and you get a live video call every fortnight.',
-    img: `${R2}/cms/development/instagram-jake-with-ethan-lifts-2026-10-10-01.webp`, pos: '50% 26%', alt: 'Jake with his client Ethan after a win',
+    img: `${R2}/site-assets/gallery/gallery-social-facebook-gym-2019.webp`, pos: '50% 0%', alt: 'Jake in the gym',
   },
 ]
 

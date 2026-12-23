@@ -8,6 +8,9 @@ import NotFoundPage from './pages/NotFoundPage'
 import SignIn from './SignIn'
 import { SECTIONS } from './sections'
 import './admin.css'
+import './shell.css'
+import './screens.css'
+import './release-polish.css'
 
 function Loading({ label = 'Loading…' }) {
   return (
@@ -44,11 +47,11 @@ export default function AdminApp() {
     return () => window.removeEventListener(SIGNED_OUT_EVENT, onSignedOut)
   }, [])
 
-  // The browser's own scrollbars and form controls match the dark dashboard.
+  // The browser's own scrollbars and form controls match the light dashboard.
   useEffect(() => {
     const root = document.documentElement
     const previous = root.style.colorScheme
-    root.style.colorScheme = 'dark'
+    root.style.colorScheme = 'light'
     return () => {
       root.style.colorScheme = previous
     }

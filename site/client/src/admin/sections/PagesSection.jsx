@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom'
-import JourneyIcon from '../../components/JourneyIcon'
+import JourneyIcon from '../components/AdminIcon'
 import { applyAction, bulkAction, getPlacements, savePlacement } from '../api'
 import { TextField } from '../components/fields'
 import ImageFramer, { DEFAULT_FRAMING, framedStyle } from '../components/ImageFramer'
@@ -43,8 +43,11 @@ function PagesHead() {
   return (
     <div className="jd-list-head">
       <div>
-        <h1 className="jd-page-title">Pages</h1>
-        <p className="jd-page-lede">Every page of the site, in the order of its menu. Open one to put your photos where they show.</p>
+        <h1 className="jd-page-title">Photos</h1>
+      </div>
+      {/* Photos covers two screens: the pages' photo spots here, and every upload in the library. */}
+      <div className="jd-list-head-actions">
+        <Link className="jd-admin-button" to="/admin/media"><JourneyIcon name="image" size={16} />Media library</Link>
       </div>
     </div>
   )
@@ -55,24 +58,25 @@ function PageList({ pages }) {
     <div className="jd-page-index">
       <PagesHead />
       {pages.length === 0 && <p className="jd-pages-empty">No page has a photo spot yet. Spots show here as soon as a page has one.</p>}
-      <ul className="jd-page-rows" hidden={pages.length === 0}>
+      <ul className="jd-page-rows jd-photo-cards" hidden={pages.length === 0}>
         {pages.map((page) => {
           const changed = page.slots.filter(isUnpublished).length
           const waiting = page.slots.filter(isWaiting).length
-          const cover = page.slots.find((slot) => slot.kind === 'image')
+          const cover = page.slots.find((slot) => slot.kind === 'image' && (slot.liveAsset?.url || slot.builtInUrl))
+          const coverUrl = cover?.liveAsset?.url || cover?.builtInUrl
           return (
             <li key={page.key}>
               <Link to={page.key} className="jd-page-row">
                 <span className="jd-page-row-image jd-marks-frame">
-                  {cover && <img src={cover.liveAsset?.url || cover.builtInUrl} alt="" loading="lazy" />}
+                  <JourneyIcon name="image" size={19} />
+                  {coverUrl && <img key={coverUrl} src={coverUrl} alt="" loading="lazy" onError={(event) => { event.currentTarget.hidden = true }} />}
                 </span>
                 <span className="jd-page-row-body">
                   <strong>{page.name}</strong>
-                  <span className="jd-page-row-path">{page.path}</span>
                 </span>
                 <span className="jd-page-row-meta">
                   <span>{page.slots.length} {page.slots.length === 1 ? 'spot' : 'spots'}</span>
-                  <span className={waiting ? 'jd-page-row-waiting' : undefined}>
+                  <span>
                     {waiting ? `${waiting} still the built-in photo` : 'All your own photos'}
                   </span>
                 </span>
@@ -243,8 +247,12 @@ function PageSpots({ pages, reload, setSlot }) {
     }
   }, [pages])
 
+  // Leaving the page should finish a queued description or crop save.
   useEffect(() => () => {
-    for (const { timer } of pendingSaves.current.values()) clearTimeout(timer)
+    for (const { timer, run } of pendingSaves.current.values()) {
+      clearTimeout(timer)
+      run()
+    }
   }, [])
 
   // Opened from "Needs you" with a spot in the link: bring that spot into view,
@@ -354,7 +362,7 @@ function PageSpots({ pages, reload, setSlot }) {
   return (
     <div className="jd-editor jd-page-spots">
       <div className="jd-editor-head">
-        <Link className="jd-back" to="/admin/pages"><JourneyIcon name="arrowLeft" size={16} />Pages</Link>
+        <Link className="jd-back" to="/admin/pages"><JourneyIcon name="arrowLeft" size={16} />Photos</Link>
         <div className="jd-editor-title-row">
           <h1 className="jd-page-title">{page.name}</h1>
         </div>

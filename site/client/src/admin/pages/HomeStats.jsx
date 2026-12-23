@@ -32,10 +32,7 @@ export function changeLabel(current, previous) {
   if (!previous) return current ? { tone: 'neutral', text: 'No visits in the period before' } : null
   const change = Math.round(((current - previous) / previous) * 100)
   if (change === 0) return { tone: 'neutral', text: 'Same as the period before' }
-  return {
-    tone: change > 0 ? 'up' : 'down',
-    text: `${change > 0 ? 'Up' : 'Down'} ${Math.abs(change)}% on the period before`,
-  }
+  return { tone: 'neutral', text: `${change > 0 ? 'Up' : 'Down'} ${Math.abs(change)}% on the period before` }
 }
 
 // `itemHeading` names what is ranked ("Page"); `label` what is counted ("views").
@@ -151,9 +148,9 @@ export default function HomeStats({ whatsNew = null }) {
   const empty = stats && stats.current.pageViews === 0 && stats.previous.pageViews === 0
 
   return (
-    <div className="jd-home">
+    <div className="jd-site-stats">
       <div className="jd-home-head">
-        <h2 className="jd-section-title">{rangeInfo.heading}</h2>
+        <p className="jd-site-period">{rangeInfo.heading}</p>
         <div className="jd-segmented" role="group" aria-label="Period">
           {RANGES.map((item) => (
             <button
@@ -196,12 +193,17 @@ export default function HomeStats({ whatsNew = null }) {
                   <dt>Pages per visit</dt>
                   <dd>{pagesPerVisit ? pagesPerVisit.toFixed(1) : '–'}</dd>
                 </div>
+                {stats.enquiries && (
+                  <div>
+                    <dt>Enquiries</dt>
+                    <dd>{number.format(stats.enquiries.current)}</dd>
+                  </div>
+                )}
               </dl>
             </div>
             {empty ? (
               <p className="jd-scoreboard-empty">
-                No visits counted yet. Counting starts once this version of the site is live, and every
-                visit after that shows up here.
+                No visits counted yet for this period.
               </p>
             ) : (
               <VisitsChart daily={stats.daily} />

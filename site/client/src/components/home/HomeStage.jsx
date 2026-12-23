@@ -11,8 +11,8 @@ export default function HomeStage() {
     <section className="home-stage" data-tone="dark" aria-labelledby="home-stage-title">
       <figure className="home-stage-half">
         <img
-          src={`${R2}/cms/development/instagram-client-rachelaccadia-2025-12-20-04.webp`}
-          alt="Rachel in silhouette on stage, lit from behind through stage smoke"
+          src={`${R2}/cms/production/instagram-client-rachelaccadia-2025-12-20-10.webp`}
+          alt="Rachel celebrating on stage with both arms raised"
           loading="lazy"
           decoding="async"
         />

@@ -1,7 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
+import { Link, useInRouterContext } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useAssets } from '../hooks/useAssets'
-import ResultPresentation from './ResultPresentation'
+import ResultMedia from './ResultMedia'
+import ResultStory from './ResultStory'
+import { resultServiceId } from './results/resultsPage'
+import { getResultStory } from '../utils/resultsLibrary'
+import { useContent } from '../hooks/useContent'
+import '../styles/ResultPresentation.css'
 
 const FOCUSABLE = [
   'a[href]',
@@ -11,6 +17,34 @@ const FOCUSABLE = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(',')
 
+// The service names as they read in a sentence. Only these four have a page to link to.
+const SERVICE_NAMES = {
+  'online-coaching': 'Online coaching',
+  'personal-training': 'Personal training',
+  'competition-prep': 'Competition prep',
+  'posing-only': 'Posing',
+}
+
+function sentenceCase(text) {
+  const value = String(text || '')
+  return value.charAt(0) + value.slice(1).toLowerCase()
+}
+
+// The service a result came from: an underlined link to its page, or plain words when it has none.
+function ResultService({ result }) {
+  const inRouter = useInRouterContext()
+  const serviceId = resultServiceId(result)
+  const { data: services } = useContent('services')
+  const service = services?.find((candidate) => candidate.id === serviceId)
+  const name = SERVICE_NAMES[serviceId]
+  if (name && service?.slug && inRouter) {
+    return <Link className="jd-link story-sheet-service" to={`/services/${service.slug}`}>{name}</Link>
+  }
+  return <span className="story-sheet-service">{name || sentenceCase(getResultStory(result).categoryLabel)}</span>
+}
+
+// The story view over /results: a full-screen graphite sheet with the photo whole and the words
+// beside it (under it on tablet and phone). Arrow keys, swipe, Escape and a focus trap all work.
 export default function ResultsViewer({
   result,
   position,
@@ -25,12 +59,7 @@ export default function ResultsViewer({
   const swipeRef = useRef(null)
   const resolveAsset = useAssets()
   const shouldReduce = useReducedMotion()
-  const [storyOpen, setStoryOpen] = useState(true)
   const imageSrc = result ? resolveAsset(result.src) : ''
-
-  useEffect(() => {
-    setStoryOpen(true)
-  }, [result?.id])
 
   useEffect(() => {
     if (!result) return undefined
@@ -42,6 +71,18 @@ export default function ResultsViewer({
       document.body.style.overflow = previousOverflow
     }
   }, [result])
+
+  // Focus lands on the sheet itself when it opens, so Close doesn't open wearing a focus ring;
+  // Tab goes straight to it.
+  const isOpen = Boolean(result)
+  useEffect(() => {
+    if (isOpen) dialogRef.current?.focus({ preventScroll: true })
+  }, [isOpen])
+
+  // a new story starts at the top on a phone, where the sheet scrolls
+  useEffect(() => {
+    if (dialogRef.current) dialogRef.current.scrollTop = 0
+  }, [result?.id])
 
   useEffect(() => {
     if (!result) return undefined
@@ -100,106 +141,78 @@ export default function ResultsViewer({
     return undefined
   }, [nextResult, previousResult, resolveAsset, result])
 
-  const overlayMotion = shouldReduce
+  const sheetMotion = shouldReduce
     ? {}
     : {
         initial: { opacity: 0 },
         animate: { opacity: 1 },
         exit: { opacity: 0 },
-        transition: { duration: 0.2 },
-      }
-
-  const dialogMotion = shouldReduce
-    ? {}
-    : {
-        initial: { opacity: 0, y: 16, scale: 0.98 },
-        animate: { opacity: 1, y: 0, scale: 1 },
-        exit: { opacity: 0, y: 10, scale: 0.98 },
-        transition: { duration: 0.24, ease: 'easeOut' },
+        transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
       }
 
   return (
     <AnimatePresence>
       {result && (
-        <motion.div
-          className="results-viewer-overlay"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) onClose()
+        <motion.section
+          ref={dialogRef}
+          className="story-sheet"
+          data-tone="dark"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="results-viewer-title"
+          aria-describedby={result.summary ? 'results-viewer-description' : undefined}
+          tabIndex={-1}
+          onPointerDown={(event) => {
+            if (event.pointerType === 'touch') {
+              swipeRef.current = { x: event.clientX, y: event.clientY }
+            }
           }}
-          {...overlayMotion}
+          onPointerUp={(event) => {
+            if (!swipeRef.current || event.pointerType !== 'touch') return
+            const deltaX = event.clientX - swipeRef.current.x
+            const deltaY = event.clientY - swipeRef.current.y
+            swipeRef.current = null
+            if (Math.abs(deltaX) < 54 || Math.abs(deltaX) < Math.abs(deltaY)) return
+            if (deltaX > 0 && previousResult) onPrevious()
+            if (deltaX < 0 && nextResult) onNext()
+          }}
+          {...sheetMotion}
         >
-          <motion.section
-            ref={dialogRef}
-            className="results-viewer"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="results-viewer-title"
-            aria-describedby={result.summary ? "results-viewer-description" : undefined}
-            tabIndex={-1}
-            onPointerDown={(event) => {
-              if (event.pointerType === 'touch') {
-                swipeRef.current = { x: event.clientX, y: event.clientY }
-              }
-            }}
-            onPointerUp={(event) => {
-              if (!swipeRef.current || event.pointerType !== 'touch') return
-              const deltaX = event.clientX - swipeRef.current.x
-              const deltaY = event.clientY - swipeRef.current.y
-              swipeRef.current = null
-              if (Math.abs(deltaX) < 54 || Math.abs(deltaX) < Math.abs(deltaY)) return
-              if (deltaX > 0 && previousResult) onPrevious()
-              if (deltaX < 0 && nextResult) onNext()
-            }}
-            {...dialogMotion}
-          >
-            <header className="results-viewer-header">
-              <div>
-                <span className="results-viewer-eyebrow">
-                  Team JD client result
-                </span>
-                <span className="results-viewer-count">{position} of {total}</span>
-              </div>
-              <button
-                type="button"
-                className="results-viewer-close"
-                aria-label="Close image viewer"
-                onClick={onClose}
-                autoFocus
-              >
-                <span aria-hidden="true">×</span>
-              </button>
-            </header>
+          <header className="story-sheet-head">
+            <p className="story-sheet-count">{position} of {total}</p>
+            <button
+              type="button"
+              className="story-sheet-close"
+              aria-label="Close image viewer"
+              onClick={onClose}
+            >
+              Close
+            </button>
+          </header>
 
-            <div className="results-viewer-body">
-              <ResultPresentation
-                result={result}
-                src={imageSrc}
-                titleId="results-viewer-title"
-                descriptionId="results-viewer-description"
-                headingLevel={2}
-                storyOpen={storyOpen}
-                onStoryOpenChange={setStoryOpen}
-                allowStoryToggle
-                useLabeledHideControl
-                isModal
-                role="document"
-                className="results-viewer-presentation"
-              />
-            </div>
+          <div className="story-sheet-photo">
+            <ResultMedia result={result} src={imageSrc} whole />
+          </div>
 
-            <footer className="results-viewer-footer">
-              <div className="results-viewer-navigation">
-                <button type="button" onClick={onPrevious} disabled={!previousResult}>
-                  <span aria-hidden="true">←</span> Previous
-                </button>
-                <button type="button" onClick={onNext} disabled={!nextResult}>
-                  Next <span aria-hidden="true">→</span>
-                </button>
-              </div>
-              <p className="results-viewer-hint">Use arrow keys or swipe to browse.</p>
-            </footer>
-          </motion.section>
-        </motion.div>
+          <div className="story-sheet-words">
+            <ResultStory
+              result={result}
+              titleId="results-viewer-title"
+              descriptionId="results-viewer-description"
+              headingLevel={2}
+              service={<ResultService result={result} />}
+            />
+          </div>
+
+          <nav className="story-sheet-nav" aria-label="Other results">
+            <button type="button" aria-label="Previous result" onClick={onPrevious} disabled={!previousResult}>
+              <span className="jd-arrow jd-arrow--back" aria-hidden="true" />
+            </button>
+            <button type="button" aria-label="Next result" onClick={onNext} disabled={!nextResult}>
+              <span className="jd-arrow" aria-hidden="true" />
+            </button>
+          </nav>
+        </motion.section>
       )}
     </AnimatePresence>
   )

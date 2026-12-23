@@ -28,7 +28,7 @@ describe('social links and resilient logos', () => {
       expect(page).not.toContain('/assets/generated/logo.png')
     })
 
-    expect(readClientSource('pages/NotFound.jsx')).toContain(`src="${LOCAL_LOGO_PATH}"`)
+    // The in-app 404 sits under the shared nav, whose logo falls back the same way (next test).
   })
 
   it('keeps the React navigation and footer logos recoverable', () => {

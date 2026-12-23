@@ -100,6 +100,62 @@ function createAdminRouter(options = {}) {
     res.status(204).end();
   }));
 
+  // ── Gaps: what the public pages are missing that only Jake can give ─────────
+  // Read from published content, so a gap closes as soon as his fix is live.
+
+  // ── Result facts: what the Results screen groups and marks by ─────────────
+  // Every result, live or not, with its service and whether it has the client's
+  // words, read from the copy Jake is editing (the draft, else what is live).
+
+  router.get('/result-facts', handle(async () => {
+    const data = await store.read((current) => current);
+    const wordsOf = (result) => String((typeof result.testimonial === 'object' ? result.testimonial?.quote : result.testimonial) || '').trim();
+    const items = (data.collections.results || []).map((record) => {
+      const current = record.draft || record.published || {};
+      return { id: record.id, serviceId: current.serviceId || null, hasWords: Boolean(wordsOf(current)) };
+    });
+    return { items };
+  }));
+
+  router.get('/gaps', handle(async () => {
+    const data = await store.read((current) => current);
+    const live = (name) => (data.collections[name] || []).filter((record) => record.published && !record.hiddenAt)
+      .map((record) => ({ id: record.id, ...record.published }));
+    const services = live('services');
+    const results = live('results');
+    const gaps = [];
+    for (const service of services) {
+      const count = results.filter((result) => result.serviceId === service.id).length;
+      if (count === 0) gaps.push({ kind: 'service-no-results', serviceId: service.id, service: service.name, slug: service.slug });
+    }
+    const unlinked = results.filter((result) => !services.some((service) => service.id === result.serviceId));
+    if (unlinked.length) gaps.push({ kind: 'results-no-service', count: unlinked.length, ids: unlinked.map((result) => result.id) });
+    // A testimonial is stored as { quote, author, ... }; older records may hold plain text.
+    const wordsOf = (result) => String((typeof result.testimonial === 'object' ? result.testimonial?.quote : result.testimonial) || '').trim();
+    const noWords = results.filter((result) => !wordsOf(result));
+    if (noWords.length) gaps.push({ kind: 'results-no-words', count: noWords.length, of: results.length });
+    const competition = services.find((service) => service.id === 'competition-prep');
+    if (competition && !(competition.federations || []).length) {
+      gaps.push({ kind: 'service-no-federations', serviceId: competition.id, service: competition.name, slug: competition.slug });
+    }
+    // Home also lists the live results and each service's proof, from the same read.
+    const serviceName = Object.fromEntries(services.map((service) => [service.id, service.name]));
+    const rows = results.map((result) => ({
+      id: result.id,
+      client: result.caption || result.name || 'Untitled result',
+      service: serviceName[result.serviceId] || null,
+      serviceId: serviceName[result.serviceId] ? result.serviceId : null,
+      hasWords: Boolean(wordsOf(result)),
+      image: result.image?.src || null,
+    }));
+    const proof = services.map((service) => {
+      const own = rows.filter((row) => row.service === service.name);
+      return { id: service.id, name: service.name, slug: service.slug, federations: service.federations || [], included: (service.includes || []).length, live: own.length, withWords: own.filter((row) => row.hasWords).length };
+    });
+    // The sidebar and Home's link rows show how many questions are live.
+    return { gaps, results: rows, services: proof, faqs: live('faqs').length };
+  }));
+
   // ── Page photo spots ───────────────────────────────────────────────────────
 
   router.get('/placements', handle(async () => {

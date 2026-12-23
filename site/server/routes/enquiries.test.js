@@ -23,7 +23,8 @@ function payload(overrides = {}) {
 
 function appWith(dependencies) {
   const app = express();
-  app.use('/api/enquiries', createEnquiriesRouter(dependencies));
+  // A stub counter by default, so no test writes to the real analytics folder.
+  app.use('/api/enquiries', createEnquiriesRouter({ analytics: { recordEnquiry: async () => true }, ...dependencies }));
   return app;
 }
 
@@ -172,4 +173,42 @@ test('enforces accepted-enquiry limits per normalized email and globally', async
   assert.equal(globalLimited.status, 429);
   assert.equal(globalLimited.body.error.code, 'ENQUIRY_CAPACITY_REACHED');
   enquiryGlobalLimiter.resetKey('global');
+});
+
+test('a sent enquiry is counted with its service only, never the person or the message', async () => {
+  const recordEnquiry = test.mock.fn(async () => true);
+  const app = appWith({
+    verifyTurnstile: async () => ({ ok: true, unavailable: false }),
+    deliverEnquiry: async () => ({ accepted: true }),
+    analytics: { recordEnquiry }
+  });
+  const response = await post(app, payload({ email: 'counted@example.com' }), '203.0.113.21');
+
+  assert.equal(response.status, 202);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(recordEnquiry.mock.callCount(), 1);
+  assert.deepEqual(recordEnquiry.mock.calls[0].arguments[0], { service: 'online-coaching' });
+});
+
+test('an enquiry that fails to send, or a honeypot hit, is not counted, and a counting error never fails a send', async () => {
+  const recordEnquiry = test.mock.fn(async () => true);
+  const failing = appWith({
+    verifyTurnstile: async () => ({ ok: true, unavailable: false }),
+    deliverEnquiry: async () => { throw new MailProviderError('provider detail'); },
+    analytics: { recordEnquiry }
+  });
+  await post(failing, payload({ email: 'failed@example.com' }), '203.0.113.22');
+  await post(failing, payload({ website: 'spam.example' }), '203.0.113.23');
+  assert.equal(recordEnquiry.mock.callCount(), 0);
+
+  const warn = test.mock.method(console, 'warn', () => {});
+  const broken = appWith({
+    verifyTurnstile: async () => ({ ok: true, unavailable: false }),
+    deliverEnquiry: async () => ({ accepted: true }),
+    analytics: { recordEnquiry: async () => { throw new Error('disk full'); } }
+  });
+  const response = await post(broken, payload({ email: 'still-sent@example.com' }), '203.0.113.24');
+  assert.equal(response.status, 202);
+  await new Promise((resolve) => setImmediate(resolve));
+  warn.mock.restore();
 });

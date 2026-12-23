@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import JourneyIcon from '../../components/JourneyIcon'
+import JourneyIcon from '../components/AdminIcon'
 import { deleteMedia, listMedia, updateMedia } from '../api'
 import { adminLinkFor } from '../links'
 import { TextField } from '../components/fields'
@@ -162,14 +162,14 @@ export default function MediaSection() {
 
   return (
     <div className="jd-media-page">
+      <Link className="jd-back" to="/admin/pages"><JourneyIcon name="arrowLeft" size={16} />Photos</Link>
       <div className="jd-list-head">
         <div>
           <h1 className="jd-page-title">Media library</h1>
-          <p className="jd-page-lede">Every photo and video you have uploaded. Choose them for your pages and results.</p>
         </div>
       </div>
 
-      <MediaUploader onUploaded={(asset) => setItems((current) => [{ ...asset, usage: [] }, ...(current || [])])} />
+      <MediaUploader pageDrop onUploaded={(asset) => setItems((current) => [{ ...asset, usage: [] }, ...(current || [])])} />
 
       {/* Nothing to filter in an empty library. */}
       {items?.length > 0 && (

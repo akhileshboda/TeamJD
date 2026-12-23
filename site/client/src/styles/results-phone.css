@@ -4,12 +4,6 @@
   .res-open { min-height: 0; padding: 104px var(--page-x) 40px; column-gap: 16px; }
   .res-open-title { grid-column: 1 / -1; font-size: clamp(46px, 13.6vw, 72px); max-width: 9ch; }
   .jd-results .res-open-pic { grid-column: 9 / 13; grid-row: 2 / span 1; width: 100%; margin-top: 24px; }
-  .jd-results .res-open-lede { grid-column: 1 / 9; grid-row: 2; margin-top: 24px; font-size: 16px; }
-  .res-open-counts { grid-column: 1 / -1; grid-row: 3; margin-top: 32px; padding-top: 18px; gap: 0; justify-content: space-between; }
-  .res-open-counts dd { font-size: clamp(40px, 12vw, 56px); }
-  .res-open-counts dt { font-size: 13px; }
-  .res-filter { margin-top: 28px; gap: 8px; }
-  .res-pill { min-height: 44px; padding: 0 15px; font-size: 14px; }
 
   .res-ch { padding: 40px var(--page-x) 96px; }
   .res-ch-head { display: block; padding-bottom: 20px; margin-bottom: 32px; }

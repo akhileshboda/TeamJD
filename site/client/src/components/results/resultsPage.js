@@ -27,12 +27,6 @@ export function resultLabel(result) {
   return { who: result?.caption || result?.name || 'Client result', what: result?.duration || '' }
 }
 
-// Real numbers from the CMS for the opening: never typed in by hand.
-export function libraryCounts(results = []) {
-  const stage = results.filter((result) => chapterOf(result) === 'stage').length
-  return { total: results.length, everyday: results.length - stage, stage }
-}
-
 // One pill per service that has at least one result, in the services' own order. A service with
 // no results never shows, so the filter can't lead to an empty page.
 export function serviceFilters(results = [], services = []) {

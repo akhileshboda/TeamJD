@@ -195,7 +195,7 @@
 /* ================================================================ body sections
    Ported from site/docs/redesign/explore/ (results A, steps C, services C, stage B, Jake C,
    FAQ A, finale A). Section tones: data-tone="light" is the ice room, "dark" is graphite. */
-.jd-home { --text-h2: clamp(40px, 5.6vw, 84px); --text-h3: clamp(24px, 2.2vw, 32px); --gap-section: clamp(72px, 8vw, 120px); }
+.jd-home { --text-h2: clamp(40px, 5.6vw, 84px); --text-h3: clamp(24px, 2.2vw, 32px); --gap-section: clamp(72px, 8vw, 120px); --radius-field: 12px; --radius-panel: 20px; }
 .jd-home [data-tone='light'] { background: var(--room); color: var(--room-ink); --ink: var(--room-ink); --ink-2: #4c5c63; --rule: #c3d6de; }
 .jd-home [data-tone='dark'] { background: var(--bg); }
 .jd-display { font-family: var(--face-display); font-weight: 400; letter-spacing: var(--track-display); line-height: 0.92; margin: 0; }
@@ -368,7 +368,7 @@
 /* finale: the faint brand line, the action with the frame, then a traditional footer */
 .home-fin { padding: clamp(64px, 7vw, 110px) var(--grid-margin) 28px; overflow: hidden; }
 .home-fin-stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: clamp(32px, 4vw, 56px); padding: clamp(8px, 1.5vw, 24px) 0 clamp(24px, 3vw, 40px); }
-.home-fin-word { position: relative; order: 3; justify-self: stretch; width: 100%; margin-top: clamp(8px, 2vw, 24px); display: block; white-space: nowrap; font-family: var(--face-display); font-weight: 400; font-size: var(--fit, 180px); letter-spacing: -0.045em; line-height: 0.8; color: #15181b; pointer-events: none; user-select: none; }
+.home-fin-word { position: relative; order: 3; justify-self: stretch; width: 100%; margin-top: clamp(8px, 2vw, 24px); display: block; white-space: nowrap; font-family: var(--face-display); font-weight: 400; font-size: var(--fit, 180px); letter-spacing: -0.045em; line-height: 0.8; color: #626d76; pointer-events: none; user-select: none; }
 .home-fin-word span { color: inherit; }
 .home-fin-line { position: relative; font-family: var(--face-display); font-size: var(--text-h3); letter-spacing: -0.02em; line-height: 1.2; max-width: 30ch; text-align: center; color: var(--ink); }
 .home-fin-action { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--composition-gap); color: var(--ink); text-decoration: none; }
@@ -397,6 +397,8 @@
 .home-fin-col a:hover { color: var(--accent-2); }
 .home-fin-legal { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding-top: 20px; border-top: 1px solid var(--rule); font-size: 12px; color: var(--ink-2); }
 .home-fin-legal a { color: inherit; padding: 12px 0; }
+.home-fin-sub { display: flex; flex-direction: column; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--rule); }
+.home-fin-sub a { font-size: 14px; }
 /* the same foot on every other page (components/Footer.jsx), where it opens its own dark band */
 .site-footer { padding: 0 var(--grid-margin) 28px; }
 .site-footer .home-fin-foot { border-top: 0; padding-top: clamp(56px, 6vw, 88px); }

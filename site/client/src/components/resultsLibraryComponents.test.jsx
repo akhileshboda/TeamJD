@@ -1,11 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import ResultCard from './ResultCard'
+import { MemoryRouter } from 'react-router-dom'
 import ResultMedia from './ResultMedia'
 import ResultsViewer from './ResultsViewer'
 
 vi.mock('../hooks/useAssets', () => ({
   useAssets: () => (path) => path,
+}))
+
+vi.mock('../hooks/useContent', () => ({
+  useContent: () => ({ data: [{ id: 'online-coaching', slug: 'online-coaching' }] }),
 }))
 
 afterEach(() => cleanup())
@@ -18,20 +22,6 @@ const result = {
   category: 'training',
   kind: 'client',
 }
-
-describe('ResultCard', () => {
-  it('opens from a semantic button and exposes persistent metadata', () => {
-    const onOpen = vi.fn()
-    render(<ResultCard result={result} onOpen={onOpen} />)
-
-    const card = screen.getByRole('button', { name: /View Personal Training Reference/ })
-    expect(screen.getByText('Client result')).toBeInTheDocument()
-    expect(screen.getByText('Personal Training')).toBeInTheDocument()
-
-    fireEvent.click(card)
-    expect(onOpen).toHaveBeenCalledWith(result, card)
-  })
-})
 
 describe('ResultMedia', () => {
   it('keeps an uncurated subject complete inside a square ambient frame', () => {
@@ -156,83 +146,38 @@ describe('ResultsViewer', () => {
     expect(document.querySelector('.result-story-testimonial')).not.toBeInTheDocument()
   })
 
-  it('retains adaptive story geometry outside the homepage gallery', () => {
-    const originalMatchMedia = window.matchMedia
-    window.matchMedia = vi.fn().mockImplementation((query) => ({
-      matches: query === '(min-width: 1025px)',
-      media: query,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      addListener: () => {},
-      removeListener: () => {},
-    }))
+  it('shows the photo whole beside plain words, with no pill and no story toggle', () => {
+    render(
+      <ResultsViewer
+        result={result}
+        position={2}
+        total={5}
+        previousResult={{ ...result, id: 'reference-training-00' }}
+        nextResult={null}
+        onPrevious={vi.fn()}
+        onNext={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    )
 
-    try {
-      render(
-        <ResultsViewer
-          result={result}
-          position={1}
-          total={1}
-          previousResult={null}
-          nextResult={null}
-          onPrevious={vi.fn()}
-          onNext={vi.fn()}
-          onClose={vi.fn()}
-        />,
-      )
-
-      const presentation = document.querySelector('.results-viewer-presentation')
-      const sheet = presentation.querySelector('.result-preview-overlay')
-      const story = sheet.querySelector('.result-overlay-story-anchor')
-      const scroll = sheet.querySelector('.result-overlay-scroll')
-
-      Object.defineProperty(presentation, 'clientHeight', {
-        configurable: true,
-        value: 600,
-      })
-      Object.defineProperty(story, 'scrollHeight', {
-        configurable: true,
-        value: 480,
-      })
-      Object.defineProperty(scroll, 'clientHeight', {
-        configurable: true,
-        get: () => Number.parseFloat(sheet.style.height) || 330,
-      })
-      Object.defineProperty(scroll, 'scrollHeight', {
-        configurable: true,
-        value: 480,
-      })
-
-      fireEvent(window, new Event('resize'))
-
-      expect(presentation).toHaveAttribute('data-story-frame', 'adaptive')
-      expect(sheet).toHaveAttribute('data-scroll-mode', 'fit')
-      expect(sheet).toHaveStyle({ height: '480px' })
-      expect(sheet.querySelector('.result-overlay-header')).not.toBeInTheDocument()
-      expect(scroll).toContainElement(sheet.querySelector('.result-story-badge'))
-      expect(screen.getByRole('button', { name: 'Hide result story' })).toHaveTextContent(
-        'Hide Story',
-      )
-    } finally {
-      window.matchMedia = originalMatchMedia
-    }
+    const media = document.querySelector('.story-sheet-photo .result-media')
+    expect(media).toHaveClass('result-media--whole')
+    expect(media).toHaveAttribute('data-fit', 'contain')
+    expect(document.querySelector('.result-media-ambient')).not.toBeInTheDocument()
+    expect(document.querySelector('.result-story-badge')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /story/i })).not.toBeInTheDocument()
+    // without a router the service reads as plain words, in sentence case
+    expect(screen.getByText('Personal training')).toHaveClass('story-sheet-service')
+    expect(screen.getByText('2 of 5')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Previous result' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Next result' })).toBeDisabled()
   })
 
-  it('keeps wheel input trapped in the modal at an internal scroll boundary', () => {
-    const originalMatchMedia = window.matchMedia
-    window.matchMedia = vi.fn().mockImplementation((query) => ({
-      matches: query === '(min-width: 1025px)',
-      media: query,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      addListener: () => {},
-      removeListener: () => {},
-    }))
-
-    try {
-      render(
+  it('links the service to its own page', () => {
+    render(
+      <MemoryRouter>
         <ResultsViewer
-          result={result}
+          result={{ ...result, serviceId: 'online-coaching' }}
           position={1}
           total={1}
           previousResult={null}
@@ -240,46 +185,10 @@ describe('ResultsViewer', () => {
           onPrevious={vi.fn()}
           onNext={vi.fn()}
           onClose={vi.fn()}
-        />,
-      )
+        />
+      </MemoryRouter>,
+    )
 
-      const presentation = document.querySelector('.results-viewer-presentation')
-      const sheet = presentation.querySelector('.result-preview-overlay')
-      const story = sheet.querySelector('.result-overlay-story-anchor')
-      const scroll = sheet.querySelector('.result-overlay-scroll')
-
-      Object.defineProperty(presentation, 'clientHeight', {
-        configurable: true,
-        value: 600,
-      })
-      Object.defineProperty(story, 'scrollHeight', {
-        configurable: true,
-        value: 800,
-      })
-      Object.defineProperty(scroll, 'clientHeight', {
-        configurable: true,
-        value: 600,
-      })
-      Object.defineProperty(scroll, 'scrollHeight', {
-        configurable: true,
-        value: 800,
-      })
-
-      fireEvent(window, new Event('resize'))
-      scroll.scrollTop = 200
-
-      const boundaryWheel = new WheelEvent('wheel', {
-        bubbles: true,
-        cancelable: true,
-        deltaY: 80,
-      })
-      fireEvent(sheet, boundaryWheel)
-
-      expect(sheet).toHaveAttribute('data-scroll-mode', 'overflow')
-      expect(boundaryWheel.defaultPrevented).toBe(true)
-      expect(scroll.scrollTop).toBe(200)
-    } finally {
-      window.matchMedia = originalMatchMedia
-    }
+    expect(screen.getByRole('link', { name: 'Online coaching' })).toHaveAttribute('href', '/services/online-coaching')
   })
 })

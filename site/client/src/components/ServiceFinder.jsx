@@ -15,6 +15,7 @@ import {
   pruneFinderAnswers,
 } from '../utils/qualification'
 import { useFindYourFitSession } from '../context/FindYourFitSession'
+import '../styles/service-finder.css'
 
 const FOCUSABLE = [
   'a[href]',
@@ -24,6 +25,29 @@ const FOCUSABLE = [
 ].join(',')
 
 const SCROLL_EDGE_TOLERANCE = 4
+
+// What Tab can actually reach: a radio group is one stop (its checked radio, or its first).
+// Without this the trap took the group's last radio as the end and Tab escaped the dialog.
+function getTabbable(root) {
+  if (!root) return []
+  return Array.from(root.querySelectorAll(FOCUSABLE)).filter((element) => {
+    if (element.type !== 'radio' || !element.name) return true
+    const group = Array.from(root.querySelectorAll('input[type="radio"]')).filter(
+      (radio) => radio.name === element.name && !radio.disabled,
+    )
+    const checked = group.find((radio) => radio.checked)
+    return checked ? element === checked : element === group[0]
+  })
+}
+const EASE = [0.22, 1, 0.36, 1]
+
+// A few answer labels carry an aside after a dash ("Ready — I can commit to the process").
+// Shown as a title and a quieter line, so the row never prints a dash.
+function splitLabel(label) {
+  const [title, ...rest] = label.split(/\s+[—–-]\s+/)
+  const line = rest.join(' ')
+  return { title, line: line ? line.charAt(0).toUpperCase() + line.slice(1) : '' }
+}
 
 export default function ServiceFinder({ services = [], loading = false, error = null }) {
   const {
@@ -128,7 +152,7 @@ export default function ServiceFinder({ services = [], loading = false, error = 
       }
 
       if (event.key !== 'Tab') return
-      const focusable = Array.from(dialogRef.current?.querySelectorAll(FOCUSABLE) || [])
+      const focusable = getTabbable(dialogRef.current)
       if (focusable.length === 0) {
         event.preventDefault()
         dialogRef.current?.focus()
@@ -244,13 +268,20 @@ export default function ServiceFinder({ services = [], loading = false, error = 
     setStep(Object.keys(answers).length > 0 ? questions.length - 1 : 0)
   }
 
+  const isLocked = result.status === 'locked'
+  const promptId = `service-finder-prompt-${currentQuestion.id}`
+  const resultName =
+    result.status === 'consult'
+      ? 'Talk it through with Jake'
+      : recommendation?.name || (loading ? 'Loading your match…' : 'Your match is ready.')
+
   const dialogMotion = shouldReduceMotion
     ? {}
     : {
-        initial: { opacity: 0, y: 18, scale: 0.985 },
-        animate: { opacity: 1, y: 0, scale: 1 },
-        exit: { opacity: 0, y: 12, scale: 0.99 },
-        transition: { duration: 0.22, ease: 'easeOut' },
+        initial: { opacity: 0, y: 24 },
+        animate: { opacity: 1, y: 0 },
+        exit: { opacity: 0, y: 16 },
+        transition: { duration: 0.32, ease: EASE },
       }
 
   return (
@@ -267,11 +298,12 @@ export default function ServiceFinder({ services = [], loading = false, error = 
               initial={shouldReduceMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.18 }}
+              transition={{ duration: 0.2 }}
             >
               <motion.section
                 ref={dialogRef}
                 className="service-finder-modal"
+                data-tone={isLocked ? 'dark' : 'light'}
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="service-finder-modal-title"
@@ -279,46 +311,36 @@ export default function ServiceFinder({ services = [], loading = false, error = 
                 {...dialogMotion}
               >
                 <header className="service-finder-modal-context">
-                  <div>
-                    <span className="eyebrow">Find Your Fit</span>
-                    <h2 id="service-finder-modal-title">
-                      {result.status === 'recommended'
-                        ? 'Your best starting point.'
-                        : result.status === 'consult'
-                          ? 'A conversation is the right next step.'
-                          : 'Start with what you actually need.'}
-                    </h2>
-                  </div>
-                  {result.status === 'locked' && (
-                    <div
-                      className="service-finder-context-progress"
-                      aria-label={`Question ${step + 1} of ${questions.length}`}
-                    >
-                      <div className="service-finder-progress-meta">
-                        <span>Question {step + 1} of {questions.length}</span>
-                        <span>{Math.round(progress)}%</span>
-                      </div>
-                      <div className="service-finder-progress-track" aria-hidden="true">
-                        <span style={{ width: `${progress}%` }} />
-                      </div>
+                  <h2 id="service-finder-modal-title" className="service-finder-title">
+                    {result.status === 'recommended'
+                      ? 'Your best starting point.'
+                      : result.status === 'consult'
+                        ? 'A conversation is the right next step.'
+                        : 'Start with what you actually need.'}
+                  </h2>
+                  {isLocked && (
+                    <span className="service-finder-sr">
+                      Question {step + 1} of {questions.length}
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    className="service-finder-modal-close"
+                    aria-label="Close Find Your Fit"
+                    onClick={closeFinder}
+                    autoFocus
+                  >
+                    <JourneyIcon name="close" size={20} />
+                  </button>
+                  {isLocked && (
+                    <div className="service-finder-progress" aria-hidden="true">
+                      <span style={{ transform: `scaleX(${progress / 100})` }} />
                     </div>
                   )}
                 </header>
 
-                {/* A child of the dialog, not the header: on wide screens the header is only the
-                    left column, so anchoring the button there put it mid-dialog. */}
-                <button
-                  type="button"
-                  className="service-finder-modal-close"
-                  aria-label="Close Find Your Fit"
-                  onClick={closeFinder}
-                  autoFocus
-                >
-                  <JourneyIcon name="close" size={19} />
-                </button>
-
                 <div className="service-finder-modal-body">
-                  {result.status === 'locked' ? (
+                  {isLocked ? (
                     <form className="service-finder-step" onSubmit={submitStep}>
                       <div
                         className="service-finder-scroll-shell"
@@ -326,192 +348,202 @@ export default function ServiceFinder({ services = [], loading = false, error = 
                         data-scrolled-from-start={scrollState.scrolledFromStart}
                         data-more-below={scrollState.moreBelow}
                       >
-                      <div
-                        ref={scrollRegionRef}
-                        className="service-finder-scroll-region"
-                        role="region"
-                        aria-label={`Question ${step + 1} of ${questions.length}`}
-                        tabIndex={0}
-                      >
-                        <div ref={scrollContentRef} className="service-finder-scroll-content">
-                          <fieldset
-                            ref={questionRef}
-                            className="service-finder-question"
-                            tabIndex={-1}
-                          >
-                            <legend>{currentQuestion.prompt}</legend>
-                            <div className="service-finder-options">
-                              {currentQuestion.options.map((option) => {
-                                const inputId = `finder-${currentQuestion.id}-${option.value}`
-                                return (
-                                  <label
-                                    className="service-finder-option"
-                                    htmlFor={inputId}
-                                    key={option.value}
-                                  >
-                                    <input
-                                      id={inputId}
-                                      type="radio"
-                                      name={`finder-${currentQuestion.id}`}
-                                      value={option.value}
-                                      checked={answers[currentQuestion.id] === option.value}
-                                      onChange={() =>
-                                        chooseAnswer(currentQuestion.id, option.value)
-                                      }
-                                    />
-                                    <span
-                                      className="service-finder-option-mark"
-                                      aria-hidden="true"
-                                    />
-                                    <span>{option.label}</span>
-                                  </label>
-                                )
-                              })}
-                            </div>
-                          </fieldset>
-                        </div>
-                      </div>
-                      {scrollState.moreBelow && (
-                        <div className="service-finder-scroll-cue" aria-hidden="true">
-                          <span>More options below</span>
-                          <span className="service-finder-scroll-cue-arrow" />
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="service-finder-step-actions">
-                      {step > 0 && (
-                        <button
-                          type="button"
-                          className="btn btn-secondary"
-                          onClick={() => setStep((current) => current - 1)}
+                        <div
+                          ref={scrollRegionRef}
+                          className="service-finder-scroll-region"
+                          role="region"
+                          aria-label={`Question ${step + 1} of ${questions.length}`}
+                          tabIndex={0}
                         >
-                          <JourneyIcon name="arrowLeft" size={17} />
-                          Back
-                        </button>
-                      )}
-                      <button
-                        type="submit"
-                        className="btn btn-primary btn-lg"
-                        disabled={!answers[currentQuestion.id]}
-                      >
-                        {step === questions.length - 1 ? 'Show My Best Match' : 'Continue'}
-                        <JourneyIcon name="arrowRight" size={18} />
-                      </button>
-                      </div>
-                    </form>
-                  ) : (
-                    <div
-                      className="service-finder-result-shell service-finder-scroll-shell"
-                      data-overflowing={scrollState.overflowing}
-                      data-scrolled-from-start={scrollState.scrolledFromStart}
-                      data-more-below={scrollState.moreBelow}
-                    >
-                      <div
-                        ref={scrollRegionRef}
-                        className="service-finder-scroll-region service-finder-result-scroll-region"
-                        role="region"
-                        aria-label="Find Your Fit result"
-                        tabIndex={0}
-                      >
-                        <div ref={scrollContentRef} className="service-finder-scroll-content">
-                          <div
-                            ref={resultRef}
-                            className={`service-finder-result service-finder-result--${result.status}`}
-                            tabIndex={-1}
-                            aria-live="polite"
-                          >
-                            <span className="service-finder-result-label">
-                              {result.status === 'consult'
-                                ? 'Your next step'
-                                : 'Your recommended path'}
-                            </span>
-                            <h3>
-                              {result.status === 'consult'
-                                ? 'Talk it through with Jake'
-                                : recommendation?.name ||
-                                  (loading ? 'Loading your match…' : 'Your match is ready.')}
-                            </h3>
-                            <p>{result.reason}</p>
-                            {result.evidence?.length > 0 && (
-                              <ul
-                                className="service-finder-result-reasons"
-                                aria-label="Why this is your next step"
+                          <div ref={scrollContentRef} className="service-finder-scroll-content">
+                            <div
+                              key={currentQuestion.id}
+                              ref={questionRef}
+                              className="service-finder-question"
+                              role="radiogroup"
+                              aria-labelledby={promptId}
+                              tabIndex={-1}
+                            >
+                              <h3
+                                id={promptId}
+                                className="service-finder-prompt"
+                                data-long={currentQuestion.prompt.length > 60 || undefined}
                               >
-                                {result.evidence.map((reason) => (
-                                  <li key={reason}>
-                                    <JourneyIcon name="check" size={16} />
-                                    <span>{reason}</span>
-                                  </li>
-                                ))}
-                              </ul>
-                            )}
-                            {recommendation && (
-                              <p className="service-finder-result-detail">
-                                {recommendation.tagline}
-                              </p>
-                            )}
-                            <div className="service-finder-result-actions">
-                              {recommendation && (
-                                <Link
-                                  className="btn btn-primary btn-lg"
-                                  to={`/services/${recommendation.slug}`}
-                                >
-                                  Review {recommendation.name}
-                                  <JourneyIcon name="arrowRight" size={18} />
-                                </Link>
-                              )}
-                              {result.status === 'consult' && (
-                                <Link
-                                  className="btn btn-primary btn-lg"
-                                  to={{
-                                    pathname: '/contact',
-                                    search: '?service=unsure',
-                                    hash: '#contact-enquiry',
-                                  }}
-                                >
-                                  Ask Jake Directly
-                                  <JourneyIcon name="message" size={18} />
-                                </Link>
-                              )}
-                              {result.status === 'recommended' && !recommendation && !loading && (
-                                <Link className="btn btn-primary btn-lg" to="/services">
-                                  View All Services
-                                  <JourneyIcon name="arrowRight" size={18} />
-                                </Link>
-                              )}
-                              {result.status === 'recommended' && error && (
-                                <p className="service-finder-result-detail" role="status">
-                                  We could not load the service details. You can still compare every
-                                  coaching option on the Services page.
-                                </p>
-                              )}
-                              <button
-                                type="button"
-                                className="qualification-edit"
-                                onClick={editAnswers}
-                              >
-                                <JourneyIcon name="arrowLeft" size={17} />
-                                Change answers
-                              </button>
-                              <button
-                                type="button"
-                                className="qualification-edit"
-                                onClick={restart}
-                              >
-                                <JourneyIcon name="refresh" size={17} />
-                                Start again
-                              </button>
+                                {currentQuestion.prompt}
+                              </h3>
+                              <div className="service-finder-options">
+                                {currentQuestion.options.map((option, index) => {
+                                  const inputId = `finder-${currentQuestion.id}-${option.value}`
+                                  const { title, line } = splitLabel(option.label)
+                                  return (
+                                    <label
+                                      className="service-finder-option"
+                                      htmlFor={inputId}
+                                      key={option.value}
+                                      style={{ '--i': index }}
+                                    >
+                                      <input
+                                        id={inputId}
+                                        type="radio"
+                                        name={`finder-${currentQuestion.id}`}
+                                        value={option.value}
+                                        checked={answers[currentQuestion.id] === option.value}
+                                        onChange={() =>
+                                          chooseAnswer(currentQuestion.id, option.value)
+                                        }
+                                      />
+                                      <span className="service-finder-option-bar" aria-hidden="true" />
+                                      <span className="service-finder-option-text">
+                                        <span className="service-finder-option-title">{title}</span>
+                                        {line && (
+                                          <>
+                                            <span className="service-finder-sr">. </span>
+                                            <span className="service-finder-option-line">{line}</span>
+                                          </>
+                                        )}
+                                      </span>
+                                      <span className="service-finder-option-tick" aria-hidden="true" />
+                                    </label>
+                                  )
+                                })}
+                              </div>
                             </div>
                           </div>
                         </div>
+                        {scrollState.moreBelow && (
+                          <div className="service-finder-scroll-cue" aria-hidden="true">
+                            <span>More options below</span>
+                          </div>
+                        )}
                       </div>
-                      {scrollState.moreBelow && (
-                        <div className="service-finder-scroll-cue" aria-hidden="true">
-                          <span>More below</span>
-                          <span className="service-finder-scroll-cue-arrow" />
+
+                      <div className="service-finder-step-actions">
+                        {step > 0 && (
+                          <button
+                            type="button"
+                            className="service-finder-back"
+                            onClick={() => setStep((current) => current - 1)}
+                          >
+                            <span className="service-finder-back-arrow" aria-hidden="true" />
+                            Back
+                          </button>
+                        )}
+                        <button
+                          type="submit"
+                          className="service-finder-next"
+                          disabled={!answers[currentQuestion.id]}
+                        >
+                          {step === questions.length - 1 ? 'Show my fit' : 'Continue'}
+                          <span className="service-finder-arrow" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <div className="service-finder-step service-finder-step--result">
+                      <div
+                        className="service-finder-scroll-shell"
+                        data-overflowing={scrollState.overflowing}
+                        data-scrolled-from-start={scrollState.scrolledFromStart}
+                        data-more-below={scrollState.moreBelow}
+                      >
+                        <div
+                          ref={scrollRegionRef}
+                          className="service-finder-scroll-region"
+                          role="region"
+                          aria-label="Find Your Fit result"
+                          tabIndex={0}
+                        >
+                          <div ref={scrollContentRef} className="service-finder-scroll-content">
+                            <div
+                              ref={resultRef}
+                              className={`service-finder-result service-finder-result--${result.status}`}
+                              tabIndex={-1}
+                              aria-live="polite"
+                            >
+                              <div className="service-finder-result-name">
+                                <span className="service-finder-marks" aria-hidden="true">
+                                  <i />
+                                  <i />
+                                  <i />
+                                  <i />
+                                </span>
+                                <h3 className="service-finder-result-title">{resultName}</h3>
+                                {recommendation?.tagline && (
+                                  <p className="service-finder-result-tagline">
+                                    {recommendation.tagline}
+                                  </p>
+                                )}
+                              </div>
+                              <div className="service-finder-result-why">
+                                {result.reason && (
+                                  <p className="service-finder-result-reason">{result.reason}</p>
+                                )}
+                                {result.evidence?.length > 0 && (
+                                  <ul
+                                    className="service-finder-result-reasons"
+                                    aria-label="Why this is your next step"
+                                  >
+                                    {result.evidence.map((reason) => (
+                                      <li key={reason}>{reason}</li>
+                                    ))}
+                                  </ul>
+                                )}
+                                {result.status === 'recommended' && error && (
+                                  <p className="service-finder-result-note" role="status">
+                                    We could not load the service details. You can still compare
+                                    every coaching option on the Services page.
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          </div>
                         </div>
-                      )}
+                        {scrollState.moreBelow && (
+                          <div className="service-finder-scroll-cue" aria-hidden="true">
+                            <span>More below</span>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="service-finder-step-actions service-finder-result-actions">
+                        <div className="service-finder-result-edits">
+                          <button type="button" className="service-finder-back" onClick={editAnswers}>
+                            <span className="service-finder-back-arrow" aria-hidden="true" />
+                            Change answers
+                          </button>
+                          <button type="button" className="service-finder-back" onClick={restart}>
+                            Start again
+                          </button>
+                        </div>
+                        {recommendation && (
+                          <Link
+                            className="service-finder-next"
+                            to={`/services/${recommendation.slug}`}
+                          >
+                            Review {recommendation.name}
+                            <span className="service-finder-arrow" aria-hidden="true" />
+                          </Link>
+                        )}
+                        {result.status === 'consult' && (
+                          <Link
+                            className="service-finder-next"
+                            to={{
+                              pathname: '/contact',
+                              search: '?service=unsure',
+                              hash: '#contact-enquiry',
+                            }}
+                          >
+                            Ask Jake directly
+                            <span className="service-finder-arrow" aria-hidden="true" />
+                          </Link>
+                        )}
+                        {result.status === 'recommended' && !recommendation && !loading && (
+                          <Link className="service-finder-next" to="/services">
+                            See all services
+                            <span className="service-finder-arrow" aria-hidden="true" />
+                          </Link>
+                        )}
+                      </div>
                     </div>
                   )}
                 </div>

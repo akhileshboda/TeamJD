@@ -1,23 +1,24 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Reorder, useDragControls } from 'motion/react'
-import { Link, useNavigate, useResolvedPath, useSearchParams } from 'react-router-dom'
-import JourneyIcon from '../../components/JourneyIcon'
-import { bulkAction, createItem, listItems, reorderItems } from '../api'
+import { Link, useLocation, useNavigate, useResolvedPath, useSearchParams } from 'react-router-dom'
+import JourneyIcon from '../components/AdminIcon'
+import { bulkAction, createItem, getOverview, listItems, reorderItems } from '../api'
 import { rememberListPosition, takeListScroll } from '../listReturn'
-import { Chip, ConfirmDialog, hasUnpublishedChanges, isLive, LiveSwitch, STATUS_HELP, timeAgo } from './ui'
+import { Chip, ConfirmDialog, hasUnpublishedChanges, isLive, LiveSwitch } from './ui'
+import ListToolbar from './ListToolbar'
 import { useToast } from './Toasts'
 
 const STATUS_FILTERS = [
   { value: 'live', label: 'Live', match: isLive, needsSwitch: true },
-  { value: 'offline', label: 'Offline', match: (status) => !isLive(status), needsSwitch: true },
+  { value: 'offline', label: 'Off the site', match: (status) => !isLive(status), needsSwitch: true },
   { value: 'changes', label: 'Unpublished changes', match: hasUnpublishedChanges },
 ]
 
-const counted = (count, noun) => `${count} ${count === 1 ? noun : `${noun}s`}`
+export const counted = (count, noun) => `${count} ${count === 1 ? noun : `${noun}s`}`
 
 // Each bulk action applies only to the chosen rows it makes sense for (Go
 // live to offline ones, and so on), and is offered only when there are some.
-const BULK_ACTIONS = [
+export const BULK_ACTIONS = [
   { key: 'goLive', label: 'Go live', server: 'publish', needsSwitch: true, applies: (row) => !isLive(row.status),
     done: (count, noun) => `${counted(count, noun)} ${count === 1 ? 'is' : 'are'} live now.` },
   { key: 'publishChanges', label: 'Publish changes', server: 'publish', applies: (row) => hasUnpublishedChanges(row.status),
@@ -30,7 +31,7 @@ const BULK_ACTIONS = [
 
 const failureReason = (failure) => (failure.fields ? Object.values(failure.fields).join(' ') : failure.error)
 
-function bulkMessage(action, outcome, rows, noun) {
+export function bulkMessage(action, outcome, rows, noun) {
   const title = (id) => rows.find((row) => row.id === id)?.title || 'An item'
   const parts = []
   if (outcome.done.length) parts.push(action.done(outcome.done.length, noun))
@@ -55,63 +56,15 @@ function switchMessage(row, on, outcome, base) {
   }
 }
 
-const capitalise = (word) => word.charAt(0).toUpperCase() + word.slice(1)
-
-// Column labels for the rows below. Each cell reuses its row cell's class, so
-// widths and the columns hidden on small screens always match.
-function HeaderRow({ noun, columns, showThumb, canHide, reordering, allSelected, onToggleAll }) {
-  return (
-    <div className="jd-row jd-row--head" role="row">
-      {reordering ? (
-        <span className="jd-row-grip" role="columnheader"><span className="visually-hidden">Drag</span></span>
-      ) : (
-        <span role="columnheader" className="jd-row-select">
-          <label className="jd-row-check-hit">
-            <input type="checkbox" className="jd-row-check" checked={allSelected} onChange={(event) => onToggleAll(event.target.checked)}
-              aria-label="Select all" />
-          </label>
-        </span>
-      )}
-      {showThumb && <span className="jd-row-thumb" role="columnheader"><span className="visually-hidden">Photo</span></span>}
-      <span className="jd-row-main" role="columnheader">{capitalise(noun)}</span>
-      {columns.map((column) => <span key={column.key} className={`jd-row-cell${column.numeric ? ' jd-row-cell--number' : ''}`} role="columnheader">{column.label}</span>)}
-      {canHide && <span className="jd-row-switch" role="columnheader">Live</span>}
-      <span className="jd-row-status" role="columnheader">Changes</span>
-      {reordering
-        ? <span className="jd-row-move" role="columnheader">Move</span>
-        : <span className="jd-row-updated" role="columnheader">Updated</span>}
-    </div>
-  )
-}
-
-function StatusHelp({ canHide }) {
-  return (
-    <details className="jd-status-help">
-      <summary>What Live, Offline and Unpublished changes mean</summary>
-      <dl>
-        {STATUS_HELP.filter((entry) => canHide || entry.chip !== 'offline').map((entry) => (
-          <div key={entry.chip}>
-            <dt><Chip kind={entry.chip} /></dt>
-            <dd>{entry.text}</dd>
-          </div>
-        ))}
-      </dl>
-      <p>Edits save automatically as you type. Nobody sees them until they are published.</p>
-    </details>
-  )
-}
-
-// `live` is the Live switch's state and handler, or null where items cannot be
-// taken offline (services).
-function Row({ row, columns, selected, onSelect, live, reordering, onMove, onGrab, onOpen, index, total }) {
+function Row({ row, selecting, selected, onSelect, live, reordering, onMove, onGrab, onOpen, index, total, renderCard }) {
   return (
     <>
       {reordering ? (
         // Dragging starts only from the grip, so the rest of the row still scrolls
         // the page on a phone. The arrow buttons are the keyboard alternative.
-        <span className="jd-row-grip" role="cell" onPointerDown={onGrab}><JourneyIcon name="grip" size={18} /></span>
-      ) : (
-        <span className="jd-row-select" role="cell">
+        <span className="jd-row-grip" onPointerDown={onGrab}><JourneyIcon name="grip" size={18} /></span>
+      ) : selecting && (
+        <span className="jd-row-select">
           <label className="jd-row-check-hit">
             <input
               type="checkbox"
@@ -123,34 +76,24 @@ function Row({ row, columns, selected, onSelect, live, reordering, onMove, onGra
           </label>
         </span>
       )}
-      {'thumbnail' in row && (
-        <span className="jd-row-thumb" role="cell">
-          {row.thumbnail ? <img src={row.thumbnail} alt="" loading="lazy" width="48" height="48" /> : <JourneyIcon name="image" size={18} />}
+      {renderCard && !reordering ? renderCard(row, onOpen) : (
+        <span className="jd-row-main">
+          {reordering ? (
+            <span className="jd-row-title">{row.title}</span>
+          ) : (
+            <Link className="jd-row-title jd-row-link" to={row.id} onClick={onOpen}>{row.title}</Link>
+          )}
+          {row.subtitle && <span className="jd-row-subtitle">{row.subtitle}</span>}
         </span>
       )}
-      <span className="jd-row-main" role="cell">
-        {reordering ? (
-          <span className="jd-row-title">{row.title}</span>
-        ) : (
-          <Link className="jd-row-title jd-row-link" to={row.id} onClick={onOpen}>{row.title}</Link>
-        )}
-        {row.subtitle && <span className="jd-row-subtitle">{row.subtitle}</span>}
-      </span>
-      {columns.map((column) => (
-        <span key={column.key} className={`jd-row-cell${column.numeric ? ' jd-row-cell--number' : ''}`} role="cell">{column.render(row)}</span>
-      ))}
       {live && (
-        <span className="jd-row-switch" role="cell">
+        <span className="jd-row-switch">
           <LiveSwitch on={isLive(row.status)} busy={live.busy} label={`Live: ${row.title}`} hideLabel onChange={live.onChange} />
         </span>
       )}
-      <span className="jd-row-status" role="cell">
-        {hasUnpublishedChanges(row.status)
-          ? <Chip kind="changes" />
-          : <span className="jd-row-none"><span aria-hidden="true">—</span><span className="visually-hidden">None</span></span>}
-      </span>
-      {reordering ? (
-        <span className="jd-row-move" role="cell">
+      {hasUnpublishedChanges(row.status) && <Chip kind="changes" />}
+      {reordering && (
+        <span className="jd-row-move">
           <button type="button" className="jd-admin-icon-button" data-move-row={row.id} data-dir="-1" disabled={index === 0} onClick={() => onMove(index, -1)} aria-label={`Move ${row.title} up`}>
             <JourneyIcon name="chevronDown" size={18} className="jd-flip" />
           </button>
@@ -158,8 +101,6 @@ function Row({ row, columns, selected, onSelect, live, reordering, onMove, onGra
             <JourneyIcon name="chevronDown" size={18} />
           </button>
         </span>
-      ) : (
-        <span className="jd-row-updated" role="cell">{timeAgo(row.updatedAt)}</span>
       )}
     </>
   )
@@ -168,7 +109,7 @@ function Row({ row, columns, selected, onSelect, live, reordering, onMove, onGra
 function ReorderRow({ row, ...rest }) {
   const controls = useDragControls()
   return (
-    <Reorder.Item value={row} className="jd-row" role="row" dragListener={false} dragControls={controls}>
+    <Reorder.Item value={row} className="jd-simple-row" dragListener={false} dragControls={controls}>
       <Row row={row} reordering onGrab={(event) => controls.start(event)} {...rest} />
     </Reorder.Item>
   )
@@ -180,10 +121,9 @@ function ReorderRow({ row, ...rest }) {
 export default function CollectionList({
   collection,
   title,
-  description,
   noun,
   newDraft,
-  columns = [],
+  renderCard,
   filters = [],
   emptyText,
   reorderHint,
@@ -196,6 +136,8 @@ export default function CollectionList({
   const base = useResolvedPath('.').pathname.replace(/\/$/, '')
   const notify = useCallback((message) => toast({ ...message, scope: `list:${collection}` }), [toast, collection])
   const [params, setParams] = useSearchParams()
+  const [overview, setOverview] = useState(null)
+  const [selecting, setSelecting] = useState(false)
   const [rows, setRows] = useState(null)
   const [error, setError] = useState('')
   const [selected, setSelected] = useState(() => new Set())
@@ -218,12 +160,13 @@ export default function CollectionList({
   }, [rows, collection])
   const rememberPosition = () => rememberListPosition(collection)
 
-  const load = useCallback(() => listItems(collection)
-    .then((items) => {
+  const load = useCallback(() => Promise.all([listItems(collection), renderCard ? getOverview().catch(() => null) : null])
+    .then(([items, data]) => {
+      setOverview(data)
       setRows(items)
       setError('')
     })
-    .catch((failure) => setError(failure.message)), [collection])
+    .catch((failure) => setError(failure.message)), [collection, renderCard])
 
   const sendOrder = useCallback(() => {
     clearTimeout(orderTimer.current)
@@ -241,8 +184,9 @@ export default function CollectionList({
     }
   }, [load, sendOrder])
 
-  const query = params.get('q') || ''
-  const statusFilters = STATUS_FILTERS.filter((option) => canHide || !option.needsSwitch)
+  const query = renderCard ? '' : params.get('q') || ''
+  const statusFilters = STATUS_FILTERS.filter((option) => (canHide || !option.needsSwitch)
+    && (option.value !== 'changes' || rows?.some((row) => option.match(row.status))))
   const statusFilter = statusFilters.find((option) => option.value === params.get('status'))
   const setParam = (key, value) => {
     const next = new URLSearchParams(params)
@@ -270,7 +214,6 @@ export default function CollectionList({
   // Bulk actions only touch rows the filters show, never ones selected earlier
   // and filtered out of sight since.
   const chosen = visible.filter((row) => selected.has(row.id))
-  const allVisibleSelected = visible.length > 0 && chosen.length === visible.length
   const toggleAll = (checked) => setSelected(checked ? new Set(visible.map((row) => row.id)) : new Set())
 
   const bulkActions = BULK_ACTIONS
@@ -351,22 +294,46 @@ export default function CollectionList({
     }
   }
 
-  const header = { noun, columns, canHide, showThumb: Boolean(rows?.some((row) => 'thumbnail' in row)) }
+  // "Add a result" elsewhere in the dashboard opens here with { create: true } in the
+  // link's state: start the new item straight away. The state is cleared first, so a
+  // reload or Back never creates a second one.
+  const location = useLocation()
+  const wantsCreate = Boolean(location.state?.create && newDraft)
+  useEffect(() => {
+    if (!wantsCreate) return
+    navigate(`${location.pathname}${location.search}`, { replace: true, state: null })
+    createNew()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wantsCreate])
+
+  const toggleSelecting = (active) => {
+    setSelecting(active)
+    if (!active) setSelected(new Set())
+  }
+  const select = rows?.length ? {
+    active: selecting,
+    count: chosen.length,
+    noun,
+    total: visible.length,
+    onToggle: toggleSelecting,
+    onSelectAll: () => toggleAll(true),
+    actions: busy ? [] : bulkActions.map((action) => ({
+      key: action.key,
+      label: action.label + (action.rows.length < chosen.length ? ` (${action.rows.length})` : ''),
+      danger: action.key === 'delete',
+      onClick: () => action.confirm ? setConfirmBulk(action) : runBulk(action),
+    })),
+  } : null
+  const card = renderCard && ((row, onOpen) => renderCard(row, onOpen, overview))
   const filtersActive = Boolean(query || params.get('status') || filters.some((filter) => params.get(filter.key)))
 
   return (
-    <div className="jd-list-page">
+    <div className="jd-list-page jd-collection-list">
       <div className="jd-list-head">
         <div>
           <h1 className="jd-page-title">{title}</h1>
-          {description && <p className="jd-page-lede">{description}</p>}
         </div>
         <div className="jd-list-head-actions">
-          {reorderable && rows && rows.length > 1 && (
-            <button type="button" className="jd-admin-button" aria-pressed={reordering} onClick={() => { setReordering(!reordering); setSelected(new Set()) }}>
-              {reordering ? 'Done reordering' : 'Reorder'}
-            </button>
-          )}
           {newDraft && (
             <button type="button" className="jd-admin-button jd-admin-button--primary" onClick={createNew} disabled={busy}>
               <JourneyIcon name="plus" size={16} />
@@ -383,51 +350,30 @@ export default function CollectionList({
         </div>
       )}
 
-      {reordering ? (
-        <p className="jd-list-hint">{reorderHint || 'Drag to reorder, or use the arrows.'} The new order goes live straight away.</p>
-      ) : (
-        <div className="jd-list-tools">
-          <label className="jd-search">
-            <JourneyIcon name="search" size={16} />
-            <span className="visually-hidden">Search {title.toLowerCase()}</span>
-            <input className="jd-input" type="search" value={query} placeholder="Search…" spellCheck={false}
-              onChange={(event) => setParam('q', event.target.value)} />
-          </label>
-          <label>
-            <span className="visually-hidden">Status</span>
-            <select className="jd-input jd-select" value={statusFilter?.value || ''} onChange={(event) => setParam('status', event.target.value)}>
-              <option value="">Any status</option>
-              {statusFilters.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-            </select>
-          </label>
-          {filters.map((filter) => (
-            <label key={filter.key}>
-              <span className="visually-hidden">{filter.label}</span>
-              <select className="jd-input jd-select" value={params.get(filter.key) || ''} onChange={(event) => setParam(filter.key, event.target.value)}>
-                <option value="">{filter.anyLabel}</option>
-                {filter.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-              </select>
-            </label>
-          ))}
-        </div>
+      {rows?.length > 0 && (
+        <ListToolbar
+          statuses={reordering ? [] : [
+            { id: '', label: 'All', count: rows.length },
+            ...statusFilters.map(({ value, label, match }) => ({ id: value, label, count: rows.filter((row) => match(row.status)).length })),
+          ]}
+          status={statusFilter?.value || ''}
+          onStatus={(value) => setParam('status', value)}
+          search={!reordering && !renderCard ? { value: query, placeholder: `Search ${title.toLowerCase()}`, onChange: (value) => setParam('q', value) } : null}
+          filters={reordering ? [] : filters}
+          values={Object.fromEntries(params)}
+          onFilter={setParam}
+          onClearAll={() => setParams({}, { replace: true })}
+          shown={visible.length}
+          total={rows.length}
+          select={reordering ? null : select}
+          extra={reorderable && rows.length > 1 && (
+            <button type="button" className="jd-tb-btn" aria-pressed={reordering} onClick={() => { setReordering(!reordering); toggleSelecting(false) }}>
+              {reordering ? 'Done reordering' : 'Reorder'}
+            </button>
+          )}
+        />
       )}
-      {rows && rows.length > 0 && <StatusHelp canHide={canHide} />}
-
-      {!reordering && chosen.length > 0 && (
-        <div className="jd-bulk-bar" role="region" aria-label="Selected items">
-          <p><strong>{chosen.length}</strong> selected</p>
-          <div className="jd-bulk-actions">
-            {bulkActions.map((action) => (
-              <button key={action.key} type="button" disabled={busy}
-                className={`jd-admin-button jd-admin-button--sm${action.key === 'delete' ? ' jd-admin-button--danger' : ''}`}
-                onClick={() => (action.confirm ? setConfirmBulk(action) : runBulk(action))}>
-                {action.label}{action.rows.length < chosen.length ? ` (${action.rows.length})` : ''}
-              </button>
-            ))}
-            <button type="button" className="jd-admin-button jd-admin-button--sm jd-admin-button--quiet" onClick={() => setSelected(new Set())}>Clear</button>
-          </div>
-        </div>
-      )}
+      {reordering && <p className="jd-list-hint">{reorderHint || 'Drag to reorder, or use the arrows.'} The new order goes live straight away.</p>}
 
       {!rows && !error && <div className="jd-skeleton jd-skeleton--list" role="status" aria-label="Loading" />}
 
@@ -438,39 +384,29 @@ export default function CollectionList({
       )}
 
       {rows && rows.length > 0 && !reordering && (
-        <>
-          <p className="jd-list-meta">
-            {visible.length === rows.length ? `${rows.length} ${rows.length === 1 ? noun : `${noun}s`}` : `${visible.length} of ${rows.length}`}
-          </p>
-          {visible.length === 0 ? (
-            <div className="jd-empty jd-empty--inline">
-              <p>Nothing matches these filters.</p>
-              {filtersActive && <button type="button" className="jd-link-button" onClick={() => setParams({}, { replace: true })}>Clear filters</button>}
-            </div>
-          ) : (
-            <div className="jd-table" role="table" aria-label={title}>
-              <HeaderRow {...header} allSelected={allVisibleSelected} onToggleAll={toggleAll} />
-              <ul className="jd-rows" role="rowgroup">
-                {visible.map((row) => (
-                  <li key={row.id} role="row" className={`jd-row${selected.has(row.id) ? ' is-selected' : ''}`}>
-                    <Row row={row} columns={columns} selected={selected.has(row.id)} onSelect={selectRow} live={liveSwitch(row)} onOpen={rememberPosition} />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </>
+        visible.length === 0 ? (
+          <div className="jd-empty jd-empty--inline">
+            <p>Nothing matches these filters.</p>
+            {filtersActive && <button type="button" className="jd-link-button" onClick={() => setParams({}, { replace: true })}>Clear filters</button>}
+          </div>
+        ) : (
+          <ul className={card ? 'jd-service-cards' : 'jd-simple-list'} aria-label={title}>
+            {visible.map((row) => (
+              <li key={row.id} className={`jd-simple-row${selected.has(row.id) ? ' is-selected' : ''}${card ? ' jd-service-card-row' : ''}`}>
+                <Row row={row} selecting={selecting} selected={selected.has(row.id)} onSelect={selectRow}
+                  live={liveSwitch(row)} onOpen={rememberPosition} renderCard={card} />
+              </li>
+            ))}
+          </ul>
+        )
       )}
 
       {rows && reordering && (
-        <div className="jd-table" role="table" aria-label={`${title}, in site order`}>
-          <HeaderRow {...header} reordering />
-          <Reorder.Group axis="y" values={rows} onReorder={reorder} className="jd-rows jd-rows--reorder" role="rowgroup">
-            {rows.map((row, index) => (
-              <ReorderRow key={row.id} row={row} columns={columns} live={liveSwitch(row)} onMove={move} index={index} total={rows.length} />
-            ))}
-          </Reorder.Group>
-        </div>
+        <Reorder.Group axis="y" values={rows} onReorder={reorder} className="jd-simple-list jd-rows--reorder" aria-label={`${title}, in site order`}>
+          {rows.map((row, index) => (
+            <ReorderRow key={row.id} row={row} live={liveSwitch(row)} onMove={move} index={index} total={rows.length} />
+          ))}
+        </Reorder.Group>
       )}
 
       {confirmBulk && (

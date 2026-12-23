@@ -55,7 +55,6 @@ export default function SiteFoot() {
             onError={restoreLocalLogo}
           />
         </Link>
-        <p>Coaching in person at Form First, Thebarton, and online.</p>
         <div className="home-fin-social">
           {contact.instagramUrl ? (
             <a href={contact.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Team JD on Instagram"><InstagramIcon /></a>
@@ -80,11 +79,16 @@ export default function SiteFoot() {
         <p>Start here</p>
         <FindYourFitLink>Find Your Fit</FindYourFitLink>
         <Link to="/contact">Send a message</Link>
+        {/* the site's small print, as its own group under the column rather than in the copyright line */}
+        <div className="home-fin-sub">
+          <Link to="/privacy">Privacy</Link>
+          <Link to="/admin">Admin</Link>
+        </div>
       </div>
     </div>
 
     <div className="home-fin-legal">
-      <span>&copy; {year} Jake Dedert, Team JD, Adelaide &middot; <Link to="/privacy">Privacy</Link> &middot; <Link to="/admin">Admin</Link></span>
+      <span>&copy; {year} Jake Dedert, Team JD, Adelaide</span>
     </div>
     </>
   )

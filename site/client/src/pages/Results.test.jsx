@@ -14,9 +14,9 @@ const RESULTS = [
   { id: 'sam', src: '/sam.webp', caption: 'Sam, posing gold', name: 'Sam won posing gold', category: 'posing', location: 'Posing' },
 ]
 const SERVICES = [
-  { id: 'online-coaching', name: 'Online Coaching' },
-  { id: 'competition-prep', name: 'Competition Preparation' },
-  { id: 'posing-only', name: 'Posing' },
+  { id: 'online-coaching', slug: 'online-coaching', name: 'Online Coaching' },
+  { id: 'competition-prep', slug: 'competition-preparation', name: 'Competition Preparation' },
+  { id: 'posing-only', slug: 'posing-only', name: 'Posing' },
   { id: 'personal-training', name: 'Personal Training' },
 ]
 
@@ -50,6 +50,7 @@ function renderResults(path = '/results') {
     <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="/results" element={<Results />} />
+        <Route path="/services/:slug" element={<p>Service destination</p>} />
       </Routes>
     </MemoryRouter>,
   )
@@ -61,12 +62,10 @@ const everyday = () => screen.getByRole('region', { name: 'The everyday.' })
 const stage = () => document.querySelector('.res-ch--stage')
 
 describe('Results page', () => {
-  it('counts the library from the CMS in the opening', () => {
+  it('opens on one line and a cue down to the library', () => {
     renderResults()
-    const counts = document.querySelector('.res-open-counts')
-    expect([...counts.querySelectorAll('dd')].map((dd) => dd.textContent)).toEqual(['5', '3', '2'])
-    expect(within(counts).getByText('everyday changes')).toBeInTheDocument()
-    expect(within(counts).getByText('on stage')).toBeInTheDocument()
+    expect(document.querySelector('.res-open-counts')).toBeNull()
+    expect(screen.getByRole('link', { name: 'See them all' })).toHaveAttribute('href', '#everyday')
   })
 
   it('puts everyday and transformation results first and competitors on the stage', () => {
@@ -76,27 +75,11 @@ describe('Results page', () => {
     expect(screen.getByRole('heading', { name: 'Some of them end up on stage.' })).toBeInTheDocument()
   })
 
-  it('offers one filter per service that has results, in the services order', () => {
-    renderResults()
-    const pills = within(screen.getByRole('group', { name: 'Show results by service' })).getAllByRole('button')
-    expect(pills.map((pill) => pill.textContent)).toEqual(['Every service 5', 'Online coaching 2', 'Competition preparation 2', 'Posing 1'])
-    expect(pills[0]).toHaveAttribute('aria-pressed', 'true')
-  })
-
-  it('narrows both chapters by service and hides a chapter the filter empties', () => {
-    renderResults()
-    fireEvent.click(screen.getByRole('button', { name: 'Competition preparation 2' }))
-    expect(tileNames(everyday())).toEqual(['shari'])
-    expect(tileNames(stage())).toEqual(['maxine'])
-
-    fireEvent.click(screen.getByRole('button', { name: 'Online coaching 2' }))
-    expect(tileNames(everyday())).toEqual(['krissy', 'kg'])
-    expect(stage()).toBeNull()
-    expect(document.querySelector('.res-stage-act')).toHaveAttribute('hidden')
-
-    fireEvent.click(screen.getByRole('button', { name: 'Posing 1' }))
-    expect(screen.queryByRole('region', { name: 'The everyday.' })).not.toBeInTheDocument()
-    expect(tileNames(stage())).toEqual(['sam'])
+  it('shows the whole library with no service filter, even from an old filtered link', () => {
+    renderResults('/results?service=competition-prep')
+    expect(screen.queryByRole('group', { name: 'Show results by service' })).not.toBeInTheDocument()
+    expect(tileNames(everyday())).toEqual(['krissy', 'kg', 'shari'])
+    expect(tileNames(stage())).toEqual(['maxine', 'sam'])
   })
 
   it('opens a result story from a tile and returns focus to that tile on close', async () => {
@@ -121,7 +104,7 @@ describe('Results page', () => {
 
   it('keeps old library links working', () => {
     renderResults('/results?category=posing&page=3')
-    expect(screen.getByRole('button', { name: 'Posing 1' })).toHaveAttribute('aria-pressed', 'true')
+    expect(tileNames(stage())).toEqual(['maxine', 'sam'])
     cleanup()
 
     renderResults('/results?q=krissy')
@@ -129,6 +112,25 @@ describe('Results page', () => {
     expect(tileNames(everyday())).toEqual(['krissy'])
     fireEvent.click(screen.getByRole('button', { name: 'Show every result' }))
     expect(tileNames(everyday())).toEqual(['krissy', 'kg', 'shari'])
+  })
+
+  it.each([
+    ['maxine', 'Competition prep', '/services/competition-preparation'],
+    ['krissy', 'Online coaching', '/services/online-coaching'],
+    ['sam', 'Posing', '/services/posing-only'],
+  ])('navigates from %s to its canonical service page', (id, name, path) => {
+    renderResults(`/results?view=${id}`)
+    const link = within(screen.getByRole('dialog')).getByRole('link', { name })
+    expect(link).toHaveAttribute('href', path)
+    fireEvent.click(link)
+    expect(screen.getByText('Service destination')).toBeInTheDocument()
+  })
+
+  it('keeps the service label without a link when its service is unavailable', () => {
+    content.services = SERVICES.filter((service) => service.id !== 'competition-prep')
+    renderResults('/results?view=maxine')
+    expect(within(screen.getByRole('dialog')).getByText('Competition prep')).toBeInTheDocument()
+    expect(within(screen.getByRole('dialog')).queryByRole('link', { name: 'Competition prep' })).not.toBeInTheDocument()
   })
 
   it('opens a result straight from a ?view= link', () => {

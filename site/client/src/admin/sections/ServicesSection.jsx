@@ -1,9 +1,43 @@
 import { Link, Route, Routes, useParams } from 'react-router-dom'
+import Icon from '../components/AdminIcon'
 import CollectionList from '../components/CollectionList'
 import { ChoiceField, FormSection, ListField, RequiredNote, RowsField, TextField } from '../components/fields'
 import RecordEditor from '../components/RecordEditor'
 
-const COLUMNS = [{ key: 'price', label: 'Price', numeric: true, render: (row) => row.price }]
+function renderService(row, onOpen, overview) {
+  const service = overview?.services?.find(({ id }) => id === row.id)
+  const photos = (overview?.results || [])
+    .filter((result) => result.image && (result.serviceId ? result.serviceId === row.id : result.service === row.title))
+    .slice(0, 4)
+  return (
+    <article className="jd-offer">
+      <div className="jd-offer-top">
+        <h2><Link to={row.id} onClick={onOpen}>{row.title}</Link></h2>
+        <span className="jd-offer-price">{row.price || 'No price listed'}</span>
+      </div>
+      {row.subtitle && <p className="jd-offer-summary">{row.subtitle}</p>}
+      {service && (
+        <div className="jd-offer-proof">
+          {photos.length > 0 && (
+            <div className="jd-offer-photos">
+              {photos.map((result) => <img key={result.id} src={result.image} alt="" loading="lazy" />)}
+            </div>
+          )}
+          <div>
+            <strong>{service.live ? `${service.live} live ${service.live === 1 ? 'result' : 'results'}` : 'No client results yet'}</strong>
+            {service.live > 0 && <p>{service.withWords ? `${service.withWords} with a testimonial` : 'No testimonials yet'}</p>}
+          </div>
+          {!service.live && (
+            <Link className="jd-offer-add" to="/admin/results" state={{ create: true, serviceId: row.id }}>
+              <Icon name="plus" size={14} />Add a result
+            </Link>
+          )}
+        </div>
+      )}
+      <Link className="jd-offer-edit" to={row.id} onClick={onOpen}>Edit service <Icon name="arrowRight" size={16} /></Link>
+    </article>
+  )
+}
 
 const PRICING_OPTIONS = [
   { value: 'priced', label: 'Show prices', hint: 'People see your prices before they book.' },
@@ -160,7 +194,7 @@ function ServiceEditor() {
       collection="services"
       id={id}
       backTo="/admin/services"
-      backLabel="Services & prices"
+      backLabel="Services and prices"
       noun="service"
       titleOf={(draft) => draft.name || 'Service'}
       previewPath={(draft) => `/services/${draft.slug}`}
@@ -181,10 +215,9 @@ export default function ServicesSection() {
         element={(
           <CollectionList
             collection="services"
-            title="Services & prices"
-            description="Your four services: what each includes, its prices and where people book."
+            title="Services and prices"
             noun="service"
-            columns={COLUMNS}
+            renderCard={renderService}
             canHide={false}
             canDelete={false}
             emptyText="No services found."

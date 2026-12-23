@@ -1,0 +1,1178 @@
+/* Every screen other than Home, carried onto the approved system (CMS-SPEC.md):
+   white modules on the ice-grey page at the 22px radius, page titles in Funnel Display
+   at -0.035em, Manrope 500 for UI text, salmon only on the primary action and on gaps.
+   Loaded after admin.css, which holds each screen's own layout and behaviour. */
+
+/* ── Page heads: the same rhythm as Home's ("Home" at 34px, 10px 6px 18px) ── */
+
+.jd-admin .jd-page-title {
+  font: 400 34px/1 var(--jd-face-display);
+  letter-spacing: -0.035em;
+}
+/* Editors name a record, which can run long. */
+.jd-admin .jd-editor-title-row .jd-page-title {
+  font-size: 30px;
+  line-height: 1.05;
+}
+.jd-admin :is(.jd-list-head, .jd-settings-head) {
+  margin-bottom: 18px;
+  padding: 10px 6px 0;
+}
+.jd-admin .jd-editor-head {
+  padding: 4px 6px 0;
+}
+.jd-admin .jd-page-lede {
+  color: var(--jd-ink-2);
+}
+.jd-admin .jd-back {
+  margin-left: 6px;
+  color: var(--jd-ink-2);
+  font-weight: 600;
+}
+.jd-admin .jd-back:hover {
+  color: var(--jd-ink);
+}
+
+/* ── Modules: every top-level surface takes the approved radius ───────── */
+
+.jd-admin :is(
+  .jd-table,
+  .jd-publish-bar,
+  .jd-form-section,
+  .jd-preview,
+  .jd-spot,
+  .jd-dropzone,
+  .jd-scoreboard,
+  .jd-panel,
+  .jd-settings-panel,
+  .jd-settings-menu ul,
+  .jd-signin-panel
+) {
+  border-radius: var(--jd-radius-card);
+}
+.jd-admin :is(.jd-table, .jd-form-section, .jd-spot, .jd-panel, .jd-settings-panel, .jd-settings-menu ul, .jd-scoreboard) {
+  border-color: transparent;
+  background: #fff;
+}
+/* A table keeps its rounded corners when its rows scroll sideways. */
+.jd-admin .jd-table {
+  overflow: hidden;
+}
+
+/* Fields on the page (search, filters) sit on white, like the modules. */
+.jd-admin .jd-list-tools :is(.jd-input, .jd-select) {
+  border-color: transparent;
+  background-color: #fff;
+}
+.jd-admin .jd-list-tools .jd-input:focus {
+  border-color: var(--jd-line-strong);
+}
+
+/* ── Photos: the page rows become one white module ─────────────────────── */
+
+.jd-admin .jd-page-rows {
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--jd-radius-card);
+  background: #fff;
+}
+.jd-admin .jd-page-rows > li:last-child {
+  border-bottom: 0;
+}
+.jd-admin .jd-page-row {
+  padding-inline: 22px 22px;
+}
+.jd-admin .jd-page-row-image {
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+/* ── Media library ─────────────────────────────────────────────────────── */
+
+.jd-admin .jd-media-tile img,
+.jd-admin .jd-media-tile video {
+  border-radius: 14px;
+}
+
+/* ── Sign-in: the graphite block at the head of a white module on the page ── */
+
+.jd-admin--bare {
+  background: var(--jd-canvas);
+}
+.jd-admin .jd-signin-panel {
+  box-shadow: none;
+}
+.jd-admin .jd-signin-logo-link {
+  background: var(--jd-ink);
+}
+.jd-admin .jd-signin h1 {
+  font-size: 34px;
+  letter-spacing: -0.035em;
+}
+
+/* ── Tablet and phone ─────────────────────────────────────────────────── */
+
+@media (max-width: 760px) {
+  .jd-admin .jd-page-title {
+    font-size: 30px;
+  }
+  .jd-admin .jd-editor-title-row .jd-page-title {
+    font-size: 26px;
+  }
+  .jd-admin :is(.jd-table, .jd-form-section, .jd-spot, .jd-panel, .jd-settings-panel, .jd-scoreboard, .jd-page-rows) {
+    border-radius: 20px;
+  }
+  .jd-admin .jd-page-row {
+    padding-inline: 16px;
+  }
+}
+
+/* ── Site numbers: its head sits where every other page's does ─────────── */
+
+.jd-admin .jd-home-page > .jd-page-title {
+  padding: 10px 6px 18px;
+}
+.jd-admin .jd-home-page .jd-home-head {
+  padding-inline: 6px;
+}
+
+/* ── Editors (CMS-SPEC.md, Detail screens; approved/cms-result-editor.html) ──
+   Form groups on the left, the live preview on the right. One status line under
+   the title; Publish, and View on the site, beside it. */
+
+.jd-admin .jd-editor-title-row {
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 20px;
+  margin-bottom: 18px;
+}
+.jd-editor-title {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.jd-admin .jd-editor-title-row .jd-page-title {
+  font-size: 34px;
+}
+.jd-editor-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--jd-ink-2);
+  font-size: 13.5px;
+  font-weight: 400;
+}
+.jd-editor-status-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--jd-ink-3);
+}
+.jd-editor-status.is-live .jd-editor-status-dot {
+  background: var(--jd-teal);
+  box-shadow: none;
+}
+.jd-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.jd-editor-save {
+  margin-right: 4px;
+  color: var(--jd-ink-2);
+  font-size: 13px;
+}
+.jd-admin .jd-editor-actions .jd-admin-button {
+  min-height: 44px;
+  padding-inline: 20px;
+}
+.jd-admin .jd-editor-actions .jd-admin-button svg {
+  margin-left: 2px;
+}
+.jd-admin .jd-editor-body {
+  grid-template-columns: minmax(360px, 460px) minmax(0, 1fr);
+  gap: 14px;
+}
+.jd-admin .jd-editor-form {
+  gap: 14px;
+  max-width: none;
+}
+.jd-admin .jd-editor-preview {
+  top: 14px;
+  height: calc(100dvh - 28px);
+}
+.jd-admin .jd-editor {
+  padding-bottom: 24px;
+}
+.jd-admin .jd-danger-zone {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Group titles and fields: white inputs with a 1px border and a 12px radius. */
+.jd-admin .jd-form-section-head h2 {
+  font: 600 15px/1.4 var(--jd-face-text);
+  letter-spacing: 0;
+}
+.jd-admin .jd-field-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.jd-field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.jd-field-optional {
+  color: var(--jd-ink-3);
+  font-size: 13px;
+  font-weight: 400;
+}
+.jd-admin .jd-editor-form :is(.jd-input, .jd-select) {
+  min-height: 46px;
+  border: 1px solid rgba(12, 14, 16, 0.16);
+  border-radius: 12px;
+  background-color: #fff;
+  font-size: 14.5px;
+  font-weight: 400;
+}
+.jd-admin .jd-editor-form .jd-input:focus {
+  border-color: var(--jd-ink);
+}
+.jd-admin .jd-editor-form .jd-input[aria-invalid='true'] {
+  border-color: var(--jd-gap-ink);
+}
+
+/* Tablets and phones: Edit and Preview tabs under the title, inside the page. */
+@media (max-width: 999px) {
+  .jd-admin .jd-editor-switch-band {
+    position: static;
+    margin: 0 0 14px;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .jd-admin .jd-editor-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jd-admin .jd-editor-preview {
+    height: auto;
+  }
+}
+
+/* Phones: the capsule bar is the editor's bar, so the head keeps only its title. */
+@media (max-width: 760px) {
+  .jd-admin .jd-editor-title-row .jd-page-title {
+    font-size: 30px;
+  }
+  .jd-admin .jd-editor-actions {
+    display: none;
+  }
+  .jd-admin .jd-editor-switch-band:has(> .jd-editor-discard) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .jd-admin .jd-editor-discard {
+    min-height: 44px;
+    padding-inline: 10px;
+  }
+}
+
+/* ── Results: photo cards grouped by service (approved/cms-results.html) ── */
+
+.jd-results-head {
+  align-items: center;
+}
+.jd-results-count {
+  margin-top: 6px;
+  color: var(--jd-ink-2);
+  font-size: 13.5px;
+  font-weight: 400;
+}
+.jd-admin .jd-results-add {
+  min-height: 44px;
+  padding-inline: 20px;
+}
+
+.jd-results-group {
+  margin-top: 22px;
+}
+.jd-admin .jd-results-group-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0 6px 12px;
+  font: 400 22px/1.2 var(--jd-face-display);
+  letter-spacing: -0.035em;
+}
+.jd-results-group-count {
+  color: var(--jd-ink-2);
+  font: 400 13.5px/1.4 var(--jd-face-text);
+  letter-spacing: 0;
+}
+.jd-rgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 22px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.jd-rcard {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 0;
+  border-radius: 16px;
+  color: var(--jd-ink);
+  text-align: left;
+}
+.jd-rcard-photo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 4;
+  margin-bottom: 10px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--jd-ink);
+  color: var(--jd-ink-3);
+}
+.jd-rcard-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s var(--jd-ease);
+}
+.jd-rcard:hover .jd-rcard-photo img {
+  transform: scale(1.03);
+}
+.jd-rcard-chip {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.jd-rcard-chip.is-gap {
+  background: var(--salmon-400);
+  color: #2b0c07;
+}
+.jd-rcard-chip.is-off {
+  background: rgba(12, 14, 16, 0.78);
+  color: #fff;
+}
+.jd-rcard-chip.is-changes {
+  top: 10px;
+  bottom: auto;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--jd-ink);
+}
+.jd-rcard-check {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(12, 14, 16, 0.55);
+  box-shadow: inset 0 0 0 2px #fff;
+  color: transparent;
+}
+.jd-rcard-check.is-on {
+  background: var(--jd-ink);
+  color: #fff;
+}
+.jd-rcard.is-selected .jd-rcard-photo {
+  box-shadow: 0 0 0 3px var(--jd-ink);
+}
+.jd-rcard-name {
+  font-weight: 600;
+  line-height: 1.3;
+}
+.jd-rcard-what {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--jd-ink-2);
+  font-size: 12.5px;
+  line-height: 1.35;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.jd-rcard:focus-visible {
+  outline-offset: 4px;
+}
+/* A service with no results: the dashed tile. */
+.jd-rcard-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  padding: 12px;
+  border: 1.5px dashed rgba(12, 14, 16, 0.3);
+  border-radius: 16px;
+  color: var(--jd-ink-2);
+  font-weight: 600;
+  text-align: center;
+}
+.jd-rcard-add:hover {
+  border-color: var(--salmon-400);
+  color: var(--jd-ink);
+}
+.jd-results-skeleton {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
+  margin-top: 60px;
+}
+.jd-results-skeleton span {
+  aspect-ratio: 3 / 4;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.6);
+}
+.jd-results-empty {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: 22px;
+  border-radius: var(--jd-radius-card);
+  background: #fff;
+  color: var(--jd-ink-2);
+}
+
+@media (max-width: 760px) {
+  /* The title and its status line share one line, so the first card starts high. */
+  .jd-results-head {
+    margin-bottom: 10px;
+    padding-top: 2px;
+  }
+  .jd-results-title {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .jd-results-count {
+    margin: 0;
+  }
+  .jd-results-add {
+    display: none;
+  }
+  .jd-results-group {
+    margin-top: 16px;
+  }
+  .jd-rgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 12px;
+  }
+  .jd-admin .jd-results-group-title {
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 19px;
+  }
+  .jd-results-group-note {
+    display: none;
+  }
+}
+
+/* A result's photo: a thumbnail beside its controls (approved/cms-result-editor.html). */
+.jd-photo-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.jd-photo-thumb {
+  flex: none;
+  width: 100px;
+  aspect-ratio: 5 / 7;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--jd-ink);
+}
+.jd-photo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.jd-photo-controls {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  min-width: 0;
+}
+/* The one primary action stays salmon while it has nothing to do, only fainter. */
+.jd-admin .jd-admin-button--primary:disabled {
+  border-color: transparent;
+  background: var(--salmon-400);
+  color: #2b0c07;
+  opacity: 0.45;
+}
+/* An optional field's label row keeps the label's place in side-by-side fields. */
+.jd-field-row > .jd-field > .jd-field-head,
+.jd-rows-field-cells > .jd-field > .jd-field-head {
+  grid-row: 1;
+}
+
+/* ── The list toolbar (CMS-SPEC.md, "The list toolbar") ─────────────────
+   One white module, sticky under the page head. Every control 44px on one centre
+   line. Select mode turns it graphite. */
+
+.jd-tb {
+  position: sticky;
+  top: 14px;
+  z-index: var(--jd-z-sticky);
+  margin-bottom: 4px;
+  padding: 8px;
+  border-radius: var(--jd-radius-card);
+  background: #fff;
+}
+.jd-tb-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.jd-tb-sp {
+  flex: 1;
+}
+.jd-tb-div {
+  flex: none;
+  width: 1px;
+  height: 24px;
+  margin: 0 4px;
+  background: var(--jd-line);
+}
+.jd-tb-seg {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  padding: 3px;
+  overflow-x: auto;
+  border-radius: 999px;
+  background: var(--jd-canvas);
+  scrollbar-width: none;
+}
+.jd-tb-seg button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 38px;
+  padding: 0 15px;
+  border-radius: 999px;
+  color: var(--jd-ink-2);
+  font-size: 13.5px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.jd-tb-seg button span {
+  margin-left: 7px;
+  opacity: 0.6;
+  font-variant-numeric: tabular-nums;
+}
+.jd-tb-seg button:hover {
+  color: var(--jd-ink);
+}
+.jd-tb-seg button[aria-pressed='true'] {
+  background: var(--jd-ink);
+  color: #fff;
+}
+.jd-tb-search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  width: 250px;
+  height: 44px;
+  padding: 0 6px 0 14px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background: var(--jd-canvas);
+  color: var(--jd-ink-2);
+  transition: width 0.2s var(--jd-ease), background-color 0.15s;
+}
+.jd-tb-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--jd-ink);
+  font: 400 14px var(--jd-face-text);
+  outline: none;
+}
+.jd-tb-search input::placeholder {
+  color: var(--jd-ink-3);
+}
+.jd-tb-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.jd-tb-search:focus-within,
+.jd-tb-search.is-on {
+  width: 300px;
+  border-color: var(--jd-ink);
+  background: #fff;
+}
+.jd-tb-clear {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(12, 14, 16, 0.08);
+  color: var(--jd-ink);
+}
+.jd-tb-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  color: var(--jd-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.jd-tb-btn:hover,
+.jd-tb-btn[aria-expanded='true'] {
+  background: var(--jd-canvas);
+}
+.jd-tb-btn b {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--jd-ink);
+  color: #fff;
+  font-size: 11.5px;
+}
+.jd-tb-filter {
+  position: relative;
+}
+.jd-tb-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 2;
+  display: grid;
+  gap: 12px;
+  width: 260px;
+  padding: 16px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(12, 14, 16, 0.06), 0 18px 40px -12px rgba(12, 14, 16, 0.3);
+}
+.jd-tb-pop-field {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.jd-admin .jd-tb-pop .jd-select {
+  min-height: 44px;
+  border: 1px solid rgba(12, 14, 16, 0.16);
+  border-radius: 12px;
+  background-color: #fff;
+}
+.jd-tb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 2px;
+  color: var(--jd-ink-2);
+  font-size: 13px;
+}
+.jd-tb-chips > span {
+  margin-right: 4px;
+}
+.jd-tb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px 0 12px;
+  border-radius: 999px;
+  background: var(--jd-canvas);
+  color: var(--jd-ink);
+  font-weight: 600;
+}
+.jd-tb-link {
+  padding: 0 6px;
+  color: inherit;
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* Select mode: the same module, graphite, with the actions that apply. */
+.jd-tb.is-select {
+  background: var(--jd-ink);
+  color: #fff;
+}
+.jd-tb.is-select .jd-tb-line {
+  padding-left: 14px;
+}
+.jd-tb-count b {
+  font-weight: 600;
+}
+.jd-tb.is-select .jd-tb-link {
+  color: var(--ice-300);
+  font-size: 13.5px;
+}
+.jd-tb-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.jd-tb.is-select .jd-tb-btn {
+  color: #fff;
+}
+.jd-tb.is-select .jd-tb-btn:hover {
+  background: rgba(219, 234, 243, 0.12);
+}
+.jd-tb.is-select .jd-tb-btn.is-danger {
+  color: var(--salmon-400);
+}
+.jd-tb.is-select .jd-tb-div {
+  background: rgba(219, 234, 243, 0.2);
+}
+.jd-admin .jd-tb.is-select .jd-tb-done {
+  background: #fff;
+  color: var(--jd-ink);
+}
+.jd-tb :focus-visible {
+  outline-offset: 2px;
+}
+.jd-tb.is-select :focus-visible {
+  outline-color: var(--salmon-400);
+}
+
+/* Phones: search, Filter (icon) and Select on the first line; the status filter
+   scrolls sideways on a second. In select mode the actions are in the bottom capsule. */
+@media (max-width: 760px) {
+  .jd-tb {
+    top: 8px;
+    padding: 6px;
+    border-radius: 20px;
+  }
+  .jd-tb-line {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .jd-tb:not(.is-select) .jd-tb-search {
+    order: 1;
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+  .jd-tb-filter {
+    order: 2;
+  }
+  .jd-tb-filter .jd-tb-btn {
+    justify-content: center;
+    min-width: 44px;
+    padding: 0 12px;
+    background: var(--jd-canvas);
+  }
+  .jd-tb-btn-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .jd-tb:not(.is-select) .jd-tb-select {
+    order: 3;
+    background: var(--jd-canvas);
+  }
+  .jd-tb:not(.is-select) .jd-tb-div,
+  .jd-tb:not(.is-select) .jd-tb-sp {
+    display: none;
+  }
+  .jd-tb-seg {
+    order: 4;
+    flex: 1 1 100%;
+  }
+  .jd-tb-seg button {
+    height: 36px;
+    padding: 0 13px;
+  }
+  .jd-tb-pop {
+    position: fixed;
+    top: auto;
+    right: 10px;
+    bottom: 90px;
+    left: 10px;
+    width: auto;
+  }
+  .jd-tb.is-select .jd-tb-line {
+    flex-wrap: nowrap;
+    padding-left: 12px;
+  }
+  .jd-tb.is-select .jd-tb-actions {
+    display: none;
+  }
+}
+
+/* The actions sheet (phones, select mode). */
+.jd-tb.is-select:has(.jd-tb-sheet-layer) {
+  /* Raise the sticky toolbar's stacking context above the phone capsule. */
+  z-index: var(--jd-z-dialog);
+}
+.jd-tb-sheet-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--jd-z-dialog);
+}
+.jd-tb-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  background: rgba(6, 8, 10, 0.5);
+}
+.jd-tb-sheet {
+  position: absolute;
+  right: 10px;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  left: 10px;
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+  border-radius: 24px;
+  background: #fff;
+  color: var(--jd-ink);
+}
+.jd-tb-sheet button {
+  min-height: 52px;
+  border-radius: 16px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.jd-tb-sheet button:hover {
+  background: var(--jd-canvas);
+}
+.jd-tb-sheet .is-danger {
+  color: var(--jd-gap-ink);
+}
+.jd-tb-sheet .is-cancel {
+  margin-top: 6px;
+  background: var(--jd-canvas);
+}
+
+/* Cards in select mode and on hover (desktop). */
+.jd-rcard-item {
+  position: relative;
+}
+.jd-rcard.is-selected .jd-rcard-photo {
+  box-shadow: 0 0 0 3px var(--salmon-400);
+}
+.jd-rcard-check {
+  top: 10px;
+  left: 10px;
+  right: auto;
+  background: rgba(12, 14, 16, 0.35);
+}
+.jd-rcard-check.is-on {
+  background: var(--salmon-400);
+  box-shadow: none;
+  color: #2b0c07;
+}
+.jd-rcard-hover-check,
+.jd-rcard-more > button {
+  position: absolute;
+  top: 10px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.jd-rcard-hover-check {
+  left: 10px;
+  box-shadow: inset 0 0 0 2px #fff;
+  background: rgba(12, 14, 16, 0.25);
+}
+.jd-rcard-more > button {
+  right: 10px;
+  background: rgba(12, 14, 16, 0.6);
+  color: #fff;
+}
+.jd-rcard-item:hover :is(.jd-rcard-hover-check, .jd-rcard-more > button),
+.jd-rcard-item :is(.jd-rcard-hover-check, .jd-rcard-more > button):focus-visible,
+.jd-rcard-more.is-open > button {
+  opacity: 1;
+}
+.jd-rcard-menu {
+  position: absolute;
+  top: 46px;
+  right: 10px;
+  z-index: 3;
+  display: grid;
+  min-width: 170px;
+  padding: 6px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(12, 14, 16, 0.06), 0 18px 40px -12px rgba(12, 14, 16, 0.35);
+}
+.jd-rcard-menu > * {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+}
+.jd-rcard-menu > *:hover {
+  background: var(--jd-canvas);
+}
+.jd-rcard-menu .is-danger {
+  color: var(--jd-gap-ink);
+}
+/* Touch screens have no hover: long-press a card to select it instead. */
+@media (hover: none) {
+  .jd-rcard-hover-check,
+  .jd-rcard-more {
+    display: none;
+  }
+}
+
+/* Phones: lists end with room for the last item to scroll clear of the bell. */
+@media (max-width: 760px) {
+  .is-phone .jd-admin-main {
+    padding-bottom: 80px;
+  }
+}
+
+.jd-admin :is(.jd-simple-list, .jd-service-cards, .jd-photo-cards) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jd-admin .jd-simple-list {
+  background: white;
+  border-radius: 22px;
+}
+
+.jd-simple-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 16px;
+}
+.jd-simple-list > li + li { border-top: 1px solid #e5e9eb; }
+.jd-simple-row .jd-row-main { flex: 1; min-width: 0; }
+.jd-simple-row .jd-row-subtitle { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.jd-simple-row.is-selected { outline: 2px solid #ff8075; outline-offset: -2px; border-radius: 12px; }
+
+.jd-admin :is(.jd-service-cards, .jd-photo-cards) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  background: none;
+  border: 0;
+}
+.jd-admin .jd-photo-cards[hidden] { display: none; }
+.jd-admin .jd-service-card-row { position: relative; display: block; padding: 0; min-width: 0; border-radius: 22px; }
+.jd-service-card-row .jd-hub-svc { height: 100%; }
+.jd-service-card-row .jd-row-select { position: absolute; top: 8px; right: 8px; z-index: 2; }
+.jd-service-card-row > .jd-chip { position: absolute; right: 12px; bottom: 12px; }
+.jd-service-card-price { font-weight: 700; }
+.jd-admin .jd-photo-cards > li { border: 0; }
+.jd-admin .jd-photo-cards .jd-page-row {
+  display: grid;
+  grid-template-columns: minmax(76px, 28%) minmax(0, 1fr) auto;
+  grid-template-areas: 'photo title arrow' 'photo meta arrow' 'photo pending arrow';
+  gap: 3px 12px;
+  align-content: center;
+  min-height: 104px;
+  height: 100%;
+  padding: 12px;
+  background: white;
+  border-radius: 22px;
+}
+.jd-photo-cards .jd-page-row-image { grid-area: photo; width: 100%; height: 78px; }
+.jd-photo-cards .jd-page-row-body { grid-area: title; }
+.jd-photo-cards .jd-page-row-meta { grid-area: meta; }
+.jd-photo-cards .jd-page-row-arrow { grid-area: arrow; }
+.jd-photo-cards .jd-chip { grid-area: pending; justify-self: start; }
+
+@media (max-width: 760px) {
+  .jd-admin :is(.jd-service-cards, .jd-photo-cards) { grid-template-columns: 1fr; }
+  .jd-simple-row { gap: 8px; padding-inline: 12px; flex-wrap: wrap; }
+  .jd-simple-row > .jd-chip { order: 1; }
+  .jd-service-card-row .jd-hub-svc dl { display: block; }
+}
+
+.jd-admin .jd-dropzone[hidden] { display: none; }
+.jd-collection-list .jd-row-title { white-space: normal; overflow-wrap: anywhere; }
+
+@media (max-width: 760px) {
+  .jd-admin .jd-collection-list .jd-list-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .jd-admin .jd-collection-list .jd-list-head-actions { width: auto; }
+  .jd-admin .jd-collection-list .jd-list-head-actions > button { width: auto; }
+  .jd-service-card-row .jd-hub-svc-name a::after { content: none; }
+}
+
+.jd-simple-row { position: relative; }
+.jd-simple-row .jd-row-link::after { content: none; }
+.jd-admin :is(.jd-editor-switch, .jd-preview) .jd-segmented button[aria-pressed="true"],
+.jd-admin .jd-editor-switch button[aria-pressed="true"] {
+  background: #101416;
+  color: #fff;
+}
+.jd-admin .jd-photo-cards .jd-page-row-image {
+  display: grid;
+  place-items: center;
+  background: #e5edf1;
+  color: #54656d;
+}
+.jd-photo-cards .jd-page-row-image > img {
+  position: absolute;
+  inset: 0;
+}
+.jd-photo-cards .jd-page-row-image > img[hidden] { display: none; }
+
+.jd-admin .jd-field-optional { color: #55646e; }
+.jd-admin .jd-tb-seg button span { opacity: 1; color: #4d5e68; }
+.jd-admin .jd-tb-seg button[aria-pressed="true"] span { color: #c6d2d9; }
+.jd-admin .jd-side-link.is-on .jd-side-count { color: #aabac4; }
+
+/* Size both editor panes from the space below the actual header. */
+@media (min-width: 1000px) and (min-height: 600px) {
+  .jd-admin-shell .jd-admin-main:has(.jd-editor) {
+    height: calc(100dvh - 2 * var(--jd-shell-pad));
+  }
+  .jd-admin .jd-editor { padding-bottom: 0; }
+  .jd-admin .jd-editor-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.86fr);
+    gap: 20px;
+  }
+  .jd-admin .jd-editor-form { min-height: 0; margin-right: -10px; padding-right: 10px; }
+  .jd-admin .jd-editor-preview { position: static; height: auto; min-height: 0; min-width: 0; }
+}
+.jd-admin .jd-preview:not(.is-expanded) { min-height: 0; box-sizing: border-box; }
+.jd-preview-head { flex: none; }
+.jd-preview-note { white-space: normal; }
+
+.jd-tb--browse {
+  margin-bottom: 12px;
+  border: 1px solid var(--jd-line);
+  border-radius: 16px;
+  padding-inline: 10px;
+}
+.jd-tb--browse .jd-tb-seg {
+  gap: 4px;
+  background: transparent;
+  border-radius: 0;
+}
+.jd-tb--browse .jd-tb-seg button {
+  border-radius: 9px;
+  padding-inline: 10px;
+}
+.jd-tb--browse .jd-tb-seg button:not([aria-pressed="true"]):hover { background: var(--jd-canvas); }
+.jd-tb--browse .jd-tb-search {
+  flex: 0 1 clamp(140px, 19vw, 256px);
+  min-width: 124px;
+  border: 1px solid var(--jd-line);
+  border-radius: 10px;
+  background: transparent;
+}
+.jd-tb--browse .jd-tb-btn {
+  border: 1px solid var(--jd-line);
+  border-radius: 10px;
+  background: transparent;
+}
+.jd-tb--browse .jd-tb-btn:hover, .jd-tb--browse .jd-tb-btn[aria-expanded="true"] { background: var(--jd-canvas); }
+.jd-tb--browse .jd-tb-div { display: none; }
+
+.jd-offer {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 12px;
+  height: 100%;
+  min-width: 0;
+  padding: clamp(16px, 2vw, 26px);
+  border: 1px solid var(--jd-line);
+  border-radius: var(--jd-radius-card);
+  background: #fff;
+}
+.jd-offer-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 12px; }
+.jd-offer h2 { font: 400 clamp(19px, 2.15vw, 26px)/1.14 var(--jd-face-display); letter-spacing: -0.03em; }
+.jd-offer h2 a:hover { text-decoration: underline; }
+.jd-offer-price { color: var(--jd-ink); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.jd-offer-summary { color: var(--jd-ink-2); font-size: 14px; line-height: 1.45; }
+.jd-offer-proof {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-self: end;
+  gap: 8px 12px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--jd-canvas);
+  font-size: 12px;
+}
+.jd-offer-proof p { color: var(--jd-ink-2); }
+.jd-offer-photos { display: flex; gap: 3px; }
+.jd-offer-photos img { width: 24px; height: 34px; border-radius: 5px; object-fit: cover; }
+.jd-offer-add, .jd-offer-edit { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; min-height: 36px; }
+.jd-offer-add { margin-left: auto; min-height: 30px; }
+.jd-offer-edit { justify-self: start; grid-row: 4; font-size: 13px; }
+.jd-offer-add:hover, .jd-offer-edit:hover { text-decoration: underline; }
+.jd-collection-list:has(.jd-offer) .jd-tb:not(.is-select) { margin-bottom: 12px; }
+
+@media (max-width: 760px) {
+  .jd-tb--browse .jd-tb-filter .jd-tb-btn { padding-inline: 10px; }
+  .jd-tb--browse .jd-tb-select { padding-inline: 10px; }
+  .jd-tb--browse .jd-tb-search { min-width: 0; }
+}
+
+@media (min-width: 761px) {
+  .jd-collection-list:has(.jd-offer):not(:has(.jd-tb-seg, .jd-tb.is-select)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 12px;
+  }
+  .jd-collection-list:has(.jd-offer):not(:has(.jd-tb-seg, .jd-tb.is-select)) .jd-tb {
+    padding: 0;
+    margin: 0 0 12px;
+    background: transparent;
+  }
+  .jd-collection-list:has(.jd-offer):not(:has(.jd-tb-seg, .jd-tb.is-select)) .jd-tb-btn {
+    border: 1px solid var(--jd-line);
+    border-radius: 10px;
+    background: #fff;
+  }
+  .jd-collection-list:has(.jd-offer) :is(.jd-service-cards, .jd-admin-error) { grid-column: 1 / -1; }
+}
