@@ -11,10 +11,10 @@ const R2 = (import.meta.env.VITE_R2_ASSET_BASE_URL || 'https://jake-site-assets.
 // each, no dissolves), then opens into the light room that the next section sits in.
 // `from` is the pin progress where each photo takes over. Defaults match server/services/mediaSlots.js.
 export const CORNER = [
-  { from: 0, path: `${R2}/site-assets/gallery/gallery-social-facebook-gym-2019.webp`, alt: 'Jake in the gym', caption: '', focus: '50% 30%', zoom: 1 },
-  { from: 0.2, path: `${R2}/site-assets/gallery/gallery-social-facebook-studio-portrait-2019.webp`, alt: 'Studio portrait of Jake', caption: '', focus: '50% 25%', zoom: 1 },
-  { from: 0.34, path: `${R2}/site-assets/about/jake-posing.webp`, alt: 'Jake demonstrating a pose', caption: '', focus: '50% 20%', zoom: 1 },
-  { from: 0.46, path: `${R2}/site-assets/gallery/gallery-social-facebook-gym-2019.webp`, alt: 'Jake in the gym', caption: '', focus: '50% 30%', zoom: 1 },
+  { from: 0, path: `${R2}/cms/development/instagram-jake-with-rachelaccadia-2025-12-20-01.webp`, alt: 'Jake and a client smiling together at a competition', caption: 'Jake with a client at a competition.', focus: '50% 4%', zoom: 1.8 },
+  { from: 0.2, path: `${R2}/cms/development/instagram-jake-with-ethan-lifts-2026-10-10-02.webp`, alt: 'Jake going over posing with a client backstage', caption: 'Going over posing backstage.', focus: '40% 0%', zoom: 1.15 },
+  { from: 0.34, path: `${R2}/cms/development/instagram-jake-with-gabidollarfit-2026-10-07-02.webp`, alt: 'Jake and a client taking a photo together on stage', caption: 'A photo together on stage.', focus: '45% 20%', zoom: 1.35 },
+  { from: 0.46, path: `${R2}/site-assets/misc/whatsapp-image-2026-06-16-at-12-41-28-1.webp`, alt: 'Jake backstage with two clients', caption: 'Backstage with two clients.', focus: '50% 18%', zoom: 1.3 },
 ]
 
 export default function HomeHero() {

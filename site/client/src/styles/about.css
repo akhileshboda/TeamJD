@@ -76,15 +76,14 @@
 .about-split-aside p { margin: 0; color: #3c4a51; font-size: 18px; line-height: 1.5; }
 .about-split .jd-cta:focus-visible { outline-color: var(--accent-deep); }
 
-/* The live archive photo rests below the split headline, so its dark rectangular background
-   cannot obscure the words on ice. As the light takes over it moves into the room. */
+/* The approved cut-out portrait stands on the seam and steps left as the light takes over. */
 .about-split-jake {
   position: absolute;
   bottom: 0;
   left: 50%;
-  height: min(48svh, 600px);
+  height: min(92svh, 60vw, 1040px);
   width: auto;
-  transform: translateX(calc(-50% - var(--e) * 16vw));
+  transform: translateX(calc(-50% - var(--e) * 16vw)) translateY(14%);
   /* a soft shadow onto the light half seats him in the room; over the dark half it disappears */
   filter: grayscale(1) contrast(1.08) brightness(1.02) drop-shadow(20px 28px 44px rgba(15, 25, 30, 0.2));
   pointer-events: none;

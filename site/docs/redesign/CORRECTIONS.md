@@ -4,6 +4,10 @@ Record Akhil's accepted and rejected choices with the date, affected screen or s
 
 Seeded on 2026-11-28 from every message in the redesign sessions (26–28 Nov). Lines marked **twice** were given twice.
 
+## Home and About openings restored · 23 December 2026
+
+Akhil confirmed the original Home “In your corner” client-photo sequence and About’s smiling Jake portrait in the black Team JD shirt, then explicitly instructed: “bring both back on staging. the About portrait can be an exception to the live-photo-only rule. no production changes.” Restore only these existing opening assets and their framing. Retain the unique Home slot keys and CMS replacements. Keep the backstage photo top-aligned so the athlete’s head stays in frame, and cap About’s portrait by viewport width near the desktop boundary so it stays clear of the copy. Home captions describe the visible scenes without reintroducing unverified achievements or client identities. The About alt text identifies the AI portrait accurately. This approval does not authorize other generated images, production changes, or changes to the two unrelated staging Results still awaiting disposition.
+
 ## Approved staging dispositions · 22 December 2026
 
 Akhil explicitly approved these two narrow exceptions at 22:30 AEDT (private approval `Sentinel_f657cf791b3081919f8338db28f3b6b3`, “Approve the two exceptions”): retain About's existing composition despite the generic four-distinct-layout heuristic, and document the existing Safari/WebKit report-only CSP diagnostics. Keep the raw results; this does not weaken CSP, alter verifier criteria, or waive other failures. Same-origin WebKit accessibility checks passed with the original policy. The footer contrast failure was repaired rather than excepted.

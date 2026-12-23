@@ -23,10 +23,10 @@ const STATIC_SLOTS = [
   // The four photos in the top-of-page frame, in the order they appear as the visitor scrolls.
   // The built-in ones are real photos of Jake with clients, straight on the R2 public domain.
   ...[
-    ['Top photo 1 (first thing visitors see)', 'site-assets/gallery/gallery-social-facebook-gym-2019.webp'],
-    ['Top photo 2', 'site-assets/gallery/gallery-social-facebook-studio-portrait-2019.webp'],
-    ['Top photo 3', 'site-assets/about/jake-posing.webp'],
-    ['Top photo 4', 'site-assets/gallery/gallery-social-facebook-gym-2019.webp']
+    ['Top photo 1 (first thing visitors see)', 'cms/development/instagram-jake-with-rachelaccadia-2025-12-20-01.webp'],
+    ['Top photo 2', 'cms/development/instagram-jake-with-ethan-lifts-2026-10-10-02.webp'],
+    ['Top photo 3', 'cms/development/instagram-jake-with-gabidollarfit-2026-10-07-02.webp'],
+    ['Top photo 4', 'site-assets/misc/whatsapp-image-2026-06-16-at-12-41-28-1.webp']
   ].map(([label, defaultPath], index) => ({
     id: `home.corner-${index + 1}`, page: 'Home', pagePath: '/', category: 'home', kind: 'image',
     label, defaultPath, ...SQUARE, hint: 'Shown in black and white. A photo of Jake with a client works best.'
